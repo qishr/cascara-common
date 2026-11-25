@@ -41,10 +41,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.github.qishr.cascara.common.annotation.Experimental;
+import io.github.qishr.cascara.common.color.Ansi16Color;
+import io.github.qishr.cascara.common.color.ColorPrimitive;
+import io.github.qishr.cascara.common.color.ColorUtils;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableIOException;
 import io.github.qishr.cascara.common.util.StringUtils;
-import io.github.qishr.cascara.common.util.internal.TermUtils;
 
 /// A utility class for creating text-based tables.
 ///
@@ -86,8 +88,8 @@ public class TextualTable {
 
     /// @return The table (this) to allow method chaining.
     @Experimental
-    public TextualTable setBorderColor(String s) {
-        borderColor = s;
+    public TextualTable setBorderColor(ColorPrimitive color) {
+        borderColor = ColorUtils.toAnsiForeground(color);
         return this;
     }
 
@@ -241,7 +243,7 @@ public class TextualTable {
         if (borderColor == null) {
             return ""+c;
         } else {
-            return borderColor + c + TermUtils.ANSI_RESET;
+            return borderColor + c + Ansi16Color.RESET.foreground();
         }
     }
 
@@ -249,7 +251,7 @@ public class TextualTable {
         if (borderColor == null) {
             return s;
         } else {
-            return borderColor + s + TermUtils.ANSI_RESET;
+            return borderColor + s + Ansi16Color.RESET.foreground();
         }
     }
 

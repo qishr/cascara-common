@@ -32,17 +32,16 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-
 package io.github.qishr.cascara.common.color;
 
 import io.github.qishr.cascara.common.util.Duplicable;
 import io.github.qishr.cascara.common.util.StringUtils;
 
 public final class HsbaColor implements ColorPrimitive, Duplicable<HsbaColor> {
-    public double hue;
-    public double saturation;
-    public double brightness;
-    public double alpha;
+    double hue;
+    double saturation;
+    double brightness;
+    double alpha;
 
     public HsbaColor(double hue, double saturation, double brightness, double alpha) {
         validate(saturation, brightness);
@@ -88,29 +87,6 @@ public final class HsbaColor implements ColorPrimitive, Duplicable<HsbaColor> {
     public HsbaColor setAlpha(double alpha) {
         this.alpha = alpha;
         return this;
-    }
-
-    //
-    //
-    //
-
-    @Override
-    public HsbaColor brighter() {
-        return deriveColor(0, 1.0, 1.0 / BRIGHTNESS_FACTOR, 1.0);
-    }
-
-    @Override
-    public HsbaColor saturate() {
-        return deriveColor(0, 1.0 / SATURATION_FACTOR, 1.0, 1.0);
-    }
-
-    @Override
-    public HsbaColor deriveColor(double hueShift, double saturationFactor, double brightnessFactor, double opacityFactor) {
-        double h = (((hue + hueShift) % 360) + 360) % 360;
-        double s = Math.max(Math.min(saturation * saturationFactor, 1.0), 0.0);
-        double b = Math.max(Math.min(brightness * brightnessFactor, 1.0), 0.0);
-        double a = Math.max(Math.min(alpha * opacityFactor, 1.0), 0.0);
-        return new HsbaColor(h, s, b, a);
     }
 
     @Override

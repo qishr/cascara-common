@@ -38,13 +38,16 @@ package io.github.qishr.cascara.common.color;
 import io.github.qishr.cascara.common.i18n.LocalizableMessage;
 
 public enum ColorMessage implements LocalizableMessage {
-    INVALID_COLOR_FORMAT("COLOR-101", "Invalid color format: {0}"),
-    INVALID_RGBA_FORMAT("COLOR-102", "Invalid RGBa format: {0}"),
-    INVALID_Hsba_FORMAT("COLOR-103", "Invalid Hsba format: {0}"),
+    // TODO:
+    UNSUPPORTED("COLOR-101", "Unsupported operation"),
 
-    RED_RANGE("COLOR-201", "Integer value for red must be in the range 0 to 255 but was {0}"),
-    GREEN_RANGE("COLOR-202", "Integer value for green must be in the range 0 to 255 but was {0}"),
-    BLUE_RANGE("COLOR-203", "Integer value for red blue be in the range 0 to 255 but was {0}");
+    INVALID_COLOR_FORMAT("COLO-201", "Invalid color format: {0}"),
+    INVALID_RGBA_FORMAT("COLOR-202", "Invalid RGBa format: {0}"),
+    INVALID_Hsba_FORMAT("COLOR-203", "Invalid Hsba format: {0}"),
+
+    RED_RANGE("COLOR-301", "Integer value for red must be in the range 0 to 255 but was {0}"),
+    GREEN_RANGE("COLOR-302", "Integer value for green must be in the range 0 to 255 but was {0}"),
+    BLUE_RANGE("COLOR-303", "Integer value for red blue be in the range 0 to 255 but was {0}");
 
     private final String code;
     private final String format;

@@ -32,20 +32,10 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-
 package io.github.qishr.cascara.common.color;
 
-public sealed interface ColorPrimitive permits RgbaColor, HsbaColor {
-    static final double BRIGHTNESS_FACTOR = 0.7;
-    static final double SATURATION_FACTOR = 0.7;
-
+public sealed interface ColorPrimitive permits RgbaColor, HsbaColor, Ansi16Color, Ansi256Color {
     public abstract String toString();
-
     public abstract double getAlpha();
     public abstract ColorPrimitive setAlpha(double alpha);
-    // public abstract ColorPrimitive setHexColor(String hex);
-
-    public abstract ColorPrimitive brighter();
-    public abstract ColorPrimitive saturate();
-    public abstract ColorPrimitive deriveColor(double hueShift, double saturationFactor, double brightnessFactor, double opacityFactor);
 }

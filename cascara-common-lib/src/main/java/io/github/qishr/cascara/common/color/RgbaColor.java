@@ -32,17 +32,16 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-
 package io.github.qishr.cascara.common.color;
 
 import io.github.qishr.cascara.common.util.Duplicable;
 import io.github.qishr.cascara.common.util.StringUtils;
 
 public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
-    public double red;
-    public double green;
-    public double blue;
-    public double alpha;
+    double red;
+    double green;
+    double blue;
+    double alpha;
 
     public RgbaColor(double red, double green, double blue, double alpha) {
         this.red = red;
@@ -106,39 +105,6 @@ public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
     public RgbaColor setAlpha(double alpha) {
         this.alpha = alpha;
         return this;
-    }
-
-    //
-    //
-    //
-
-    @Override
-    public RgbaColor brighter() {
-        return deriveColor(0, 1.0, 1.0 / BRIGHTNESS_FACTOR, 1.0);
-    }
-
-    @Override
-    public RgbaColor saturate() {
-        return deriveColor(0, 1.0 / SATURATION_FACTOR, 1.0, 1.0);
-    }
-
-    @Override
-    public RgbaColor deriveColor(double hueShift, double saturationFactor,
-                             double brightnessFactor, double opacityFactor) {
-
-        HsbaColor color = ColorUtils.toHsbaColor(this);
-
-        /* Allow brightness increase of black color */
-        double b = color.getBrightness();
-        if (b == 0 && brightnessFactor > 1.0) {
-            b = 0.05;
-        }
-
-        double h = (((color.getHue() + hueShift) % 360) + 360) % 360;
-        double s = Math.max(Math.min(color.getSaturation() * saturationFactor, 1.0), 0.0);
-        b = Math.max(Math.min(b * brightnessFactor, 1.0), 0.0);
-        double a = Math.max(Math.min(alpha * opacityFactor, 1.0), 0.0);
-        return ColorUtils.toRgbaColor(h, s, b, a);
     }
 
     @Override

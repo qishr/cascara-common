@@ -38,17 +38,17 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.time.ZonedDateTime;
 
+import io.github.qishr.cascara.common.color.Ansi16Color;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.util.UriScheme;
-import io.github.qishr.cascara.common.util.internal.TermUtils;
 
 public class ColoredLogFormatter extends PlainLogFormatter {
     protected static final String[] levelColors = new String[7];
     {
-        levelColors[Level.ERROR.ordinal()] = TermUtils.ANSI_RED;
-        levelColors[Level.WARN.ordinal()] = TermUtils.ANSI_YELLOW;
-        levelColors[Level.INFO.ordinal()] = TermUtils.ANSI_BLUE;
+        levelColors[Level.ERROR.ordinal()] = Ansi16Color.RED.foreground();
+        levelColors[Level.WARN.ordinal()] = Ansi16Color.YELLOW.foreground();
+        levelColors[Level.INFO.ordinal()] = Ansi16Color.BLUE.foreground();
     }
 
     protected boolean ansiColoringEnabled = true;
@@ -81,7 +81,7 @@ public class ColoredLogFormatter extends PlainLogFormatter {
             if (ansiCode != null) {
                 sb.append(ansiCode);
                 sb.append(level.getLogPrefix());
-                sb.append(TermUtils.ANSI_RESET);
+                sb.append(Ansi16Color.RESET.foreground());
             } else {
                 sb.append(level.getLogPrefix());
             }
@@ -99,9 +99,9 @@ public class ColoredLogFormatter extends PlainLogFormatter {
             if (config.incluedPid()) {
                 sb.append("[");
                 if (diagnostic.getProcessId() != processId) {
-                    sb.append(TermUtils.ANSI_CYAN);
+                    sb.append(Ansi16Color.CYAN.foreground());
                     sb.append(diagnostic.getProcessId());
-                    sb.append(TermUtils.ANSI_RESET);
+                    sb.append(Ansi16Color.RESET.foreground());
                 } else {
                     sb.append(diagnostic.getProcessId());
                 }
@@ -117,22 +117,22 @@ public class ColoredLogFormatter extends PlainLogFormatter {
             if (config.includeProblemCodes() && diagnostic.getLevel().isProblem()) {
                 String msgCode = diagnostic.getMessage().getCode();
                 sb.append("[");
-                sb.append(TermUtils.ANSI_WHITE);
+                sb.append(Ansi16Color.WHITE.foreground());
                 sb.append(msgCode);
-                sb.append(TermUtils.ANSI_RESET);
+                sb.append(Ansi16Color.RESET.foreground());
                 sb.append("] ");
             }
         }
 
         boolean indented = msgLine.startsWith("  ");
         if (indented) {
-            sb.append(TermUtils.ANSI_GREEN);
+            sb.append(Ansi16Color.GREEN.foreground());
         }
 
         sb.append(msgLine);
 
         if (indented) {
-            sb.append(TermUtils.ANSI_RESET);
+            sb.append(Ansi16Color.RESET.foreground());
         }
 
         if (showUri) {
@@ -158,7 +158,7 @@ public class ColoredLogFormatter extends PlainLogFormatter {
                 }
             }
         }
-        sb.append(TermUtils.ANSI_RESET);
+        sb.append(Ansi16Color.RESET.foreground());
         sb.append('\n');
     }
 
@@ -179,7 +179,7 @@ public class ColoredLogFormatter extends PlainLogFormatter {
                 if (ansiCode != null) {
                     sb.append(ansiCode);
                     sb.append(level.getLogPrefix());
-                    sb.append(TermUtils.ANSI_RESET);
+                    sb.append(Ansi16Color.RESET.foreground());
                 } else {
                     sb.append(level.getLogPrefix());
                 }
