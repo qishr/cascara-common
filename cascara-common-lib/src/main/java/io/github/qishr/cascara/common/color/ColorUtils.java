@@ -32,7 +32,6 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-
 package io.github.qishr.cascara.common.color;
 
 import java.util.HashMap;
@@ -42,6 +41,7 @@ import java.util.Map;
 
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
+import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableRuntimeException;
 import io.github.qishr.cascara.common.util.StringUtils;
 
@@ -57,12 +57,42 @@ public class ColorUtils {
     // Convert color class to other color class
     //
 
-    public static HsbaColor toHsbaColor(RgbaColor color) {
-        return toHsbaColor(color.getRed(), color.getGreen(), color.getBlue(), color.getAlpha());
+    public static HsbaColor toHsbaColor(ColorPrimitive color) {
+        if (color instanceof HsbaColor hsba) {
+            return hsba;
+        } else if (color instanceof RgbaColor rgba) {
+            return toHsbaColor(rgba.getRed(), rgba.getGreen(), rgba.getBlue(), rgba.getAlpha());
+        } else if (color instanceof Ansi16Color ansi) {
+            return toHsbaColor(ansi.hex());
+        } else if (color instanceof Ansi256Color ansi) {
+            return toHsbaColor(ansi.hex());
+        } else {
+            throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS, "Invalid color class");
+        }
     }
 
-    public static RgbaColor toRgbaColor(HsbaColor color) {
-        return toRgbaColor(color.getHue(), color.getSaturation(), color.getBrightness(), color.getAlpha());
+    public static RgbaColor toRgbaColor(ColorPrimitive color) {
+        if (color instanceof RgbaColor rgba) {
+            return rgba;
+        } else if (color instanceof HsbaColor hsba) {
+            return toRgbaColor(hsba.getHue(), hsba.getSaturation(), hsba.getBrightness(), hsba.getAlpha());
+        } else if (color instanceof Ansi16Color ansi) {
+            return toRgbaColor(ansi.hex());
+        } else if (color instanceof Ansi256Color ansi) {
+            return toRgbaColor(ansi.hex());
+        } else {
+            throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
+        }
+    }
+
+    public static Ansi16Color toAnsi16Color(ColorPrimitive color) {
+        throw new UnimplementedMethodException();
+        // TODO: Find closest match by hue
+    }
+
+    public static Ansi256Color toAnsi256Color(ColorPrimitive color) {
+        throw new UnimplementedMethodException();
+        // TODO: Find closest match by hue
     }
 
     //
@@ -102,29 +132,29 @@ public class ColorUtils {
 
     public static String toAnsi(ColorPrimitive foreground, ColorPrimitive background) {
         // TODO: Return ANSI escape code
-        throw new ColorException(ColorMessage.UNSUPPORTED, "not implemented yet");
+        throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
     }
 
     public static String toAnsiForeground(ColorPrimitive color) {
         if (color instanceof HsbaColor hsba) {
             // TODO: Return ANSI TrueColor escape code
-            throw new ColorException(ColorMessage.UNSUPPORTED, "not implemented yet");
+            throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
         } else if (color instanceof RgbaColor rgba) {
             // TODO: Return ANSI TrueColor escape code
-            throw new ColorException(ColorMessage.UNSUPPORTED, "not implemented yet");
+            throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
         } else if (color instanceof Ansi16Color ansi) {
             return ansi.foreground();
         } else if (color instanceof Ansi256Color ansi) {
-            return ansi.foregroun();
+            return ansi.foreground();
         } else {
             // TODO: It can't be anything else
-            throw new ColorException(ColorMessage.UNSUPPORTED, "Invalid color class");
+            throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
         }
     }
 
     public static String toAnsiBackground(ColorPrimitive color) {
         // TODO: Return ANSI background escape code
-        throw new ColorException(ColorMessage.UNSUPPORTED, "not implemented yet");
+        throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
     }
 
     //
