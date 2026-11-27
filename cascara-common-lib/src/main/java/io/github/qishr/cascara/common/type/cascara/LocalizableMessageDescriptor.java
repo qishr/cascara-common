@@ -42,6 +42,7 @@ import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
 import io.github.qishr.cascara.common.i18n.LocalizableMessage;
 import io.github.qishr.cascara.common.type.AbstractScalarDescriptor;
 import io.github.qishr.cascara.common.type.PrimitiveType;
+import io.github.qishr.cascara.common.type.ScalarPresentation;
 
 public class LocalizableMessageDescriptor extends AbstractScalarDescriptor<LocalizableMessage> {
 

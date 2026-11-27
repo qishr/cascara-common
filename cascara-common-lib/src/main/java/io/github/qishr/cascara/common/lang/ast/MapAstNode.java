@@ -85,9 +85,19 @@ public interface MapAstNode<K, V extends AstNode, E extends MapEntryAstNode<K,V>
         return (node instanceof ScalarAstNode scalar) ? scalar.asString() : null;
     }
 
-    default int getInteger(Object key, int defaultValue) {
+    default Number getNumber(Object key, Number defaultValue) {
+        V node = get(key);
+        return (node instanceof ScalarAstNode scalar) ? scalar.asNumber() : defaultValue;
+    }
+
+    default long getInteger(Object key, long defaultValue) {
         V node = get(key);
         return (node instanceof ScalarAstNode scalar) ? scalar.asInteger() : defaultValue;
+    }
+
+    default int getInt(Object key, int defaultValue) {
+        V node = get(key);
+        return (node instanceof ScalarAstNode scalar) ? scalar.asInt() : defaultValue;
     }
 
     default double getDouble(Object key, double defaultValue) {
@@ -101,7 +111,7 @@ public interface MapAstNode<K, V extends AstNode, E extends MapEntryAstNode<K,V>
     }
 
     default int getInteger(Object key) {
-        return getInteger(key, 0);
+        return getInt(key, 0);
     }
 
     default double getDouble(Object key) {

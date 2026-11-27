@@ -1,7 +1,5 @@
 package io.github.qishr.cascara.common.color;
 
-import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
-
 public enum Ansi16Color implements ColorPrimitive {
 
     BLACK  ("\u001B[30m", "\u001B[40m", "#000000"),
@@ -22,19 +20,15 @@ public enum Ansi16Color implements ColorPrimitive {
     BRIGHT_CYAN   ("\u001B[96m", "\u001B[106m", "#21FCFA"),
     BRIGHT_WHITE  ("\u001B[97m", "\u001B[107m", "#FFFFFF"),
 
-    // RESET("\u001B[0m");
     RESET("\u001B[39m", "\u001B[49m", null);
-
 
     private String foreground;
     private String background;
-    // private String hex;
     private RgbaColor rgb;
 
     Ansi16Color(String foreground, String background, String hex) {
         this.foreground = foreground;
         this.background = background;
-        // this.hex = hex;
         if (hex != null) {
             this.rgb = ColorUtils.toRgbaColor(hex);
         }
@@ -48,10 +42,6 @@ public enum Ansi16Color implements ColorPrimitive {
         return background;
     }
 
-    // public String hex() {
-    //     return hex;
-    // }
-
     @Override
     public RgbaColor toRgbaColor() {
         return rgb;
@@ -60,5 +50,26 @@ public enum Ansi16Color implements ColorPrimitive {
     @Override
     public String toString() {
         return name();
+    }
+
+    public static Ansi16Color nearest(RgbaColor rgb) {
+        Ansi16Color best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (Ansi16Color ansi : Ansi16Color.values()) {
+            if (ansi == Ansi16Color.RESET) {
+                continue;
+            }
+            RgbaColor candidate = ansi.rgb;
+            double distance =
+                Math.pow(rgb.getRed()   - candidate.getRed(),   2) +
+                Math.pow(rgb.getGreen() - candidate.getGreen(), 2) +
+                Math.pow(rgb.getBlue()  - candidate.getBlue(),  2);
+
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = ansi;
+            }
+        }
+        return best;
     }
 }

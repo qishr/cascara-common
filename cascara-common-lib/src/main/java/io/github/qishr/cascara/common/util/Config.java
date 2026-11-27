@@ -44,6 +44,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
@@ -319,10 +320,10 @@ public abstract class Config {
             String envName =
                 (namespace.isEmpty()
                     ? ""
-                    : StringUtils.toSnakeCase(namespace).toUpperCase() + "_") +
+                    : StringUtils.toSnakeCase(namespace).toUpperCase(Locale.ROOT) + "_") +
                 (anno.name().isEmpty()
                     ? StringUtils.toSnakeCase(field.getName())
-                    : StringUtils.toSnakeCase(anno.name())).toUpperCase();
+                    : StringUtils.toSnakeCase(anno.name())).toUpperCase(Locale.ROOT);
 
             boolean isMap = ReflectionUtils.canAssign(field.getType(), Map.class);
             boolean isList = ReflectionUtils.canAssign(field.getType(), List.class);
@@ -524,7 +525,7 @@ public abstract class Config {
 
         // 5. Enums
         if (targetType.isEnum()) {
-            return Enum.valueOf((Class<Enum>) targetType, value.toUpperCase());
+            return Enum.valueOf((Class<Enum>) targetType, value.toUpperCase(Locale.ROOT));
         }
 
         return null;
@@ -572,7 +573,7 @@ public abstract class Config {
         String fileName = namespace.isEmpty()
             ? "cascara"
             : namespace;
-        String envName = StringUtils.toSnakeCase(fileName).toUpperCase() + "_PROPERTIES";
+        String envName = StringUtils.toSnakeCase(fileName).toUpperCase(Locale.ROOT) + "_PROPERTIES";
         String propName = fileName + ".properties";
 
         String pathString = System.getenv(envName);

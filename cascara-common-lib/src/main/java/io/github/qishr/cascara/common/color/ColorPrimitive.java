@@ -36,7 +36,5 @@ package io.github.qishr.cascara.common.color;
 
 public sealed interface ColorPrimitive permits RgbaColor, HsbaColor, Ansi16Color, Ansi256Color {
     public abstract RgbaColor toRgbaColor();
-    // public abstract double getAlpha();
-    // public abstract ColorPrimitive setAlpha(double alpha);
     public abstract String toString();
 }

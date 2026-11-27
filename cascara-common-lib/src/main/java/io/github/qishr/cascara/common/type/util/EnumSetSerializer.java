@@ -66,7 +66,7 @@ public class EnumSetSerializer extends AbstractTypeDescriptor<EnumSet> implement
         GenericAstSequence seq = new GenericAstSequence();
         for (Object obj : jvmInstance) {
             if (obj instanceof Enum enumVal) {
-                AstNode element = ctx.serialize(enumVal, enumType);
+                AstNode element = ctx.serialize(enumVal, enumType, null);
                 seq.add(element);
             }
         }

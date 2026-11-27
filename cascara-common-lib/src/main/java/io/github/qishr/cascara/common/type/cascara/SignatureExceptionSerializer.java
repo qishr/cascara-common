@@ -67,7 +67,7 @@ public class SignatureExceptionSerializer extends AbstractTypeDescriptor<Signatu
         }
 
         String message = lmd.toPrimitive(jvmInstance.getLocalizableMessage(), null);
-        AstNode statusNode = ctx.serialize(jvmInstance.getSignatureStatus(), SignatureStatus.class);
+        AstNode statusNode = ctx.serialize(jvmInstance.getSignatureStatus(), SignatureStatus.class, null);
 
         return new GenericAstMap()
             .put("message", message)

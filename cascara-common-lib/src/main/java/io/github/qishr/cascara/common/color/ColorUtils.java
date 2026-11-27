@@ -59,7 +59,7 @@ public class ColorUtils {
 
     public static HsbaColor toHsbaColor(ColorPrimitive color) {
         RgbaColor rgba = color.toRgbaColor();
-        return toHsbaColor(rgba.getRed(), rgba.getGreen(), rgba.getBlue(), rgba.getAlpha());
+        return toHsbaColor(rgba.red, rgba.green, rgba.blue, rgba.getAlpha());
     }
 
     public static RgbaColor toRgbaColor(ColorPrimitive color) {
@@ -67,8 +67,7 @@ public class ColorUtils {
     }
 
     public static Ansi16Color toAnsi16Color(ColorPrimitive color) {
-        throw new UnimplementedMethodException();
-        // TODO: Find closest match by hue
+        return Ansi16Color.nearest(color.toRgbaColor());
     }
 
     public static Ansi256Color toAnsi256Color(ColorPrimitive color) {
@@ -84,9 +83,9 @@ public class ColorUtils {
         RgbaColor rgba = color.toRgbaColor();
         return String.format(
             "#%02X%02X%02X",
-            (int) (rgba.getRed() * 255),
-            (int) (rgba.getGreen() * 255),
-            (int) (rgba.getBlue() * 255)
+            (int) (rgba.getRed()),
+            (int) (rgba.getGreen()),
+            (int) (rgba.getBlue())
         );
     }
 
@@ -97,10 +96,10 @@ public class ColorUtils {
         }
         String hex = String.format(
             "#%02X%02X%02X%02X",
-            (int) (rgba.getRed() * 255),
-            (int) (rgba.getGreen() * 255),
-            (int) (rgba.getBlue() * 255),
-            (int) (rgba.getAlpha() * 255)
+            (int) (rgba.getRed()),
+            (int) (rgba.getGreen()),
+            (int) (rgba.getBlue()),
+            (int) (rgba.getAlpha())
         );
         return hex;
     }
@@ -167,6 +166,7 @@ public class ColorUtils {
         ColorPrimitive color = null;
         if (colorString.startsWith("#") || colorString.startsWith("0x")) {
             color = parseHex(colorString);
+            // TODO: int vs float
         } else if (colorString.startsWith("rgba(")) {
             color = toRgbaColor(StringUtils.parseNumberList(stripCloseParen(colorString.substring(5))));
         } else if (colorString.startsWith("rgb(")) {
@@ -224,57 +224,10 @@ public class ColorUtils {
         }
     }
 
-    // public static RgbaColor toRgbaColor(double hue, double saturation, double brightness, double alpha) {
-    //     // normalize the hue
-    //     double normalizedHue = ((hue % 360) + 360) % 360;
-    //     hue = normalizedHue/360;
-
-    //     double r = 0, g = 0, b = 0;
-    //     if (saturation == 0) {
-    //         r = g = b = brightness;
-    //     } else {
-    //         double h = (hue - Math.floor(hue)) * 6.0;
-    //         double f = h - Math.floor(h);
-    //         double p = brightness * (1.0 - saturation);
-    //         double q = brightness * (1.0 - saturation * f);
-    //         double t = brightness * (1.0 - (saturation * (1.0 - f)));
-    //         switch ((int) h) {
-    //             case 0:
-    //                 r = brightness;
-    //                 g = t;
-    //                 b = p;
-    //                 break;
-    //             case 1:
-    //                 r = q;
-    //                 g = brightness;
-    //                 b = p;
-    //                 break;
-    //             case 2:
-    //                 r = p;
-    //                 g = brightness;
-    //                 b = t;
-    //                 break;
-    //             case 3:
-    //                 r = p;
-    //                 g = q;
-    //                 b = brightness;
-    //                 break;
-    //             case 4:
-    //                 r = t;
-    //                 g = p;
-    //                 b = brightness;
-    //                 break;
-    //             case 5:
-    //                 r = brightness;
-    //                 g = p;
-    //                 b = q;
-    //                 break;
-    //         }
-    //     }
-    //     return new RgbaColor(r, g, b, alpha);
-    // }
-
-    public static HsbaColor toHsbaColor(double r, double g, double b, double alpha) {
+    public static HsbaColor toHsbaColor(int red, int green, int blue, double alpha) {
+        double r = red / 255;
+        double g = green / 255;
+        double b = blue / 255;
         double hue, saturation, brightness;
 
         double cmax = (r > g) ? r : g;
@@ -339,9 +292,9 @@ public class ColorUtils {
     /// RGB interpolation
     public static RgbaColor lerp(RgbaColor a, RgbaColor b, double t) {
         t = Math.clamp(t, 0, 1);
-        double red = lerp(a.getRed(), b.getRed(), t);
-        double blue = lerp(a.getBlue(), b.getBlue(), t);
-        double green = lerp(a.getGreen(), b.getGreen(), t);
+        double red = lerp(a.getRed() / 255, b.getRed() / 255, t);
+        double blue = lerp(a.getBlue() / 255, b.getBlue() / 255, t);
+        double green = lerp(a.getGreen() / 255, b.getGreen() / 255, t);
         double alpha = lerp(a.getAlpha(), b.getAlpha(), t);
         RgbaColor color = new RgbaColor(red, green, blue, alpha);
         return color;
@@ -430,21 +383,20 @@ public class ColorUtils {
     }
 
     public static void copy(ColorPrimitive from, ColorPrimitive to) {
-        if (from instanceof RgbaColor fromRgba) {
+        if (from instanceof HsbaColor fromHsba &&  to instanceof HsbaColor toHsba) {
+            toHsba.hue = fromHsba.hue;
+            toHsba.saturation = fromHsba.saturation;
+            toHsba.brightness = fromHsba.brightness;
+            toHsba.alpha = fromHsba.alpha;
+        } else {
             if (to instanceof RgbaColor toRgba) {
+                RgbaColor fromRgba = from.toRgbaColor();
                 toRgba.red = fromRgba.red;
                 toRgba.green = fromRgba.green;
                 toRgba.blue = fromRgba.blue;
                 toRgba.alpha = fromRgba.alpha;
             } else if (to instanceof HsbaColor toHsba) {
-                HsbaColor color = toHsbaColor(fromRgba);
-                copy(color, toHsba);
-            }
-        } else if (from instanceof HsbaColor fromHsba) {
-            if (to instanceof RgbaColor toRgba) {
-                RgbaColor color = toRgbaColor(fromHsba);
-                copy(color, toRgba);
-            } else if (to instanceof HsbaColor toHsba) {
+                HsbaColor fromHsba = toHsbaColor(from);
                 toHsba.hue = fromHsba.hue;
                 toHsba.saturation = fromHsba.saturation;
                 toHsba.brightness = fromHsba.brightness;

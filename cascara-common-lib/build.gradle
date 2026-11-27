@@ -148,8 +148,8 @@ tasks.named('test', addCascaraCommonTestOpens)
 tasks.withType(Test).configureEach {
     testLogging {
         // events = ['started', 'skipped', 'failed', 'passed']
-        events = ['skipped', 'failed', 'passed']
-        // events = ['failed']
+        // events = ['skipped', 'failed', 'passed']
+        events = ['failed']
         showStandardStreams = true
     }
     jvmArgs '--add-opens', 'java.base/java.lang=ALL-UNNAMED',

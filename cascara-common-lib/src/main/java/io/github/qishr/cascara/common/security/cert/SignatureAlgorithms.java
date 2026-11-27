@@ -38,6 +38,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.PublicKey;
 import java.security.interfaces.ECKey;
 import java.security.interfaces.RSAKey;
+import java.util.Locale;
 import java.util.Map;
 
 import io.github.qishr.cascara.common.security.exception.UnsupportedAlgorithmException;
@@ -112,7 +113,7 @@ public final class SignatureAlgorithms {
     }
 
     public static String getSignatureOid(String jcaName) throws NoSuchAlgorithmException {
-        String oid = JCA_TO_OID.get(jcaName.toUpperCase().replace("-", ""));
+        String oid = JCA_TO_OID.get(jcaName.toUpperCase(Locale.ROOT).replace("-", ""));
         if (oid == null) {
             // throw new NoSuchAlgorithmException("No known OID for signature algorithm: " + jcaName);
             throw new UnsupportedAlgorithmException(jcaName);
@@ -134,7 +135,7 @@ public final class SignatureAlgorithms {
      * picking the standard default digest (matching Java's default curve/key sizes).
      */
     public static String getDefaultSignatureAlgorithm(PublicKey publicKey) {
-        String keyAlg = publicKey.getAlgorithm().toUpperCase();
+        String keyAlg = publicKey.getAlgorithm().toUpperCase(Locale.ROOT);
 
         if ("EC".equals(keyAlg) && publicKey instanceof ECKey ecKey) {
             int bitLength = ecKey.getParams().getCurve().getField().getFieldSize();
@@ -172,7 +173,7 @@ public final class SignatureAlgorithms {
         }
 
         String digestName = getDigestName(digestOid).replace("-", ""); // e.g. "SHA384"
-        String keyAlg = publicKey.getAlgorithm().toUpperCase();
+        String keyAlg = publicKey.getAlgorithm().toUpperCase(Locale.ROOT);
 
         if ("EC".equals(keyAlg)) {
             return digestName + "withECDSA";

@@ -48,6 +48,8 @@ import io.github.qishr.cascara.common.diagnostic.report.NoOpReporter;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.lang.ast.AstNode;
 import io.github.qishr.cascara.common.lang.diagnostic.SerializerException;
+import io.github.qishr.cascara.common.type.ScalarPresentation;
+import io.github.qishr.cascara.common.type.TypeConfig;
 import io.github.qishr.cascara.common.type.TypeDescriptor;
 import io.github.qishr.cascara.common.type.TypeReference;
 
@@ -116,6 +118,10 @@ public interface Serializer<N extends AstNode> extends Processor {
     @Nullable
     <C> C fromAst(AstNode astNode, TypeReference<C> typeRef);
 
+    //
+    //
+    //
+
     @NonNull
     Serializer<N> registerTypeDescriptor(TypeDescriptor<?> typeDescriptor);
 
@@ -127,6 +133,9 @@ public interface Serializer<N extends AstNode> extends Processor {
 
     @NonNull
     Serializer<N> setHeuristicMatchEnabled(boolean b);
+
+    @NonNull
+    Serializer<N> setTypeConfig(TypeConfig typeConfig);
 
     //
     //
@@ -141,7 +150,7 @@ public interface Serializer<N extends AstNode> extends Processor {
     @Experimental
     public interface Serialize {
         @NonNull
-        AstNode serialize(Object jvmInstance, Type jvmType);
+        AstNode serialize(Object jvmInstance, Type jvmType, ScalarPresentation presentation);
     }
 
     @Experimental
@@ -171,8 +180,8 @@ public interface Serializer<N extends AstNode> extends Processor {
         }
 
         @NonNull
-        public AstNode serialize(Object jvmInstance, Type jvmType) {
-            return serialize.serialize(jvmInstance, jvmType);
+        public AstNode serialize(Object jvmInstance, Type jvmType, ScalarPresentation presentation) {
+            return serialize.serialize(jvmInstance, jvmType, presentation);
         }
 
         @Nullable

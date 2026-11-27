@@ -3,6 +3,7 @@ package io.github.qishr.cascara.test.common.security;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.spec.ECGenParameterSpec;
+import java.util.Locale;
 
 import io.github.qishr.cascara.common.security.exception.UnsupportedDigestException;
 
@@ -22,7 +23,7 @@ public enum KeyAlgorithm {
     }
 
     public static KeyAlgorithm of(String name) {
-        switch(name.toUpperCase()) {
+        switch(name.toUpperCase(Locale.ROOT)) {
             case "RSA":
                 return RSA;
             case "DSA":

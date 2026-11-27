@@ -36,6 +36,7 @@ package io.github.qishr.cascara.common.type;
 
 import java.lang.reflect.Type;
 import java.util.Collection;
+import java.util.Locale;
 
 /// Represents JSON Schema primitive types.
 /// Based on [JSON Schema: core definitions and terminology §3.5](https://json-schema.org/draft-04/json-schema-core#rfc.section.3.5)
@@ -61,7 +62,7 @@ public enum PrimitiveType {
 
     public static PrimitiveType fromString(String type) {
         try {
-            return valueOf(type.toUpperCase());
+            return valueOf(type.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             return OBJECT; // Default fallback
         }

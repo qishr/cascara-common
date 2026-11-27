@@ -49,6 +49,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
@@ -63,6 +64,7 @@ import io.github.qishr.cascara.common.annotation.AnySetter;
 import io.github.qishr.cascara.common.annotation.DataIgnore;
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.annotation.Nullable;
+import io.github.qishr.cascara.common.annotation.FormatPresentation;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.diagnostic.message.DiagnosticMessage;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
@@ -83,8 +85,10 @@ import io.github.qishr.cascara.common.lang.util.LanguageConfig;
 import io.github.qishr.cascara.common.lang.util.QuoteStyle;
 import io.github.qishr.cascara.common.property.Properties;
 import io.github.qishr.cascara.common.service.ServiceProviderFactory;
+import io.github.qishr.cascara.common.type.PresentableDescriptor;
 import io.github.qishr.cascara.common.type.PrimitiveType;
 import io.github.qishr.cascara.common.type.ScalarDescriptor;
+import io.github.qishr.cascara.common.type.ScalarPresentation;
 import io.github.qishr.cascara.common.type.TypeConfig;
 import io.github.qishr.cascara.common.type.TypeDescriptor;
 import io.github.qishr.cascara.common.type.TypeReference;
@@ -111,6 +115,7 @@ public abstract class AbstractSerializer<
     private LanguageConfig<?> config;
     private boolean providerFactoryEnabled = true;
     private boolean heuristicMatchEnabled = true;
+    private TypeConfig typeConfig = TypeConfig.get();
 
     // State
     private Context context;
@@ -158,6 +163,16 @@ public abstract class AbstractSerializer<
         return self();
     }
 
+    @Override
+    public T setTypeConfig(TypeConfig typeConfig) {
+        if (typeConfig == null) {
+            this.typeConfig = TypeConfig.get();
+        } else {
+            this.typeConfig = typeConfig;
+        }
+        return self();
+    }
+
     @SuppressWarnings("null")
     @NonNull
     private Context getContext() {
@@ -174,13 +189,13 @@ public abstract class AbstractSerializer<
     /// Creates the appropriate AstNode (Scalar, Sequence, or Map) based on the Java value type.
     @NonNull
     protected N serialize(Object jvmInstance) {
-        return serialize(jvmInstance, null);
+        return serialize(jvmInstance, null, null);
     }
 
     /// Creates the appropriate AstNode (Scalar, Sequence, or Map) based on the Java value type.
     @SuppressWarnings("unchecked")
     @NonNull
-    private N serialize(Object jvmInstance, Type jvmType) {
+    private N serialize(Object jvmInstance, Type jvmType, ScalarPresentation presentation) {
         if (jvmInstance == null) {
             return createScalar(null);
         }
@@ -226,7 +241,12 @@ public abstract class AbstractSerializer<
                 if (typeDescriptor instanceof ScalarDescriptor descriptor) {
                     Object scalarValue;
                     try {
-                        scalarValue = descriptor.toPrimitive(jvmInstance, jvmType);
+                        // TODO: Get presentation value from TypeConfig, annotation, etc.
+                        if (descriptor instanceof PresentableDescriptor multiPresDesc) {
+                            scalarValue = multiPresDesc.toPrimitive(jvmInstance, jvmType, presentation);
+                        } else {
+                            scalarValue = descriptor.toPrimitive(jvmInstance, jvmType);
+                        }
                     } catch (Exception e) {
                         throw new SerializerException(
                             e,
@@ -311,12 +331,17 @@ public abstract class AbstractSerializer<
                 if (keyNode == null) {
                     throw new SerializerException(LangMessage.AST_FACTORY_FAIL_KEY);
                 }
-                N valueNode = serialize(value, field.getGenericType());
+
+
+                // TODO: WIP
+                N valueNode = serialize(value, field.getGenericType(), getPresentation(field));
+
+
                 objectMap.put(keyNode, valueNode);
             }
         }
 
-        // 2. Process dynamic settings (@AnyGetter)
+        // 2. Process dynamic properties (@AnyGetter)
         for (Method method : ReflectionUtils.getAllMethods(jvmType)) {
             if (method.isAnnotationPresent(AnyGetter.class)) {
                 // Try to make the method accessible. If this fails, continue to the next field.
@@ -387,7 +412,12 @@ public abstract class AbstractSerializer<
         Type declaredElementType = ReflectionUtils.getElementTypeOfCollectionType(collectionType);
 
         for (Object item : collection) {
-            N element = item == null ? null : serialize(item, declaredElementType);
+
+
+            // TODO: Does this need a ScalarPresentation value?
+            N element = item == null ? null : serialize(item, declaredElementType, null);
+
+
             sequence.add(element);
         }
         return sequence;
@@ -413,7 +443,11 @@ public abstract class AbstractSerializer<
             }
             N valueNode = (entry.getValue() == null)
                 ? createScalar(null)
-                : serialize(entry.getValue(), declaredValueType);
+
+
+                // TODO: Does this need a ScalarPresentation value?
+                : serialize(entry.getValue(), declaredValueType, null);
+
 
             mapNode.put(keyNode, valueNode);
         }
@@ -1053,7 +1087,7 @@ public abstract class AbstractSerializer<
     private boolean isExcludeByConfig(Class<?> jvmType) {
         return ignoredTypes.computeIfAbsent(jvmType, type -> {
             String name = type.getName();
-            for (String prefix : TypeConfig.get().getIgnore()) {
+            for (String prefix : typeConfig.getIgnore()) {
                 if (name.startsWith(prefix)) {
                     return true;
                 }
@@ -1087,8 +1121,44 @@ public abstract class AbstractSerializer<
     }
 
     //
-    // Type Descriptors
+    // Type Descriptors and Presentation
     //
+
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    private ScalarPresentation<?> getPresentation(Field field) {
+        TypeDescriptor<?> typeDescriptor = getTypeDescriptor(field.getGenericType());
+        if (typeDescriptor instanceof PresentableDescriptor mpsd) {
+            Class<?> presentationClass = mpsd.getPresentationClass();
+            if (presentationClass == null) {
+                // TODO: Warning!
+                reporter.debug("  No presentation class in type descriptor " + mpsd.getClass().getName());
+            } else {
+                // String presSetting = typeConfig.getPresentations().get(presentationClass.getName());
+                String presSetting = typeConfig.getPresentations().get(mpsd.getFormat());
+                if (presSetting == null) {
+                    FormatPresentation presentationAnnotation = field.getAnnotation(FormatPresentation.class);
+                    if (presentationAnnotation != null) {
+                        presSetting = presentationAnnotation.value();
+                    }
+                }
+
+                if (presSetting != null) {
+                    // Get enum constant from enumClass with name == stringValue
+                    if (presentationClass.isEnum()) {
+                        Class<Enum> enumClass = (Class<Enum>) presentationClass;
+                        try {
+                            return (ScalarPresentation) Enum.valueOf(enumClass, presSetting.toUpperCase(Locale.ROOT));
+                        } catch (Exception e) {
+                            // TODO: Warning!
+                        }
+                    } else {
+                        // TODO: Warning!
+                    }
+                }
+            }
+        }
+        return null;
+    }
 
     @Nullable
     private TypeDescriptor<?> getTypeDescriptor(Type jvmType) {

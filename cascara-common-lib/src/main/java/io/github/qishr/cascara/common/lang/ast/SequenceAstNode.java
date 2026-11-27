@@ -66,23 +66,37 @@ public interface SequenceAstNode<T extends AstNode> extends AstNode, Iterable<T>
         return null;
     }
 
-    default int getInteger(int i) {
+    default int getInt(int i) {
         if (get(i) instanceof ScalarAstNode scalar) {
-            return scalar.asInteger();
+            return scalar.asInt();
         }
         return 0;
     }
 
     default long getLong(int i) {
         if (get(i) instanceof ScalarAstNode scalar) {
+            return scalar.asInt();
+        }
+        return 0;
+    }
+
+    default double getDouble(int i) {
+        if (get(i) instanceof ScalarAstNode scalar) {
+            return scalar.asDouble();
+        }
+        return 0;
+    }
+
+    default long getInteger(int i) {
+        if (get(i) instanceof ScalarAstNode scalar) {
             return scalar.asInteger();
         }
         return 0;
     }
 
-    default Number getDouble(int i) {
+    default Number getNumber(int i) {
         if (get(i) instanceof ScalarAstNode scalar) {
-            return scalar.asDouble();
+            return scalar.asNumber();
         }
         return 0;
     }

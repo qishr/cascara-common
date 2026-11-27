@@ -41,16 +41,17 @@ import io.github.qishr.cascara.common.util.Pair;
 import io.github.qishr.cascara.common.util.StringUtils;
 
 public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
-    double red;
-    double green;
-    double blue;
+    int red;
+    int green;
+    int blue;
     double alpha;
 
     public RgbaColor(double red, double green, double blue) {
         this(red, green, blue, 1);
     }
 
-    public RgbaColor(double red, double green, double blue, double alpha) {
+    public RgbaColor(int red, int green, int blue, double alpha) {
+        validate(red, green, blue);
         this.red = red;
         this.green = green;
         this.blue = blue;
@@ -61,12 +62,8 @@ public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
         this(red, green, blue, 1);
     }
 
-    public RgbaColor(int red, int green, int blue, double alpha) {
-        validate(red, green, blue);
-        this.red = red / 255.0;
-        this.green = green / 255.0;
-        this.blue = blue / 255.0;
-        this.alpha = alpha;
+    public RgbaColor(double red, double green, double blue, double alpha) {
+        this((int)(red * 255), (int)(green * 255), (int)(blue * 255), alpha);
     }
 
     // public static RgbaColor from(String hexColor) {
@@ -79,23 +76,23 @@ public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
     //     return this;
     // }
 
-    public double getRed() { return red; }
-    public double getGreen() { return green; }
-    public double getBlue() { return blue; }
+    public int getRed() { return red; }
+    public int getGreen() { return green; }
+    public int getBlue() { return blue; }
 
     public double getAlpha() { return alpha; }
 
-    public RgbaColor setRed(double red) {
+    public RgbaColor setRed(int red) {
         this.red = red;
         return this;
     }
 
-    public RgbaColor setGreen(double green) {
+    public RgbaColor setGreen(int green) {
         this.green = green;
         return this;
     }
 
-    public RgbaColor setBlue(double blue) {
+    public RgbaColor setBlue(int blue) {
         this.blue = blue;
         return this;
     }
@@ -128,22 +125,16 @@ public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
     }
 
     public int hashCode() {
-        return (int)((255 + 255 + 255 + 255 * red) +
-               (255 + 255 + 255 * green) +
-               (255 + 255 * blue) +
-               (255 * alpha));
+        return (int)((255 + 255 + 255 +  red) +
+               (255 + 255 +  green) +
+               (255 +  blue) +
+               (alpha));
     }
 
     public String toString() {
         return String.format(
-            // "rgba(%s, %s, %s, %s)",
-            // StringUtils.fromDouble(red, 3),
-            // StringUtils.fromDouble(green, 3),
-            // StringUtils.fromDouble(blue, 3),
             "rgba(%d, %d, %d, %s)",
-            (int)(255 * red),
-            (int)(255 * green),
-            (int)(255 * blue),
+            red, green, blue,
             StringUtils.fromDouble(alpha, 3)
         );
     }

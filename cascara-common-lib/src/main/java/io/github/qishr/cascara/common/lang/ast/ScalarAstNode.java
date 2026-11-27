@@ -70,11 +70,38 @@ public interface ScalarAstNode<T extends AstNode> extends AstNode {
             : p.toString();
     }
 
-    default int asInteger() {
-        return asInteger(0);
+    default Number asNumber() {
+        return asInt(0);
     }
 
-    default int asInteger(int defaultValue) {
+    default Number asNumber(Number defaultValue) {
+        if (getPrimitive() instanceof Number n) return n;
+        try {
+            String string = asString();
+
+            // TODO: take locale into account
+            if (string.contains(".")) {
+                return asDouble();
+            }
+
+            return asInt();
+        } catch (Exception e) { return defaultValue; }
+    }
+
+    default long asInteger() {
+        return asLong(0);
+    }
+
+    default long asInteger(long defaultValue) {
+        if (getPrimitive() instanceof Number n) return n.longValue();
+        try { return Long.parseLong(asString()); } catch (Exception e) { return defaultValue; }
+    }
+
+    default int asInt() {
+        return asInt(0);
+    }
+
+    default int asInt(int defaultValue) {
         if (getPrimitive() instanceof Number n) return n.intValue();
         try { return Integer.parseInt(asString()); } catch (Exception e) { return defaultValue; }
     }
@@ -89,7 +116,7 @@ public interface ScalarAstNode<T extends AstNode> extends AstNode {
     }
 
     default double asDouble() {
-        return asLong(0);
+        return asDouble(0);
     }
 
     default double asDouble(double defaultValue) {

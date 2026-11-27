@@ -36,27 +36,30 @@
 package io.github.qishr.cascara.common.type.cascara;
 
 import java.lang.reflect.Type;
-import java.net.URI;
 
 import io.github.qishr.cascara.common.color.Ansi16Color;
 import io.github.qishr.cascara.common.color.Ansi256Color;
+import io.github.qishr.cascara.common.color.ColorPresentation;
 import io.github.qishr.cascara.common.color.ColorPrimitive;
 import io.github.qishr.cascara.common.color.ColorUtils;
 import io.github.qishr.cascara.common.color.HsbaColor;
+import io.github.qishr.cascara.common.color.RgbaColor;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
-import io.github.qishr.cascara.common.type.AbstractScalarDescriptor;
+import io.github.qishr.cascara.common.type.AbstractPresentableDescriptor;
 import io.github.qishr.cascara.common.type.PrimitiveType;
 
-public class ColorPrimitiveDescriptor extends AbstractScalarDescriptor<ColorPrimitive> {
+public class ColorPrimitiveDescriptor extends AbstractPresentableDescriptor<ColorPrimitive,ColorPresentation> {
     public ColorPrimitiveDescriptor() {
-        super(ColorPrimitive.class, PrimitiveType.STRING, "color");
+        super(ColorPrimitive.class, PrimitiveType.STRING, "color", ColorPresentation.class);
     }
 
     @Override
     public ColorPrimitive toJvmType(String text, Type jvmType) {
         ColorPrimitive color = ColorUtils.toColor(text);
         if (jvmType instanceof Class<?> colorClass) {
-            if (colorClass == HsbaColor.class) {
+            if (colorClass == RgbaColor.class) {
+                return ColorUtils.toRgbaColor(color);
+            } else if (colorClass == HsbaColor.class) {
                 return ColorUtils.toHsbaColor(color);
             } else if (colorClass == Ansi16Color.class) {
                 return ColorUtils.toAnsi16Color(color);
@@ -68,9 +71,12 @@ public class ColorPrimitiveDescriptor extends AbstractScalarDescriptor<ColorPrim
     }
 
     @Override
-    public String toPrimitive(ColorPrimitive jvmInstance, Type jvmType) {
+    public String toPrimitive(ColorPrimitive jvmInstance, Type jvmType, ColorPresentation presentation) {
         if (jvmInstance == null) {
             return null;
+        }
+        if (presentation != null) {
+            return presentation.format(jvmInstance);
         }
         return ColorUtils.toRgbaHex(jvmInstance);
     }

@@ -70,8 +70,8 @@ public class EnumMapSerializer extends AbstractTypeDescriptor<EnumMap> implement
         for (Object obj : jvmInstance.entrySet()) {
             if (obj instanceof Map.Entry<?, ?> entry) {
                 if (entry.getKey() != null) {
-                    AstNode keyNode = ctx.serialize(entry.getKey(), keyType);
-                    AstNode valueNode = ctx.serialize(entry.getValue(), null);
+                    AstNode keyNode = ctx.serialize(entry.getKey(), keyType, null);
+                    AstNode valueNode = ctx.serialize(entry.getValue(), null, null);
                     node.put(keyNode, valueNode);
                 }
             }

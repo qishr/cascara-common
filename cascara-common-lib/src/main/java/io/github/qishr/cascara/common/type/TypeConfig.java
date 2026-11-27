@@ -60,7 +60,11 @@ public class TypeConfig extends Config {
     @ConfigSetting(delimiter = ",", operation = Op.ADD)
     private Set<String> ignore = new HashSet<>();
 
-    private TypeConfig() {
+    @NonNull
+    @ConfigSetting()
+    private Map<String,String> presentation = new HashMap<>();
+
+    public TypeConfig() {
         ignore = new HashSet<>(Set.of(
             "org.mockito.", "jdk.", "sun.", "com.sun.", "net.bytebuddy.",
             "worker.org.gradle.", "org.objenesis.", "org.opentest4j.",
@@ -109,5 +113,10 @@ public class TypeConfig extends Config {
     @NonNull
     public Set<String> getIgnore() {
         return ignore;
+    }
+
+    @NonNull
+    public Map<String,String> getPresentations() {
+        return presentation;
     }
 }
