@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.type.net;
 
+import java.lang.reflect.Type;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
@@ -48,7 +49,7 @@ public class InetAddressDescriptor extends AbstractScalarDescriptor<InetAddress>
     }
 
     @Override
-    public InetAddress toJvmType(String text) {
+    public InetAddress toJvmType(String text, Type jvmType) {
         if (text == null) return null;
         try {
             return InetAddress.getByName(text);
@@ -58,7 +59,7 @@ public class InetAddressDescriptor extends AbstractScalarDescriptor<InetAddress>
     }
 
     @Override
-    public String toPrimitive(InetAddress jvmInstance) {
+    public String toPrimitive(InetAddress jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

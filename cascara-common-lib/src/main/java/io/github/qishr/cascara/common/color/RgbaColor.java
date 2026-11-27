@@ -128,9 +128,9 @@ public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
     }
 
     public int hashCode() {
-        return (int)((255 * 255 * 255 * 255 * red) +
-               (255 * 255 * 255 *green) +
-               (255 * 255 * blue) +
+        return (int)((255 + 255 + 255 + 255 * red) +
+               (255 + 255 + 255 * green) +
+               (255 + 255 * blue) +
                (255 * alpha));
     }
 

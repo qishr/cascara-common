@@ -32,8 +32,9 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-
 package io.github.qishr.cascara.common.type.lang;
+
+import java.lang.reflect.Type;
 
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
@@ -46,7 +47,7 @@ public class CharArrayDescriptor extends AbstractScalarDescriptor<char[]> {
     }
 
     @Override
-    public char[] toJvmType(String text) {
+    public char[] toJvmType(String text, Type jvmType) {
         if (text == null) {
             return new char[]{};
         }
@@ -55,7 +56,7 @@ public class CharArrayDescriptor extends AbstractScalarDescriptor<char[]> {
 
     @NonNull
     @Override
-    public String toPrimitive(char[] jvmInstance) {
+    public String toPrimitive(char[] jvmInstance, Type jvmType) {
         if (jvmInstance == null) return "";
         return new String(jvmInstance);
     }

@@ -66,7 +66,7 @@ public class SignatureExceptionSerializer extends AbstractTypeDescriptor<Signatu
             detailsNode.add(new GenericAstScalar(detail));
         }
 
-        String message = lmd.toPrimitive(jvmInstance.getLocalizableMessage());
+        String message = lmd.toPrimitive(jvmInstance.getLocalizableMessage(), null);
         AstNode statusNode = ctx.serialize(jvmInstance.getSignatureStatus(), SignatureStatus.class);
 
         return new GenericAstMap()
@@ -84,7 +84,7 @@ public class SignatureExceptionSerializer extends AbstractTypeDescriptor<Signatu
                 Object detail = detailsSeq.get(i);
                 details[i] = detail;
             }
-            LocalizableMessage message = lmd.toJvmType(map.getString("message"));
+            LocalizableMessage message = lmd.toJvmType(map.getString("message"), null);
             SignatureStatus signatureStatus = ctx.deserialize(map.get("signatureStatus"), SignatureStatus.class);
             return new SignatureException(signatureStatus, message, details);
         }

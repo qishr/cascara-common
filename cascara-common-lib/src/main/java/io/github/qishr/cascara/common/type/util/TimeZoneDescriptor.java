@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.type.util;
 
+import java.lang.reflect.Type;
 import java.util.TimeZone;
 
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
@@ -47,13 +48,13 @@ public class TimeZoneDescriptor extends AbstractScalarDescriptor<TimeZone> {
     }
 
     @Override
-    public TimeZone toJvmType(String text) {
+    public TimeZone toJvmType(String text, Type jvmType) {
         if (text == null) return null;
         return TimeZone.getTimeZone(text);
     }
 
     @Override
-    public String toPrimitive(TimeZone jvmInstance) {
+    public String toPrimitive(TimeZone jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

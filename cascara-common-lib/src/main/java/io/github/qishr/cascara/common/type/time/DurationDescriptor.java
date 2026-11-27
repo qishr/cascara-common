@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.type.time;
 
+import java.lang.reflect.Type;
 import java.time.Duration;
 
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
@@ -47,12 +48,12 @@ public class DurationDescriptor extends AbstractScalarDescriptor<Duration> {
     }
 
     @Override
-    public Duration toJvmType(String text) {
+    public Duration toJvmType(String text, Type jvmType) {
         return text == null ? null : Duration.parse(text);
     }
 
     @Override
-    public String toPrimitive(Duration jvmInstance) {
+    public String toPrimitive(Duration jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.type.util;
 
+import java.lang.reflect.Type;
 import java.util.UUID;
 
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
@@ -46,12 +47,12 @@ public class UuidDescriptor extends AbstractScalarDescriptor<UUID> {
     }
 
     @Override
-    public UUID toJvmType(String text) {
+    public UUID toJvmType(String text, Type jvmType) {
         return UUID.fromString(text);
     }
 
     @Override
-    public String toPrimitive(UUID jvmInstance) {
+    public String toPrimitive(UUID jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

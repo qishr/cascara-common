@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.type.net;
 
+import java.lang.reflect.Type;
 import java.net.HttpCookie;
 import java.util.List;
 
@@ -49,7 +50,7 @@ public class HttpCookieDescriptor extends AbstractScalarDescriptor<HttpCookie> {
     }
 
     @Override
-    public HttpCookie toJvmType(String text) {
+    public HttpCookie toJvmType(String text, Type jvmType) {
         if (text == null) return null;
         List<HttpCookie> cookies = HttpCookie.parse(text);
         if (cookies.isEmpty()) {
@@ -60,7 +61,7 @@ public class HttpCookieDescriptor extends AbstractScalarDescriptor<HttpCookie> {
 
     @NonNull
     @Override
-    public String toPrimitive(HttpCookie jvmInstance) {
+    public String toPrimitive(HttpCookie jvmInstance, Type jvmType) {
         String result = jvmInstance.toString();
         return result == null
             ? ""

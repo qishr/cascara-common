@@ -64,7 +64,7 @@ public class DetailedMessageSerializer extends AbstractTypeDescriptor<DetailedMe
         for (Object detail : jvmInstance.getDetails()) {
             details.add(new GenericAstScalar(detail));
         }
-        String message = lmd.toPrimitive(jvmInstance.getMessage());
+        String message = lmd.toPrimitive(jvmInstance.getMessage(), null);
         return new GenericAstMap()
             .put("message", message)
             .put("details", details);
@@ -80,7 +80,7 @@ public class DetailedMessageSerializer extends AbstractTypeDescriptor<DetailedMe
                 details[i] = detail;
             }
             String msg = map.getString("message");
-            LocalizableMessage message = lmd.toJvmType(msg);
+            LocalizableMessage message = lmd.toJvmType(msg, null);
             return new DetailedMessage(message, details);
         }
         return null;

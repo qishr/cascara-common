@@ -35,6 +35,7 @@
 
 package io.github.qishr.cascara.common.type.time;
 
+import java.lang.reflect.Type;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
 
@@ -48,12 +49,12 @@ public class ZonedDateTimeDescriptor extends AbstractScalarDescriptor<ZonedDateT
     }
 
     @Override
-    public ZonedDateTime toJvmType(String text) {
+    public ZonedDateTime toJvmType(String text, Type jvmType) {
         return ZonedDateTime.parse(text);
     }
 
     @Override
-    public String toPrimitive(ZonedDateTime jvmInstance) {
+    public String toPrimitive(ZonedDateTime jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

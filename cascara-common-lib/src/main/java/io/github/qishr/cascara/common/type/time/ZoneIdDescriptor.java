@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.type.time;
 
+import java.lang.reflect.Type;
 import java.time.ZoneId;
 
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
@@ -47,12 +48,12 @@ public class ZoneIdDescriptor extends AbstractScalarDescriptor<ZoneId> {
     }
 
     @Override
-    public ZoneId toJvmType(String text) {
+    public ZoneId toJvmType(String text, Type jvmType) {
         return text == null ? null : ZoneId.of(text);
     }
 
     @Override
-    public String toPrimitive(ZoneId jvmInstance) {
+    public String toPrimitive(ZoneId jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

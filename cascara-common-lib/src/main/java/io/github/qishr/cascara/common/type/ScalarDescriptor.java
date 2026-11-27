@@ -35,18 +35,20 @@
 
 package io.github.qishr.cascara.common.type;
 
+import java.lang.reflect.Type;
+
 import io.github.qishr.cascara.common.annotation.Nullable;
 import io.github.qishr.cascara.common.lang.ast.MapAstNode;
 
 public interface ScalarDescriptor<T> extends TypeDescriptor<T> {
     /// Converts the `text` into the JVM type specified by this TypeDescriptor.
     @Nullable
-    T toJvmType(String text);
+    T toJvmType(String text, Type jvmType);
 
     /// Converts the JVM type specified by this TypeDescriptor into a JSON Schema primitive type.
     /// @return One of: null, string, integer (JVM Long), number (JVM Double), boolean.
     @Nullable
-    Object toPrimitive(T jvmInstance);
+    Object toPrimitive(T jvmInstance, Type jvmType);
 
     /// Retuns the JSON Schema `format` used by this TypeDescriptor.
     @Nullable

@@ -34,6 +34,8 @@
 
 package io.github.qishr.cascara.common.type.lang;
 
+import java.lang.reflect.Type;
+
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.type.AbstractScalarDescriptor;
@@ -45,7 +47,7 @@ public class RuntimeVersionDescriptor extends AbstractScalarDescriptor<Runtime.V
     }
 
     @Override
-    public Runtime.Version toJvmType(String text) {
+    public Runtime.Version toJvmType(String text, Type jvmType) {
         if (text == null) return null;
         return Runtime.Version.parse(text);
     }
@@ -53,7 +55,7 @@ public class RuntimeVersionDescriptor extends AbstractScalarDescriptor<Runtime.V
     @SuppressWarnings("null")
     @NonNull
     @Override
-    public String toPrimitive(Runtime.Version jvmInstance) {
+    public String toPrimitive(Runtime.Version jvmInstance, Type jvmType) {
         return jvmInstance.toString();
     }
 

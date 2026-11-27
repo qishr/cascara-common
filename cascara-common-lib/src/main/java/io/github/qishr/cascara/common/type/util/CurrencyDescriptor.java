@@ -39,6 +39,7 @@ import io.github.qishr.cascara.common.type.PrimitiveType;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.type.AbstractScalarDescriptor;
 
+import java.lang.reflect.Type;
 import java.util.Currency;
 
 /// Scalar descriptor for java.util.Currency mapping to/from its ISO 4217 currency code string.
@@ -49,7 +50,7 @@ public class CurrencyDescriptor extends AbstractScalarDescriptor<Currency> {
     }
 
     @Override
-    public Currency toJvmType(String text) {
+    public Currency toJvmType(String text, Type jvmType) {
         if (text == null || text.isBlank()) {
             return null;
         }
@@ -57,7 +58,7 @@ public class CurrencyDescriptor extends AbstractScalarDescriptor<Currency> {
     }
 
     @Override
-    public String toPrimitive(Currency jvmInstance) {
+    public String toPrimitive(Currency jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

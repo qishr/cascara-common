@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.type.time;
 
+import java.lang.reflect.Type;
 import java.time.LocalTime;
 
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
@@ -47,12 +48,12 @@ public class LocalTimeDescriptor extends AbstractScalarDescriptor<LocalTime> {
     }
 
     @Override
-    public LocalTime toJvmType(String text) {
+    public LocalTime toJvmType(String text, Type jvmType) {
         return text == null ? null : LocalTime.parse(text);
     }
 
     @Override
-    public String toPrimitive(LocalTime jvmInstance) {
+    public String toPrimitive(LocalTime jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

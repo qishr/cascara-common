@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.type.util;
 
+import java.lang.reflect.Type;
 import java.time.Instant;
 import java.util.Date;
 
@@ -48,13 +49,13 @@ public class DateDescriptor extends AbstractScalarDescriptor<Date> {
     }
 
     @Override
-    public Date toJvmType(String text) {
+    public Date toJvmType(String text, Type jvmType) {
         if (text == null) return null;
         return Date.from(Instant.parse(text));
     }
 
     @Override
-    public String toPrimitive(Date jvmInstance) {
+    public String toPrimitive(Date jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

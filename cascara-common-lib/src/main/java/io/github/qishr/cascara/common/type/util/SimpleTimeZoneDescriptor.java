@@ -38,6 +38,7 @@ import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.type.AbstractScalarDescriptor;
 import io.github.qishr.cascara.common.type.PrimitiveType;
 
+import java.lang.reflect.Type;
 import java.util.SimpleTimeZone;
 
 /// SimpleTimeZone Scalar Descriptor preserving raw offset and time zone ID.
@@ -48,7 +49,7 @@ public class SimpleTimeZoneDescriptor extends AbstractScalarDescriptor<SimpleTim
     }
 
     @Override
-    public SimpleTimeZone toJvmType(String text) {
+    public SimpleTimeZone toJvmType(String text, Type jvmType) {
         if (text == null || text.isBlank()) {
             return null;
         }
@@ -62,7 +63,7 @@ public class SimpleTimeZoneDescriptor extends AbstractScalarDescriptor<SimpleTim
     }
 
     @Override
-    public String toPrimitive(SimpleTimeZone jvmInstance) {
+    public String toPrimitive(SimpleTimeZone jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

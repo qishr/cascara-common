@@ -35,6 +35,7 @@
 
 package io.github.qishr.cascara.common.type.time;
 
+import java.lang.reflect.Type;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -54,12 +55,12 @@ public class InstantDescriptor extends AbstractScalarDescriptor<Instant> {
     }
 
     @Override
-    public Instant toJvmType(String text) {
+    public Instant toJvmType(String text, Type jvmType) {
         return Instant.parse(text);
     }
 
     @Override
-    public String toPrimitive(Instant jvmInstance) {
+    public String toPrimitive(Instant jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

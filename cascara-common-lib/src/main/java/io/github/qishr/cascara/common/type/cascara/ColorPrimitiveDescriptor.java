@@ -35,10 +35,14 @@
 
 package io.github.qishr.cascara.common.type.cascara;
 
+import java.lang.reflect.Type;
 import java.net.URI;
 
+import io.github.qishr.cascara.common.color.Ansi16Color;
+import io.github.qishr.cascara.common.color.Ansi256Color;
 import io.github.qishr.cascara.common.color.ColorPrimitive;
 import io.github.qishr.cascara.common.color.ColorUtils;
+import io.github.qishr.cascara.common.color.HsbaColor;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.type.AbstractScalarDescriptor;
 import io.github.qishr.cascara.common.type.PrimitiveType;
@@ -49,12 +53,22 @@ public class ColorPrimitiveDescriptor extends AbstractScalarDescriptor<ColorPrim
     }
 
     @Override
-    public ColorPrimitive toJvmType(String text) {
-        return ColorUtils.toColor(text);
+    public ColorPrimitive toJvmType(String text, Type jvmType) {
+        ColorPrimitive color = ColorUtils.toColor(text);
+        if (jvmType instanceof Class<?> colorClass) {
+            if (colorClass == HsbaColor.class) {
+                return ColorUtils.toHsbaColor(color);
+            } else if (colorClass == Ansi16Color.class) {
+                return ColorUtils.toAnsi16Color(color);
+            } else if (colorClass == Ansi256Color.class) {
+                return ColorUtils.toAnsi256Color(color);
+            }
+        }
+        return color;
     }
 
     @Override
-    public String toPrimitive(ColorPrimitive jvmInstance) {
+    public String toPrimitive(ColorPrimitive jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

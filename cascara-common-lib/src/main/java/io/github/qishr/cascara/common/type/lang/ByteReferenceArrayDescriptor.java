@@ -35,6 +35,7 @@
 
 package io.github.qishr.cascara.common.type.lang;
 
+import java.lang.reflect.Type;
 import java.util.Base64;
 
 import io.github.qishr.cascara.common.annotation.NonNull;
@@ -50,7 +51,7 @@ public class ByteReferenceArrayDescriptor extends AbstractScalarDescriptor<Byte[
     }
 
     @Override
-    public Byte[] toJvmType(String text) {
+    public Byte[] toJvmType(String text, Type jvmType) {
         if (text == null) {
             return new Byte[]{};
         }
@@ -68,7 +69,7 @@ public class ByteReferenceArrayDescriptor extends AbstractScalarDescriptor<Byte[
 
     @NonNull
     @Override
-    public String toPrimitive(Byte[] jvmInstance) {
+    public String toPrimitive(Byte[] jvmInstance, Type jvmType) {
         if (jvmInstance == null) return "";
         byte[] bytes = new byte[jvmInstance.length];
         for (int i = 0; i < jvmInstance.length; i++) {

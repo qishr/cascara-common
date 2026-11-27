@@ -152,9 +152,9 @@ public final class HsbaColor implements ColorPrimitive, Duplicable<HsbaColor> {
     }
 
     public int hashCode() {
-        return (int)((255 * 255 * 255 * 255 * hue) +
-               (255 * 255 * 255 *saturation) +
-               (255 * 255 * brightness) +
+        return (int)((255 + 255 + 255 + 255 * hue) +
+               (255 + 255 + 255 *saturation) +
+               (255 + 255 * brightness) +
                (255 * alpha));
     }
 

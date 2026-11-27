@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.type.time;
 
+import java.lang.reflect.Type;
 import java.time.ZoneOffset;
 
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
@@ -47,12 +48,12 @@ public class ZoneOffsetDescriptor extends AbstractScalarDescriptor<ZoneOffset> {
     }
 
     @Override
-    public ZoneOffset toJvmType(String text) {
+    public ZoneOffset toJvmType(String text, Type jvmType) {
         return text == null ? null : ZoneOffset.of(text);
     }
 
     @Override
-    public String toPrimitive(ZoneOffset jvmInstance) {
+    public String toPrimitive(ZoneOffset jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

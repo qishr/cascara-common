@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.type.net;
 
+import java.lang.reflect.Type;
 import java.net.MalformedURLException;
 import java.net.URL;
 
@@ -49,7 +50,7 @@ public class UrlDescriptor extends AbstractScalarDescriptor<URL> {
 
     @SuppressWarnings("deprecation")
     @Override
-    public URL toJvmType(String text) {
+    public URL toJvmType(String text, Type jvmType) {
         if (text == null) return null;
         try {
             return new URL(text);
@@ -59,7 +60,7 @@ public class UrlDescriptor extends AbstractScalarDescriptor<URL> {
     }
 
     @Override
-    public String toPrimitive(URL jvmInstance) {
+    public String toPrimitive(URL jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

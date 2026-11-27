@@ -226,7 +226,7 @@ public abstract class AbstractSerializer<
                 if (typeDescriptor instanceof ScalarDescriptor descriptor) {
                     Object scalarValue;
                     try {
-                        scalarValue = descriptor.toPrimitive(jvmInstance);
+                        scalarValue = descriptor.toPrimitive(jvmInstance, jvmType);
                     } catch (Exception e) {
                         throw new SerializerException(
                             e,
@@ -464,7 +464,7 @@ public abstract class AbstractSerializer<
         // 2. Scalar type descriptor with potentially non-scalar targetType
         if (typeDescriptor instanceof ScalarDescriptor descriptor) {
             if (node instanceof ScalarAstNode scalar) {
-                return (C) deserializeScalarWithDescriptor(scalar, descriptor);
+                return (C) deserializeScalarWithDescriptor(scalar, targetType, descriptor);
             }
         }
 
@@ -761,7 +761,7 @@ public abstract class AbstractSerializer<
         TypeDescriptor typeDescriptor = getTypeDescriptor(targetType);
         if (typeDescriptor instanceof ScalarDescriptor descriptor) {
             try {
-                return descriptor.toJvmType(text);
+                return descriptor.toJvmType(text, targetType);
             } catch (Exception e) {
                 throw new SerializerException(scalar, e, LangMessage.FAILED_DESERIALIZE_SCALAR, jvmInstance.getClass(), e.getMessage());
             }
@@ -823,11 +823,11 @@ public abstract class AbstractSerializer<
     }
 
     @Nullable
-    private Object deserializeScalarWithDescriptor(ScalarAstNode<?> scalar, ScalarDescriptor<?> descriptor) {
+    private Object deserializeScalarWithDescriptor(ScalarAstNode<?> scalar, Type targetType, ScalarDescriptor<?> descriptor) {
         Object val = scalar.getPrimitive();
         String stringValue = val != null ? val.toString() : "";
         try {
-            return descriptor.toJvmType(stringValue);
+            return descriptor.toJvmType(stringValue, targetType);
         } catch (Exception e) {
             throw new SerializerException(scalar, e, LangMessage.FAILED_TO_MAP_TYPE_REASON, descriptor.getJvmType().getName(), e.getMessage());
         }

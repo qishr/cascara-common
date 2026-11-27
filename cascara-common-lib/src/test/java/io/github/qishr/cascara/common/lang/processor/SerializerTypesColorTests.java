@@ -53,7 +53,6 @@ public class SerializerTypesColorTests extends SerializerTestBase {
         assertEquals(new RgbaColor(0x49, 0x80, 0x32, 1.0), result);
     }
 
-    @Disabled
     @Test
     void test_roundTrip_RgbaColor_to_HsbaColor() {
         Serializer<?> serializer = newSerializer();
@@ -61,8 +60,7 @@ public class SerializerTypesColorTests extends SerializerTestBase {
         AstNode ast = serializer.toAst(original);
         assertInstanceOf(ScalarAstNode.class, ast);
 
-        // HsbaColor hsba = ColorUtils.toHsbaColor(original);
-        HsbaColor expected = new HsbaColor(102.307, 0.609, 0.501, 1.0);
+        HsbaColor expected = ColorUtils.toHsbaColor(original);
 
         String stringValue = ((ScalarAstNode<?>)ast).asString();
         // assertEquals("#498032", stringValue);

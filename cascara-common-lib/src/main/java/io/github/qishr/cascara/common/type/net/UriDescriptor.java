@@ -35,6 +35,7 @@
 
 package io.github.qishr.cascara.common.type.net;
 
+import java.lang.reflect.Type;
 import java.net.URI;
 
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
@@ -47,12 +48,12 @@ public class UriDescriptor extends AbstractScalarDescriptor<URI> {
     }
 
     @Override
-    public URI toJvmType(String text) {
+    public URI toJvmType(String text, Type jvmType) {
         return URI.create(text);
     }
 
     @Override
-    public String toPrimitive(URI jvmInstance) {
+    public String toPrimitive(URI jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

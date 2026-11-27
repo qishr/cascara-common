@@ -34,6 +34,8 @@
 
 package io.github.qishr.cascara.common.type.cascara;
 
+import java.lang.reflect.Type;
+
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
@@ -48,7 +50,7 @@ public class LocalizableMessageDescriptor extends AbstractScalarDescriptor<Local
     }
 
     @Override
-    public LocalizableMessage toJvmType(String text) {
+    public LocalizableMessage toJvmType(String text, Type jvmType) {
         if (text == null || text.isBlank()) {
             return null;
         }
@@ -77,7 +79,7 @@ public class LocalizableMessageDescriptor extends AbstractScalarDescriptor<Local
 
     @NonNull
     @Override
-    public String toPrimitive(LocalizableMessage jvmInstance) {
+    public String toPrimitive(LocalizableMessage jvmInstance, Type jvmType) {
         return jvmInstance.getClass().getName() + "#" + jvmInstance.name();
     }
 

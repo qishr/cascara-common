@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.type.time;
 
+import java.lang.reflect.Type;
 import java.time.Period;
 
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
@@ -47,12 +48,12 @@ public class PeriodDescriptor extends AbstractScalarDescriptor<Period> {
     }
 
     @Override
-    public Period toJvmType(String text) {
+    public Period toJvmType(String text, Type jvmType) {
         return text == null ? null : Period.parse(text);
     }
 
     @Override
-    public String toPrimitive(Period jvmInstance) {
+    public String toPrimitive(Period jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

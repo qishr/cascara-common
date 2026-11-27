@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.type.time;
 
+import java.lang.reflect.Type;
 import java.time.OffsetDateTime;
 
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
@@ -47,12 +48,12 @@ public class OffsetDateTimeDescriptor extends AbstractScalarDescriptor<OffsetDat
     }
 
     @Override
-    public OffsetDateTime toJvmType(String text) {
+    public OffsetDateTime toJvmType(String text, Type jvmType) {
         return text == null ? null : OffsetDateTime.parse(text);
     }
 
     @Override
-    public String toPrimitive(OffsetDateTime jvmInstance) {
+    public String toPrimitive(OffsetDateTime jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

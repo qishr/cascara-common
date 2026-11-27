@@ -35,6 +35,8 @@
 
 package io.github.qishr.cascara.common.type.lang;
 
+import java.lang.reflect.Type;
+
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.type.AbstractScalarDescriptor;
@@ -46,7 +48,7 @@ public class CharacterArrayDescriptor extends AbstractScalarDescriptor<Character
     }
 
     @Override
-    public Character[] toJvmType(String text) {
+    public Character[] toJvmType(String text, Type jvmType) {
         if (text == null) {
             return new Character[]{};
         }
@@ -60,7 +62,7 @@ public class CharacterArrayDescriptor extends AbstractScalarDescriptor<Character
 
     @NonNull
     @Override
-    public String toPrimitive(Character[] jvmInstance) {
+    public String toPrimitive(Character[] jvmInstance, Type jvmType) {
         if (jvmInstance == null) return "";
         char[] chars = new char[jvmInstance.length];
         for (int i = 0; i < jvmInstance.length; i++) {

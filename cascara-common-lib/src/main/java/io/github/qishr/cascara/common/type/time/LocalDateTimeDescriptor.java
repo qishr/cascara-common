@@ -35,6 +35,7 @@
 
 package io.github.qishr.cascara.common.type.time;
 
+import java.lang.reflect.Type;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 
@@ -48,12 +49,12 @@ public class LocalDateTimeDescriptor extends AbstractScalarDescriptor<LocalDateT
     }
 
     @Override
-    public LocalDateTime toJvmType(String text) {
+    public LocalDateTime toJvmType(String text, Type jvmType) {
         return LocalDateTime.parse(text);
     }
 
     @Override
-    public String toPrimitive(LocalDateTime jvmInstance) {
+    public String toPrimitive(LocalDateTime jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }

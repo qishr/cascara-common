@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.type.nio;
 
+import java.lang.reflect.Type;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 
@@ -47,12 +48,12 @@ public class PathDescriptor extends AbstractScalarDescriptor<Path> {
     }
 
     @Override
-    public Path toJvmType(String text) {
+    public Path toJvmType(String text, Type jvmType) {
         return Path.of(text);
     }
 
     @Override
-    public String toPrimitive(Path jvmInstance) {
+    public String toPrimitive(Path jvmInstance, Type jvmType) {
         if (jvmInstance == null) {
             return null;
         }
