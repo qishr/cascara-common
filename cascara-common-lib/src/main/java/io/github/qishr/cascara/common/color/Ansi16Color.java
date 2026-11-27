@@ -30,7 +30,7 @@ public enum Ansi16Color implements ColorPrimitive {
         this.foreground = foreground;
         this.background = background;
         if (hex != null) {
-            this.rgb = ColorUtils.toRgbaColor(hex);
+            this.rgb = ColorUtils.toColor(hex).toRgbaColor();
         }
     }
 

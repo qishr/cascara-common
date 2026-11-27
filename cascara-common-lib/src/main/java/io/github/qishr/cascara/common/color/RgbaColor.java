@@ -37,7 +37,6 @@ package io.github.qishr.cascara.common.color;
 import java.util.Objects;
 
 import io.github.qishr.cascara.common.util.Duplicable;
-import io.github.qishr.cascara.common.util.Pair;
 import io.github.qishr.cascara.common.util.StringUtils;
 
 public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
@@ -65,16 +64,6 @@ public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
     public RgbaColor(double red, double green, double blue, double alpha) {
         this((int)(red * 255), (int)(green * 255), (int)(blue * 255), alpha);
     }
-
-    // public static RgbaColor from(String hexColor) {
-    //     return parseHex(hexColor);
-    // }
-
-    // public RgbaColor setHexColor(String hexColor) {
-    //     RgbaColor color = parseHex(hexColor);
-    //     ColorUtils.copy(color, this);
-    //     return this;
-    // }
 
     public int getRed() { return red; }
     public int getGreen() { return green; }
@@ -142,51 +131,6 @@ public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
     //
     //
     //
-
-    // private static RgbaColor parseHex(String color) {
-    //     if (color.startsWith("#")) {
-    //         color = color.substring(1);
-    //     } else if (color.startsWith("0x")) {
-    //         color = color.substring(2);
-    //     }
-
-    //     int len = color.length();
-    //     double alpha = 1;
-
-    //     try {
-    //         int r;
-    //         int g;
-    //         int b;
-    //         int a;
-
-    //         if (len == 3) {
-    //             r = Integer.parseInt(color.substring(0, 1), 16);
-    //             g = Integer.parseInt(color.substring(1, 2), 16);
-    //             b = Integer.parseInt(color.substring(2, 3), 16);
-    //             return new RgbaColor(r / 15.0, g / 15.0, b / 15.0, alpha);
-    //         } else if (len == 4) {
-    //             r = Integer.parseInt(color.substring(0, 1), 16);
-    //             g = Integer.parseInt(color.substring(1, 2), 16);
-    //             b = Integer.parseInt(color.substring(2, 3), 16);
-    //             a = Integer.parseInt(color.substring(3, 4), 16);
-    //             return new RgbaColor(r / 15.0, g / 15.0, b / 15.0,
-    //                     alpha * a / 15.0);
-    //         } else if (len == 6) {
-    //             r = Integer.parseInt(color.substring(0, 2), 16);
-    //             g = Integer.parseInt(color.substring(2, 4), 16);
-    //             b = Integer.parseInt(color.substring(4, 6), 16);
-    //             return new RgbaColor(r, g, b, alpha);
-    //         } else if (len == 8) {
-    //             r = Integer.parseInt(color.substring(0, 2), 16);
-    //             g = Integer.parseInt(color.substring(2, 4), 16);
-    //             b = Integer.parseInt(color.substring(4, 6), 16);
-    //             a = Integer.parseInt(color.substring(6, 8), 16);
-    //             return new RgbaColor(r, g, b, alpha * a / 255.0);
-    //         }
-    //     } catch (NumberFormatException nfe) {}
-
-    //     throw new IllegalArgumentException("Invalid color specification");
-    // }
 
     private static void validate(int red, int green, int blue) {
         if (red < 0 || red > 255) {

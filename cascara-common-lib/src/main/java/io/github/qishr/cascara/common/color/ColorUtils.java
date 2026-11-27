@@ -71,8 +71,7 @@ public class ColorUtils {
     }
 
     public static Ansi256Color toAnsi256Color(ColorPrimitive color) {
-        throw new UnimplementedMethodException();
-        // TODO: Find closest match by hue
+        return Ansi256Color.nearest(color.toRgbaColor());
     }
 
     //
@@ -104,56 +103,58 @@ public class ColorUtils {
         return hex;
     }
 
-    public static String toAnsi(ColorPrimitive foreground, ColorPrimitive background) {
-        // TODO: Return ANSI escape code
-        throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
+    public static String toAnsiTrueColor(ColorPrimitive foreground, ColorPrimitive background) {
+        StringBuilder sb = new StringBuilder();
+        if (foreground != null) {
+            RgbaColor fg = ColorUtils.toRgbaColor(foreground);
+            sb.append(String.format("\u001B[38;2;%d;%d;%dm", fg.getRed(), fg.getGreen(), fg.getBlue()));
+        }
+        if (background != null) {
+            RgbaColor bg = ColorUtils.toRgbaColor(background);
+            sb.append(String.format("\u001B[48;2;%d;%d;%dm", bg.getRed(), bg.getGreen(), bg.getBlue()));
+        }
+        return sb.toString();
     }
 
     public static String toAnsiForeground(ColorPrimitive color) {
+        if (color == null) {
+            return "";
+        }
         if (color instanceof HsbaColor hsba) {
-            // TODO: Return ANSI TrueColor escape code
-            throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
+            RgbaColor rgba = ColorUtils.toRgbaColor(hsba);
+            return String.format("\u001B[38;2;%d;%d;%dm", rgba.getRed(), rgba.getGreen(), rgba.getBlue());
         } else if (color instanceof RgbaColor rgba) {
-            // TODO: Return ANSI TrueColor escape code
-            throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
+            return String.format("\u001B[38;2;%d;%d;%dm", rgba.getRed(), rgba.getGreen(), rgba.getBlue());
         } else if (color instanceof Ansi16Color ansi) {
             return ansi.foreground();
         } else if (color instanceof Ansi256Color ansi) {
             return ansi.foreground();
         } else {
-            // TODO: It can't be anything else
             throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
         }
     }
 
     public static String toAnsiBackground(ColorPrimitive color) {
-        // TODO: Return ANSI background escape code
-        throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
+        if (color == null) {
+            return "";
+        }
+        if (color instanceof HsbaColor hsba) {
+            RgbaColor rgba = ColorUtils.toRgbaColor(hsba);
+            return String.format("\u001B[48;2;%d;%d;%dm", rgba.getRed(), rgba.getGreen(), rgba.getBlue());
+        } else if (color instanceof RgbaColor rgba) {
+            return String.format("\u001B[48;2;%d;%d;%dm", rgba.getRed(), rgba.getGreen(), rgba.getBlue());
+        } else if (color instanceof Ansi16Color ansi) {
+            return ansi.background();
+        } else if (color instanceof Ansi256Color ansi) {
+            return ansi.background();
+        } else {
+            throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
+        }
     }
 
     //
     // Convert String to color
     //
-
-    // TODO: Is this needed? Test it.
-    public static RgbaColor toRgbaColor(String colorString) {
-        if (toColor(colorString) instanceof RgbaColor color) {
-            return color;
-        }
-        throw new ColorException(ColorMessage.INVALID_COLOR_FORMAT, colorString);
-    }
-
-    // TODO: Is this needed? Test it.
-    public static HsbaColor toHsbaColor(String colorString) {
-        ColorPrimitive color = toColor(colorString);
-        if (color instanceof HsbaColor hsbaColor) {
-            return hsbaColor;
-        } else if (color instanceof RgbaColor rgbaColor) {
-            HsbaColor hsbaColor = toHsbaColor(rgbaColor);
-            return hsbaColor;
-        }
-        throw new ColorException(ColorMessage.INVALID_COLOR_FORMAT, colorString);
-    }
 
     public static ColorPrimitive toColor(String colorString) {
         if (colorString == null) {
@@ -521,7 +522,7 @@ public class ColorUtils {
             return;
         }
 
-        RgbaColor baseColor = toRgbaColor(baseColorDef.getHexColor());
+        RgbaColor baseColor = toColor(baseColorDef.getHexColor()).toRgbaColor();
 
         int colon = transform.indexOf(":");
         if (colon == -1) {
@@ -578,10 +579,10 @@ public class ColorUtils {
         double d = Double.parseDouble(definition.getLerp());
 
         String leftHex = definition.getLeftHexColor();
-        RgbaColor left = toRgbaColor(leftHex.isEmpty() ? definition.getHexColor() : leftHex);
+        RgbaColor left = toColor(leftHex.isEmpty() ? definition.getHexColor() : leftHex).toRgbaColor();
 
         String rightHex = definition.getRightHexColor();
-        RgbaColor right = toRgbaColor(rightHex.isEmpty() ? definition.getHexColor() : rightHex);
+        RgbaColor right = toColor(rightHex.isEmpty() ? definition.getHexColor() : rightHex).toRgbaColor();
 
         RgbaColor interpolated = lerp(left, right, d);
         definition.setHexColor(toRgbHex(interpolated));
