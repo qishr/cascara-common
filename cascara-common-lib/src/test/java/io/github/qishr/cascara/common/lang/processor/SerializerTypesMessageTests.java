@@ -16,8 +16,8 @@ import io.github.qishr.cascara.common.lang.ast.AstNode;
 import io.github.qishr.cascara.common.lang.ast.ScalarAstNode;
 import io.github.qishr.cascara.common.lang.diagnostic.LangMessage;
 
-/// Testing of Serialier with Cascara common types that map to JSON Schema objects
-public class SerializerTypesCascaraTests extends SerializerTestBase {
+/// Testing of Serialier with Cascara common message types
+public class SerializerTypesMessageTests extends SerializerTestBase {
 
     @Test
     void test_serialization_GenericMessage() {

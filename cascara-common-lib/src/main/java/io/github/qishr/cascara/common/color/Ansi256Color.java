@@ -33,17 +33,13 @@ public enum Ansi256Color implements ColorPrimitive {
     // }
 
     @Override
+    public RgbaColor toRgbaColor() {
+        throw new UnimplementedMethodException();
+    }
+
+    @Override
     public String toString() {
         return name();
     }
 
-    @Override
-    public double getAlpha() {
-        return 1;
-    }
-
-    @Override
-    public ColorPrimitive setAlpha(double alpha) {
-        throw new UnimplementedMethodException();
-    }
 }

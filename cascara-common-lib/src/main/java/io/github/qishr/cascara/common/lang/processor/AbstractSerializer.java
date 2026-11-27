@@ -827,7 +827,6 @@ public abstract class AbstractSerializer<
         Object val = scalar.getPrimitive();
         String stringValue = val != null ? val.toString() : "";
         try {
-            // toJvmType never returns null but may throw a RuntimeException
             return descriptor.toJvmType(stringValue);
         } catch (Exception e) {
             throw new SerializerException(scalar, e, LangMessage.FAILED_TO_MAP_TYPE_REASON, descriptor.getJvmType().getName(), e.getMessage());

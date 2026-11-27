@@ -28,12 +28,16 @@ public enum Ansi16Color implements ColorPrimitive {
 
     private String foreground;
     private String background;
-    private String hex;
+    // private String hex;
+    private RgbaColor rgb;
 
     Ansi16Color(String foreground, String background, String hex) {
         this.foreground = foreground;
         this.background = background;
-        this.hex = hex;
+        // this.hex = hex;
+        if (hex != null) {
+            this.rgb = ColorUtils.toRgbaColor(hex);
+        }
     }
 
     public String foreground() {
@@ -44,22 +48,17 @@ public enum Ansi16Color implements ColorPrimitive {
         return background;
     }
 
-    public String hex() {
-        return hex;
+    // public String hex() {
+    //     return hex;
+    // }
+
+    @Override
+    public RgbaColor toRgbaColor() {
+        return rgb;
     }
 
     @Override
     public String toString() {
         return name();
-    }
-
-    @Override
-    public double getAlpha() {
-        return 1;
-    }
-
-    @Override
-    public ColorPrimitive setAlpha(double alpha) {
-        throw new UnimplementedMethodException();
     }
 }

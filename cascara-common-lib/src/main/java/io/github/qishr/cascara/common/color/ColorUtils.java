@@ -58,31 +58,12 @@ public class ColorUtils {
     //
 
     public static HsbaColor toHsbaColor(ColorPrimitive color) {
-        if (color instanceof HsbaColor hsba) {
-            return hsba;
-        } else if (color instanceof RgbaColor rgba) {
-            return toHsbaColor(rgba.getRed(), rgba.getGreen(), rgba.getBlue(), rgba.getAlpha());
-        } else if (color instanceof Ansi16Color ansi) {
-            return toHsbaColor(ansi.hex());
-        } else if (color instanceof Ansi256Color ansi) {
-            return toHsbaColor(ansi.hex());
-        } else {
-            throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS, "Invalid color class");
-        }
+        RgbaColor rgba = color.toRgbaColor();
+        return toHsbaColor(rgba.getRed(), rgba.getGreen(), rgba.getBlue(), rgba.getAlpha());
     }
 
     public static RgbaColor toRgbaColor(ColorPrimitive color) {
-        if (color instanceof RgbaColor rgba) {
-            return rgba;
-        } else if (color instanceof HsbaColor hsba) {
-            return toRgbaColor(hsba.getHue(), hsba.getSaturation(), hsba.getBrightness(), hsba.getAlpha());
-        } else if (color instanceof Ansi16Color ansi) {
-            return toRgbaColor(ansi.hex());
-        } else if (color instanceof Ansi256Color ansi) {
-            return toRgbaColor(ansi.hex());
-        } else {
-            throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
-        }
+        return color.toRgbaColor();
     }
 
     public static Ansi16Color toAnsi16Color(ColorPrimitive color) {
@@ -99,35 +80,29 @@ public class ColorUtils {
     // Convert to String
     //
 
-    public static String toRgbHex(RgbaColor color) {
+    public static String toRgbHex(ColorPrimitive color) {
+        RgbaColor rgba = color.toRgbaColor();
         return String.format(
             "#%02X%02X%02X",
-            (int) (color.getRed() * 255),
-            (int) (color.getGreen() * 255),
-            (int) (color.getBlue() * 255)
+            (int) (rgba.getRed() * 255),
+            (int) (rgba.getGreen() * 255),
+            (int) (rgba.getBlue() * 255)
         );
     }
 
-    public static String toRgbaHex(RgbaColor color) {
-        if (color.alpha * 255 > 254.5) {
-            return toRgbHex(color);
+    public static String toRgbaHex(ColorPrimitive color) {
+        RgbaColor rgba = color.toRgbaColor();
+        if (rgba.alpha * 255 > 254.5) {
+            return toRgbHex(rgba);
         }
         String hex = String.format(
             "#%02X%02X%02X%02X",
-            (int) (color.getRed() * 255),
-            (int) (color.getGreen() * 255),
-            (int) (color.getBlue() * 255),
-            (int) (color.getAlpha() * 255)
+            (int) (rgba.getRed() * 255),
+            (int) (rgba.getGreen() * 255),
+            (int) (rgba.getBlue() * 255),
+            (int) (rgba.getAlpha() * 255)
         );
         return hex;
-    }
-
-    public static String toRgbHex(HsbaColor color) {
-        return toRgbaHex(toRgbaColor(color));
-    }
-
-    public static String toRgbaHex(HsbaColor color) {
-        return toRgbaHex(toRgbaColor(color));
     }
 
     public static String toAnsi(ColorPrimitive foreground, ColorPrimitive background) {
@@ -161,6 +136,7 @@ public class ColorUtils {
     // Convert String to color
     //
 
+    // TODO: Is this needed? Test it.
     public static RgbaColor toRgbaColor(String colorString) {
         if (toColor(colorString) instanceof RgbaColor color) {
             return color;
@@ -168,6 +144,7 @@ public class ColorUtils {
         throw new ColorException(ColorMessage.INVALID_COLOR_FORMAT, colorString);
     }
 
+    // TODO: Is this needed? Test it.
     public static HsbaColor toHsbaColor(String colorString) {
         ColorPrimitive color = toColor(colorString);
         if (color instanceof HsbaColor hsbaColor) {
@@ -189,7 +166,7 @@ public class ColorUtils {
         colorString = colorString.toLowerCase(Locale.ROOT);
         ColorPrimitive color = null;
         if (colorString.startsWith("#") || colorString.startsWith("0x")) {
-            color = RgbaColor.from(colorString);
+            color = parseHex(colorString);
         } else if (colorString.startsWith("rgba(")) {
             color = toRgbaColor(StringUtils.parseNumberList(stripCloseParen(colorString.substring(5))));
         } else if (colorString.startsWith("rgb(")) {
@@ -247,55 +224,55 @@ public class ColorUtils {
         }
     }
 
-    public static RgbaColor toRgbaColor(double hue, double saturation, double brightness, double alpha) {
-        // normalize the hue
-        double normalizedHue = ((hue % 360) + 360) % 360;
-        hue = normalizedHue/360;
+    // public static RgbaColor toRgbaColor(double hue, double saturation, double brightness, double alpha) {
+    //     // normalize the hue
+    //     double normalizedHue = ((hue % 360) + 360) % 360;
+    //     hue = normalizedHue/360;
 
-        double r = 0, g = 0, b = 0;
-        if (saturation == 0) {
-            r = g = b = brightness;
-        } else {
-            double h = (hue - Math.floor(hue)) * 6.0;
-            double f = h - Math.floor(h);
-            double p = brightness * (1.0 - saturation);
-            double q = brightness * (1.0 - saturation * f);
-            double t = brightness * (1.0 - (saturation * (1.0 - f)));
-            switch ((int) h) {
-                case 0:
-                    r = brightness;
-                    g = t;
-                    b = p;
-                    break;
-                case 1:
-                    r = q;
-                    g = brightness;
-                    b = p;
-                    break;
-                case 2:
-                    r = p;
-                    g = brightness;
-                    b = t;
-                    break;
-                case 3:
-                    r = p;
-                    g = q;
-                    b = brightness;
-                    break;
-                case 4:
-                    r = t;
-                    g = p;
-                    b = brightness;
-                    break;
-                case 5:
-                    r = brightness;
-                    g = p;
-                    b = q;
-                    break;
-            }
-        }
-        return new RgbaColor(r, g, b, alpha);
-    }
+    //     double r = 0, g = 0, b = 0;
+    //     if (saturation == 0) {
+    //         r = g = b = brightness;
+    //     } else {
+    //         double h = (hue - Math.floor(hue)) * 6.0;
+    //         double f = h - Math.floor(h);
+    //         double p = brightness * (1.0 - saturation);
+    //         double q = brightness * (1.0 - saturation * f);
+    //         double t = brightness * (1.0 - (saturation * (1.0 - f)));
+    //         switch ((int) h) {
+    //             case 0:
+    //                 r = brightness;
+    //                 g = t;
+    //                 b = p;
+    //                 break;
+    //             case 1:
+    //                 r = q;
+    //                 g = brightness;
+    //                 b = p;
+    //                 break;
+    //             case 2:
+    //                 r = p;
+    //                 g = brightness;
+    //                 b = t;
+    //                 break;
+    //             case 3:
+    //                 r = p;
+    //                 g = q;
+    //                 b = brightness;
+    //                 break;
+    //             case 4:
+    //                 r = t;
+    //                 g = p;
+    //                 b = brightness;
+    //                 break;
+    //             case 5:
+    //                 r = brightness;
+    //                 g = p;
+    //                 b = q;
+    //                 break;
+    //         }
+    //     }
+    //     return new RgbaColor(r, g, b, alpha);
+    // }
 
     public static HsbaColor toHsbaColor(double r, double g, double b, double alpha) {
         double hue, saturation, brightness;
@@ -419,7 +396,10 @@ public class ColorUtils {
         double s = Math.max(Math.min(hsba.saturation * saturationFactor, 1.0), 0.0);
         b = Math.max(Math.min(b * brightnessFactor, 1.0), 0.0);
         double a = Math.max(Math.min(hsba.alpha * opacityFactor, 1.0), 0.0);
-        return ColorUtils.toRgbaColor(h, s, b, a);
+        // return ColorUtils.toRgbaColor(h, s, b, a);
+
+        HsbaColor hsbaResult = new HsbaColor(h, s, b, a);
+        return hsbaResult.toRgbaColor();
     }
 
     public static HsbaColor deriveColor(HsbaColor color, double hueShift, double saturationFactor, double brightnessFactor, double opacityFactor) {
@@ -476,6 +456,51 @@ public class ColorUtils {
     //
     // Private Helpers
     //
+
+    private static RgbaColor parseHex(String color) {
+        if (color.startsWith("#")) {
+            color = color.substring(1);
+        } else if (color.startsWith("0x")) {
+            color = color.substring(2);
+        }
+
+        int len = color.length();
+        double alpha = 1;
+
+        try {
+            int r;
+            int g;
+            int b;
+            int a;
+
+            if (len == 3) {
+                r = Integer.parseInt(color.substring(0, 1), 16);
+                g = Integer.parseInt(color.substring(1, 2), 16);
+                b = Integer.parseInt(color.substring(2, 3), 16);
+                return new RgbaColor(r / 15.0, g / 15.0, b / 15.0, alpha);
+            } else if (len == 4) {
+                r = Integer.parseInt(color.substring(0, 1), 16);
+                g = Integer.parseInt(color.substring(1, 2), 16);
+                b = Integer.parseInt(color.substring(2, 3), 16);
+                a = Integer.parseInt(color.substring(3, 4), 16);
+                return new RgbaColor(r / 15.0, g / 15.0, b / 15.0,
+                        alpha * a / 15.0);
+            } else if (len == 6) {
+                r = Integer.parseInt(color.substring(0, 2), 16);
+                g = Integer.parseInt(color.substring(2, 4), 16);
+                b = Integer.parseInt(color.substring(4, 6), 16);
+                return new RgbaColor(r, g, b, alpha);
+            } else if (len == 8) {
+                r = Integer.parseInt(color.substring(0, 2), 16);
+                g = Integer.parseInt(color.substring(2, 4), 16);
+                b = Integer.parseInt(color.substring(4, 6), 16);
+                a = Integer.parseInt(color.substring(6, 8), 16);
+                return new RgbaColor(r, g, b, alpha * a / 255.0);
+            }
+        } catch (NumberFormatException nfe) {}
+
+        throw new IllegalArgumentException("Invalid color specification");
+    }
 
     private static double lerp(double a, double b, double t) {
         return a + t * (b - a);

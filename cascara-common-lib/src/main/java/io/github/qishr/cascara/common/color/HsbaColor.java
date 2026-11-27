@@ -34,6 +34,8 @@
 
 package io.github.qishr.cascara.common.color;
 
+import java.util.Objects;
+
 import io.github.qishr.cascara.common.util.Duplicable;
 import io.github.qishr.cascara.common.util.StringUtils;
 
@@ -43,6 +45,10 @@ public final class HsbaColor implements ColorPrimitive, Duplicable<HsbaColor> {
     double brightness;
     double alpha;
 
+    public HsbaColor(double hue, double saturation, double brightness) {
+        this(hue, saturation, brightness, 1);
+    }
+
     public HsbaColor(double hue, double saturation, double brightness, double alpha) {
         validate(saturation, brightness);
         this.hue = hue;
@@ -51,21 +57,10 @@ public final class HsbaColor implements ColorPrimitive, Duplicable<HsbaColor> {
         this.alpha = alpha;
     }
 
-    public String toString() {
-        return String.format(
-            "%s, %s, %s, %s",
-            StringUtils.fromDouble(hue, 3),
-            StringUtils.fromDouble(saturation, 3),
-            StringUtils.fromDouble(brightness, 3),
-            StringUtils.fromDouble(alpha, 3)
-        );
-    }
-
     public double getHue() { return hue; }
     public double getSaturation() { return saturation; }
     public double getBrightness() { return brightness; }
 
-    @Override
     public double getAlpha() { return alpha; }
 
     public HsbaColor setHue(double hue) {
@@ -83,7 +78,6 @@ public final class HsbaColor implements ColorPrimitive, Duplicable<HsbaColor> {
         return this;
     }
 
-    @Override
     public HsbaColor setAlpha(double alpha) {
         this.alpha = alpha;
         return this;
@@ -92,6 +86,86 @@ public final class HsbaColor implements ColorPrimitive, Duplicable<HsbaColor> {
     @Override
     public HsbaColor duplicate() {
         return new HsbaColor(hue, saturation, brightness, alpha);
+    }
+
+    @Override
+    public RgbaColor toRgbaColor() {
+        // normalize the hue
+        double normalizedHue = ((hue % 360) + 360) % 360;
+        hue = normalizedHue/360;
+
+        double r = 0, g = 0, b = 0;
+        if (saturation == 0) {
+            r = g = b = brightness;
+        } else {
+            double h = (hue - Math.floor(hue)) * 6.0;
+            double f = h - Math.floor(h);
+            double p = brightness * (1.0 - saturation);
+            double q = brightness * (1.0 - saturation * f);
+            double t = brightness * (1.0 - (saturation * (1.0 - f)));
+            switch ((int) h) {
+                case 0:
+                    r = brightness;
+                    g = t;
+                    b = p;
+                    break;
+                case 1:
+                    r = q;
+                    g = brightness;
+                    b = p;
+                    break;
+                case 2:
+                    r = p;
+                    g = brightness;
+                    b = t;
+                    break;
+                case 3:
+                    r = p;
+                    g = q;
+                    b = brightness;
+                    break;
+                case 4:
+                    r = t;
+                    g = p;
+                    b = brightness;
+                    break;
+                case 5:
+                    r = brightness;
+                    g = p;
+                    b = q;
+                    break;
+            }
+        }
+        return new RgbaColor(r, g, b, alpha);
+    }
+
+    //
+    //
+    //
+
+    public boolean equals(Object other) {
+        return other instanceof HsbaColor that &&
+            Objects.equals(this.hue, that.hue) &&
+            Objects.equals(this.saturation, that.saturation) &&
+            Objects.equals(this.brightness, that.brightness) &&
+            Objects.equals(this.alpha, that.alpha);
+    }
+
+    public int hashCode() {
+        return (int)((255 * 255 * 255 * 255 * hue) +
+               (255 * 255 * 255 *saturation) +
+               (255 * 255 * brightness) +
+               (255 * alpha));
+    }
+
+    public String toString() {
+        return String.format(
+            "hsba(%s, %s, %s, %s)",
+            StringUtils.fromDouble(hue, 3),
+            StringUtils.fromDouble(saturation, 3),
+            StringUtils.fromDouble(brightness, 3),
+            StringUtils.fromDouble(alpha, 3)
+        );
     }
 
     //

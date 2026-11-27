@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-public class Ansi16ColorTests {
+public class Ansi16Tests {
     // private static final String RESET = "\u001B[0m";
     private static final String BLACK = "\u001B[30m";
     private static final String RED = "\u001B[31m";
@@ -29,8 +29,13 @@ public class Ansi16ColorTests {
 
     // TODO: background, bright
 
+
+
     @Test
     void test_Ansi16Color_to_RgbaColor() {
-
+        assertEquals(new RgbaColor(0, 0, 0), Ansi16Color.BLACK.toRgbaColor());
+        assertEquals(new RgbaColor(192, 0, 4), Ansi16Color.RED.toRgbaColor());
+        assertEquals(new RgbaColor(27, 199, 2), Ansi16Color.GREEN.toRgbaColor());
+        assertEquals(new RgbaColor(14, 0, 233), Ansi16Color.BLUE.toRgbaColor());
     }
 }
