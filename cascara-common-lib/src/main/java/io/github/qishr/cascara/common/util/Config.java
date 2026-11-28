@@ -325,9 +325,9 @@ public abstract class Config {
                     ? StringUtils.toSnakeCase(field.getName())
                     : StringUtils.toSnakeCase(anno.name())).toUpperCase(Locale.ROOT);
 
-            boolean isMap = ReflectionUtils.canAssign(field.getType(), Map.class);
-            boolean isList = ReflectionUtils.canAssign(field.getType(), List.class);
-            boolean isSet = ReflectionUtils.canAssign(field.getType(), Set.class);
+            boolean isMap = ReflectionUtils.isMap(field.getGenericType());
+            boolean isList = ReflectionUtils.isList(field.getGenericType());
+            boolean isSet = ReflectionUtils.isSet(field.getGenericType());
 
             ConfigField configField = new ConfigField(field, anno, propName, envName, isMap, isList, isSet);
             configFields.put(field.getName(), configField);

@@ -33,17 +33,21 @@
 // version.
 
 
-package io.github.qishr.cascara.common.data;
+package io.github.qishr.cascara.common.text;
 
 import java.io.IOException;
 import java.io.Writer;
 import java.util.List;
 
+import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableIOException;
 import io.github.qishr.cascara.common.property.Properties;
 import io.github.qishr.cascara.common.property.Property;
+import io.github.qishr.cascara.common.util.TabularData;
+import io.github.qishr.cascara.common.util.TreeData;
 
+@Experimental
 public class TextualTree<T extends TreeData<T,V>,V> {
     private static final String NL = "\n";
     private static final int TAB_SIZE = 2;

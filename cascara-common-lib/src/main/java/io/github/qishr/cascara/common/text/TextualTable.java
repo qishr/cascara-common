@@ -33,7 +33,7 @@
 // version.
 
 
-package io.github.qishr.cascara.common.data;
+package io.github.qishr.cascara.common.text;
 
 import java.io.IOException;
 import java.io.Writer;
@@ -47,6 +47,7 @@ import io.github.qishr.cascara.common.color.ColorUtils;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableIOException;
 import io.github.qishr.cascara.common.util.StringUtils;
+import io.github.qishr.cascara.common.util.TabularData;
 
 /// A utility class for creating text-based tables.
 ///

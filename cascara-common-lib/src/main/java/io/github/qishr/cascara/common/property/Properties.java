@@ -48,7 +48,6 @@ import java.util.Map.Entry;
 import java.nio.charset.StandardCharsets;
 
 import io.github.qishr.cascara.common.annotation.Nullable;
-import io.github.qishr.cascara.common.data.TabularData;
 import io.github.qishr.cascara.common.diagnostic.message.FileMessage;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.exception.UnexpectedNullValueException;
@@ -57,6 +56,7 @@ import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableIOException;
 import io.github.qishr.cascara.common.util.Duplicable;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
+import io.github.qishr.cascara.common.util.TabularData;
 
 public class Properties implements TabularData, Duplicable<Properties>, Iterable<Property<?>> {
     private List<Property<?>> propertiesList = new ArrayList<>();

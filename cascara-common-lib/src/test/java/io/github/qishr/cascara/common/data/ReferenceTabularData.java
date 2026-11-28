@@ -39,6 +39,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
+import io.github.qishr.cascara.common.util.TabularData;
 
 /// A reference implementation of TabularData
 public class ReferenceTabularData implements TabularData {

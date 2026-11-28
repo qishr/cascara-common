@@ -33,9 +33,40 @@
 // version.
 
 
-package io.github.qishr.cascara.common.data;
+package io.github.qishr.cascara.common.text;
 
-public interface TreeData<T extends TreeData<T,V>,V> extends TreeNode<T>, TabularData {
-    String getNodeName();
-    V getPayload();
+/// A class to represent the name and width of a column within a table.
+public class TextualColumn {
+    int index;
+    String headerText;
+    int width;
+
+    /// Constructs a new `Column` object with the specified name.
+    /// @param name The name (heading) of the column.
+    public TextualColumn(String name) {
+        this.headerText = name;
+        this.width = name.length();
+    }
+
+    public String getHeaderText() {
+        return headerText;
+    }
+
+    int getWidth() {
+        return width;
+    }
+
+    int getIndex() {
+        return index;
+    }
+
+    TextualColumn setIndex(int i) {
+        index = i;
+        return this;
+    }
+
+    TextualColumn setWidth(int i) {
+        width = i;
+        return this;
+    }
 }

@@ -49,6 +49,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -58,6 +59,7 @@ import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.annotation.Nullable;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
+import io.github.qishr.cascara.common.i18n.exception.LocalizableIllegalArgumentException;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableInstantiationException;
 import io.github.qishr.cascara.common.lang.diagnostic.SerializerException;
 
@@ -266,6 +268,22 @@ public class ReflectionUtils {
     }
 
     @NonNull
+    public static Type getElementTypeOfArrayType(Type arrayType) {
+        if (arrayType instanceof Class<?> cls && cls.isArray()) {
+            return Objects.requireNonNull(cls.getComponentType());
+        }
+        throw new LocalizableIllegalArgumentException("Not an array");
+    }
+
+    @NonNull
+    public static Type getElementTypeOfCollectionType(Type collectionType) {
+        if (canAssign(collectionType, Collection.class)) {
+            return getTypeArgumentTypeOfGenericType(collectionType, 0);
+        }
+        return Object.class;
+    }
+
+    @NonNull
     public static Type getKeyTypeOfMapType(Type mapType) {
         if (canAssign(mapType, Map.class)) {
             return getTypeArgumentTypeOfGenericType(mapType, 0);
@@ -277,14 +295,6 @@ public class ReflectionUtils {
     public static Type getValueTypeOfMapType(Type mapType) {
         if (canAssign(mapType, Map.class)) {
             return getTypeArgumentTypeOfGenericType(mapType, 1);
-        }
-        return Object.class;
-    }
-
-    @NonNull
-    public static Type getElementTypeOfCollectionType(Type collectionType) {
-        if (canAssign(collectionType, Collection.class)) {
-            return getTypeArgumentTypeOfGenericType(collectionType, 0);
         }
         return Object.class;
     }
@@ -326,6 +336,30 @@ public class ReflectionUtils {
             enumType = jvmType;
         }
         return enumType;
+    }
+
+    public static boolean isArray(Type jvmType) {
+        if (jvmType instanceof Class<?> cls && cls.isArray()) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public static boolean isCollection(Type jvmType) {
+        return canAssign(jvmType, Collection.class);
+    }
+
+    public static boolean isList(Type jvmType) {
+        return canAssign(jvmType, List.class);
+    }
+
+    public static boolean isSet(Type jvmType) {
+        return canAssign(jvmType, Set.class);
+    }
+
+    public static boolean isMap(Type jvmType) {
+        return canAssign(jvmType, Map.class);
     }
 
     @SuppressWarnings("null")

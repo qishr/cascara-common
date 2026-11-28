@@ -40,6 +40,8 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
+import io.github.qishr.cascara.common.util.TabularData;
+import io.github.qishr.cascara.common.util.TreeData;
 
 public class SimpleTreeNode implements TreeData<SimpleTreeNode,List<TabularData>> {
 

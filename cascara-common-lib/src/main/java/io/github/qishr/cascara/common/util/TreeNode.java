@@ -32,13 +32,11 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-
-package io.github.qishr.cascara.common.data;
+package io.github.qishr.cascara.common.util;
 
 import java.util.List;
 
 public interface TreeNode<T extends TreeNode<T>> {
     List<T> getChildren();
     T getParent();
-    // void setParent(T parent);
 }

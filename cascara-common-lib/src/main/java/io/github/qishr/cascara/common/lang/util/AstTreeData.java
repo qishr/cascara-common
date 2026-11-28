@@ -40,9 +40,9 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.qishr.cascara.common.annotation.Experimental;
-import io.github.qishr.cascara.common.data.TreeData;
 import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
 import io.github.qishr.cascara.common.lang.ast.AstNode;
+import io.github.qishr.cascara.common.util.TreeData;
 
 @Experimental
 public class AstTreeData implements TreeData<AstTreeData,AstNode> {

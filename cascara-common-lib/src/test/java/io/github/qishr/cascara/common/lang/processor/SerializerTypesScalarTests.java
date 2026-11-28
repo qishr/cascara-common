@@ -14,6 +14,7 @@ import io.github.qishr.cascara.common.lang.ast.ScalarAstNode;
 /// Testing of Serialier with JVM types that map directly to JSON Schema scalars
 public class SerializerTypesScalarTests extends SerializerTestBase {
     public static class JavaPrimitiveTest {
+        public boolean p_boolean;
         public long    p_long;
         public int     p_int;
         public double  p_double;
@@ -27,6 +28,7 @@ public class SerializerTypesScalarTests extends SerializerTestBase {
     void test_lang_primitiveClassMembers() {
         Serializer<?> serializer = newSerializer();
         JavaPrimitiveTest types = new JavaPrimitiveTest();
+        types.p_boolean = true;
         types.p_long = 42L;
         types.p_int = 53;
         types.p_float = 12.011f;
@@ -39,6 +41,7 @@ public class SerializerTypesScalarTests extends SerializerTestBase {
         JavaPrimitiveTest r = serializer.fromAst(root, JavaPrimitiveTest.class);
 
         assertNotNull(r);
+        assertEquals(types.p_boolean, r.p_boolean);
         assertEquals(types.p_long, r.p_long);
         assertEquals(types.p_int, r.p_int);
         assertEquals(types.p_float, r.p_float);

@@ -38,10 +38,9 @@ package io.github.qishr.cascara.common.property;
 import java.util.HashMap;
 import java.util.Map;
 
-
-import io.github.qishr.cascara.common.data.TabularData;
 import io.github.qishr.cascara.common.type.PrimitiveType;
 import io.github.qishr.cascara.common.util.Duplicable;
+import io.github.qishr.cascara.common.util.TabularData;
 
 public class Property<T> implements TabularData, Duplicable<Property<T>> {
     private static final String TABULAR_NAME_FIELD = "name";

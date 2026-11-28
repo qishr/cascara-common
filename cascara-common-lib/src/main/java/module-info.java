@@ -42,7 +42,7 @@ module cascara.common {
     uses io.github.qishr.cascara.common.service.ServiceProvider;
 
     exports io.github.qishr.cascara.common.color;
-    exports io.github.qishr.cascara.common.data;
+    exports io.github.qishr.cascara.common.text;
     exports io.github.qishr.cascara.common.diagnostic;
     exports io.github.qishr.cascara.common.diagnostic.format;
     exports io.github.qishr.cascara.common.diagnostic.log;

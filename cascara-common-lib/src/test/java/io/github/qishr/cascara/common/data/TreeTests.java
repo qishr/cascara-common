@@ -41,6 +41,9 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import io.github.qishr.cascara.common.text.TextualTree;
+import io.github.qishr.cascara.common.util.TabularData;
+
 public class TreeTests {
     @Test
     void t1() throws IOException {

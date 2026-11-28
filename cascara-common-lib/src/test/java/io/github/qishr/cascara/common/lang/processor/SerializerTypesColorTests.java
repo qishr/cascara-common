@@ -2,33 +2,42 @@ package io.github.qishr.cascara.common.lang.processor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import org.junit.jupiter.api.Disabled;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
-import io.github.qishr.cascara.common.type.TypeConfig;
 import io.github.qishr.cascara.common.annotation.FormatPresentation;
+import io.github.qishr.cascara.common.annotation.SchemaID;
 import io.github.qishr.cascara.common.color.Ansi16Color;
-import io.github.qishr.cascara.common.color.ColorPresentation;
 import io.github.qishr.cascara.common.color.ColorPrimitive;
 import io.github.qishr.cascara.common.color.ColorUtils;
 import io.github.qishr.cascara.common.color.HsbaColor;
 import io.github.qishr.cascara.common.color.RgbaColor;
-import io.github.qishr.cascara.common.diagnostic.Diagnostic;
-import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
-import io.github.qishr.cascara.common.diagnostic.DiagnosticBuilder;
-import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
-import io.github.qishr.cascara.common.diagnostic.report.LocalReporter;
-import io.github.qishr.cascara.common.i18n.DetailedMessage;
-import io.github.qishr.cascara.common.i18n.LocalizableMessage;
 import io.github.qishr.cascara.common.lang.ast.AstNode;
 import io.github.qishr.cascara.common.lang.ast.MapAstNode;
 import io.github.qishr.cascara.common.lang.ast.ScalarAstNode;
-import io.github.qishr.cascara.common.lang.diagnostic.LangMessage;
+import io.github.qishr.cascara.common.lang.ast.SequenceAstNode;
+import io.github.qishr.cascara.common.type.TypeConfig;
 
 /// Testing of Serialier with Cascara common color types
 public class SerializerTypesColorTests extends SerializerTestBase {
+
+    public static class ColorSerializationTestClass {
+        @FormatPresentation("rgba")
+        Ansi16Color ansi16;
+    }
+
+    public static class ColorArraySerializationTestClass {
+        @FormatPresentation("rgba")
+        ColorPrimitive[] colors;
+    }
+
+    public static class ColorCollectionSerializationTestClass {
+        @FormatPresentation("rgba")
+        List<ColorPrimitive> colors = new ArrayList<>();
+    }
 
     @Test
     void test_roundTrip_ColorPrimitive() {
@@ -71,11 +80,6 @@ public class SerializerTypesColorTests extends SerializerTestBase {
         assertEquals(expected, result);
     }
 
-    public static class ColorSerializationTestClass {
-        @FormatPresentation("rgba")
-        Ansi16Color ansi16;
-    }
-
     @Test
     void test_serialize_RgbaColor_specifiedPresentation() {
         Serializer<?> serializer = newSerializer();
@@ -104,6 +108,29 @@ public class SerializerTypesColorTests extends SerializerTestBase {
         assertEquals("#1BC702", ast.getString("ansi16"));
     }
 
+    @Test
+    void test_serialize_colorPrimitiveArray() {
+        Serializer<?> serializer = newSerializer();
+
+        ColorArraySerializationTestClass input = new ColorArraySerializationTestClass();
+        input.colors = new ColorPrimitive[]{ Ansi16Color.GREEN };
+
+        MapAstNode<?,?,?> ast = (MapAstNode<?,?,?>) serializer.toAst(input);
+        SequenceAstNode<?> colors = ast.getSequence("colors");
+        assertEquals("rgba(27, 199, 2, 1.0)", colors.getString(0));
+    }
+
+    @Test
+    void test_serialize_colorPrimitiveCollection() {
+        Serializer<?> serializer = newSerializer();
+
+        ColorCollectionSerializationTestClass input = new ColorCollectionSerializationTestClass();
+        input.colors.add(Ansi16Color.GREEN);
+
+        MapAstNode<?,?,?> ast = (MapAstNode<?,?,?>) serializer.toAst(input);
+        SequenceAstNode<?> colors = ast.getSequence("colors");
+        assertEquals("rgba(27, 199, 2, 1.0)", colors.getString(0));
+    }
 
     // LocalReporter reporter = new LocalReporter().setLevel(Level.DEBUG);
     // serializer.setReporter(reporter);

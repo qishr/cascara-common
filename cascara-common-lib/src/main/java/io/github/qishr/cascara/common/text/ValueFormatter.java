@@ -33,14 +33,8 @@
 // version.
 
 
-package io.github.qishr.cascara.common.data;
+package io.github.qishr.cascara.common.text;
 
-import java.util.Map;
+public interface ValueFormatter {
 
-/// Data that can represent a row within a table
-public interface TabularData {
-    Object[] getValues();
-    Map<String,Object> getValuesMap();
-    Object getValue(String key);
-    String getString(String key);
 }

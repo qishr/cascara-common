@@ -62,9 +62,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import io.github.qishr.cascara.common.annotation.AnyGetter;
 import io.github.qishr.cascara.common.annotation.AnySetter;
 import io.github.qishr.cascara.common.annotation.DataIgnore;
+import io.github.qishr.cascara.common.annotation.FormatPresentation;
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.annotation.Nullable;
-import io.github.qishr.cascara.common.annotation.FormatPresentation;
+import io.github.qishr.cascara.common.annotation.SchemaID;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.diagnostic.message.DiagnosticMessage;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
@@ -164,6 +165,7 @@ public abstract class AbstractSerializer<
     }
 
     @Override
+    @NonNull
     public T setTypeConfig(TypeConfig typeConfig) {
         if (typeConfig == null) {
             this.typeConfig = TypeConfig.get();
@@ -195,7 +197,7 @@ public abstract class AbstractSerializer<
     /// Creates the appropriate AstNode (Scalar, Sequence, or Map) based on the Java value type.
     @SuppressWarnings("unchecked")
     @NonNull
-    private N serialize(Object jvmInstance, Type jvmType, ScalarPresentation presentation) {
+    private N serialize(Object jvmInstance, Type jvmType, ScalarPresentation<?> presentation) {
         if (jvmInstance == null) {
             return createScalar(null);
         }
@@ -241,7 +243,6 @@ public abstract class AbstractSerializer<
                 if (typeDescriptor instanceof ScalarDescriptor descriptor) {
                     Object scalarValue;
                     try {
-                        // TODO: Get presentation value from TypeConfig, annotation, etc.
                         if (descriptor instanceof PresentableDescriptor multiPresDesc) {
                             scalarValue = multiPresDesc.toPrimitive(jvmInstance, jvmType, presentation);
                         } else {
@@ -264,17 +265,17 @@ public abstract class AbstractSerializer<
             }
 
             if (jvmInstance.getClass().isArray()) {
-                return (N) serializeArray(jvmInstance);
+                return (N) serializeArray(jvmInstance, jvmType, presentation);
             }
 
             // Lists, Sets, etc
             if (jvmInstance instanceof Collection<?> list) {
-                return (N) serializeCollection(list, jvmType);
+                return (N) serializeCollection(list, jvmType, presentation);
             }
 
             // Maps
             if (jvmInstance instanceof Map<?, ?> map) {
-                return (N) serializeMap(map, jvmType);
+                return (N) serializeMap(map, jvmType, presentation);
             }
 
             return (N) serializeObject(jvmInstance);
@@ -291,15 +292,29 @@ public abstract class AbstractSerializer<
             throw new SerializerException(LangMessage.AST_FACTORY_FAIL_MAP);
         }
 
-        // getAllSerializableFields filters out fields with @DataIgnore
         for (Field field : getAllSerializableFields(jvmType)) {
             String fieldName = ReflectionUtils.getEffectiveName(field);
+            Object value;
 
             // Try to make the field accessible. If this fails, continue to the next field.
             try {
                 field.setAccessible(true);
             } catch (InaccessibleObjectException e) {
                 warnInaccessible(jvmType, field, e);
+                continue;
+            }
+
+            if (field.isAnnotationPresent(SchemaID.class)) {
+                try {
+                    value = field.get(jvmInstance);
+                    if (value != null) {
+                        K keyNode = astFactory.createKey("$schema");
+                        N valueNode = createScalar(value.toString());
+                        objectMap.put(keyNode, valueNode);
+                    }
+                } catch (IllegalAccessException e) {
+                    throw new SerializerException(e, LangMessage.FIELD_NOT_ACCESSIBLE, field.getName());
+                }
                 continue;
             }
 
@@ -320,7 +335,6 @@ public abstract class AbstractSerializer<
                 continue;
             }
 
-            Object value;
 			try {
 				value = field.get(jvmInstance);
 			} catch (IllegalAccessException e) {
@@ -331,12 +345,7 @@ public abstract class AbstractSerializer<
                 if (keyNode == null) {
                     throw new SerializerException(LangMessage.AST_FACTORY_FAIL_KEY);
                 }
-
-
-                // TODO: WIP
                 N valueNode = serialize(value, field.getGenericType(), getPresentation(field));
-
-
                 objectMap.put(keyNode, valueNode);
             }
         }
@@ -374,21 +383,6 @@ public abstract class AbstractSerializer<
     }
 
     @NonNull
-    private L serializeArray(Object jvmInstance) {
-        L sequence = astFactory.createSequenceNode();
-        if (sequence == null) {
-            throw new SerializerException(LangMessage.AST_FACTORY_FAIL_SEQUENCE);
-        }
-        int length = Array.getLength(jvmInstance);
-        for (int i = 0; i < length; i++) {
-            Object item = Array.get(jvmInstance, i);
-            N element = item == null ? null : serialize(item);
-            sequence.add(element);
-        }
-        return sequence;
-    }
-
-    @NonNull
     private N serializeEnum(Enum<?> enumValue, Type jvmType) {
         if (jvmType != null) {
             Type enumType = ReflectionUtils.getEnumType(jvmType);
@@ -402,35 +396,48 @@ public abstract class AbstractSerializer<
         return createScalar(stringValue);
     }
 
-    /// Serializes a collection into a Sequence.
     @NonNull
-    private L serializeCollection(Collection<?> collection, Type collectionType) {
+    private L serializeArray(Object jvmInstance, Type arrayType, ScalarPresentation<?> elementPresentation) {
         L sequence = astFactory.createSequenceNode();
         if (sequence == null) {
             throw new SerializerException(LangMessage.AST_FACTORY_FAIL_SEQUENCE);
         }
+
+        Type declaredElementType = ReflectionUtils.getElementTypeOfArrayType(arrayType);
+
+        int length = Array.getLength(jvmInstance);
+        for (int i = 0; i < length; i++) {
+            Object item = Array.get(jvmInstance, i);
+            N element = item == null ? null : serialize(item, declaredElementType, elementPresentation);
+            sequence.add(element);
+        }
+        return sequence;
+    }
+
+    /// Serializes a collection into a Sequence.
+    @NonNull
+    private L serializeCollection(Collection<?> collection, Type collectionType, ScalarPresentation<?> elementPresentation) {
+        L sequence = astFactory.createSequenceNode();
+        if (sequence == null) {
+            throw new SerializerException(LangMessage.AST_FACTORY_FAIL_SEQUENCE);
+        }
+
         Type declaredElementType = ReflectionUtils.getElementTypeOfCollectionType(collectionType);
 
         for (Object item : collection) {
-
-
-            // TODO: Does this need a ScalarPresentation value?
-            N element = item == null ? null : serialize(item, declaredElementType, null);
-
-
+            N element = item == null ? null : serialize(item, declaredElementType, elementPresentation);
             sequence.add(element);
         }
         return sequence;
     }
 
     @NonNull
-    private M serializeMap(Map<?, ?> map, Type mapType) {
+    private M serializeMap(Map<?, ?> map, Type mapType, ScalarPresentation<?> valuePresentation) {
         M mapNode = astFactory.createMapNode();
         if (mapNode == null) {
             throw new SerializerException(LangMessage.AST_FACTORY_FAIL_MAP);
         }
 
-        // Type declaredKeyType = ReflectionUtils.getKeyTypeOfMapType(mapType);
         Type declaredValueType = ReflectionUtils.getValueTypeOfMapType(mapType);
 
         for (Map.Entry<?, ?> entry : map.entrySet()) {
@@ -443,12 +450,7 @@ public abstract class AbstractSerializer<
             }
             N valueNode = (entry.getValue() == null)
                 ? createScalar(null)
-
-
-                // TODO: Does this need a ScalarPresentation value?
-                : serialize(entry.getValue(), declaredValueType, null);
-
-
+                : serialize(entry.getValue(), declaredValueType, valuePresentation);
             mapNode.put(keyNode, valueNode);
         }
         return mapNode;
@@ -781,7 +783,7 @@ public abstract class AbstractSerializer<
 
         // 2. Numeric Narrowing (If AST already inferred a Number but target is different)
         if (jvmInstance instanceof Number num) {
-            // TODO: Do booleans go through here?
+            // Booleans are always caught by the exact match above.
             if (targetType == int.class || targetType == Integer.class) return num.intValue();
             if (targetType == long.class || targetType == Long.class) return num.longValue();
             if (targetType == double.class || targetType == Double.class) return num.doubleValue();
@@ -999,7 +1001,7 @@ public abstract class AbstractSerializer<
             return Double.class;
         }
         // This point cannot be reached due to the isOptionalType check
-        throw new IllegalArgumentException("Unsupported optional type: " + rawClass.getName());
+        throw new SerializerException(LangMessage.UNSUPPORTED_OPTIONAL_TYPE, rawClass.getName());
     }
 
     private Object wrapOptional(AstNode node, Type jvmType, String fieldName, Annotation[] annotations) {
@@ -1019,7 +1021,7 @@ public abstract class AbstractSerializer<
             return OptionalDouble.of(value);
         }
         // This point cannot be reached due to the isOptionalType check
-        throw new IllegalArgumentException("Unsupported optional type: " + rawClass.getName());
+        throw new SerializerException(LangMessage.UNSUPPORTED_OPTIONAL_TYPE, rawClass.getName());
     }
 
     //
@@ -1054,18 +1056,46 @@ public abstract class AbstractSerializer<
                 : null;
         }
         // This point cannot be reached due to the isOptionalType check
-        throw new IllegalArgumentException("Unsupported optional type: " + jvmInstance.getClass().getName());
+        throw new SerializerException(LangMessage.UNSUPPORTED_OPTIONAL_TYPE, jvmInstance.getClass().getName());
     }
+
+    @SuppressWarnings("unchecked")
+    @NonNull
+    private <V extends AstNode> N castToNode(@NonNull  V node) {
+        return (N) node;
+    }
+
+    @SuppressWarnings("unchecked")
+    @NonNull
+    private N createScalar(Object jvmInstance) {
+        N scalarNode = (N) astFactory.createScalarNode(
+            jvmInstance,
+            QuoteStyle.UNDETERMINED, // Only the ScalarAstNode implementation knows what it should be.
+            config
+        );
+        if (scalarNode == null) {
+            throw new SerializerException(LangMessage.AST_FACTORY_FAIL_SCALAR);
+        }
+        return scalarNode;
+    }
+
+    private boolean isStandardScalar(Object jvmInstance) {
+        return !jvmInstance.getClass().isEnum() && PrimitiveType.of(jvmInstance).isScalar();
+    }
+
+    //
+    // Common Helpers
+    //
 
     /// Retrieves all declared fields for a class and all its superclasses (excluding Object).
     @NonNull
     private List<Field> getAllSerializableFields(Class<?> jvmType) {
-        // TODO: Static SCHEMA_ID field? Make it optional.
-        // - Useful for persisting to storage
-        // - could be useful for validation
-        // - not good for performance.
-
         return ReflectionUtils.getFields(jvmType, field -> {
+
+            if (field.isAnnotationPresent(SchemaID.class)) {
+                return true;
+            }
+
             // Skip static or transient fields
             int fieldModifiers = field.getModifiers();
             if (Modifier.isStatic(fieldModifiers) || Modifier.isTransient(fieldModifiers)) {
@@ -1096,44 +1126,31 @@ public abstract class AbstractSerializer<
         });
     }
 
-    @SuppressWarnings("unchecked")
-    @NonNull
-    private <V extends AstNode> N castToNode(@NonNull  V node) {
-        return (N) node;
-    }
-
-    @SuppressWarnings("unchecked")
-    @NonNull
-    private N createScalar(Object jvmInstance) {
-        N scalarNode = (N) astFactory.createScalarNode(
-            jvmInstance,
-            QuoteStyle.UNDETERMINED, // Only the ScalarAstNode implementation knows what it should be.
-            config
-        );
-        if (scalarNode == null) {
-            throw new SerializerException(LangMessage.AST_FACTORY_FAIL_SCALAR);
-        }
-        return scalarNode;
-    }
-
-    private boolean isStandardScalar(Object jvmInstance) {
-        return !jvmInstance.getClass().isEnum() && PrimitiveType.of(jvmInstance).isScalar();
-    }
-
     //
     // Type Descriptors and Presentation
     //
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
     private ScalarPresentation<?> getPresentation(Field field) {
-        TypeDescriptor<?> typeDescriptor = getTypeDescriptor(field.getGenericType());
+        Type valueType;
+        Type fieldType = field.getGenericType();
+        if (ReflectionUtils.isArray(fieldType)) {
+            valueType = ReflectionUtils.getElementTypeOfArrayType(fieldType);
+        } else if (ReflectionUtils.isCollection(fieldType)) {
+            valueType = ReflectionUtils.getElementTypeOfCollectionType(fieldType);
+        } else if (ReflectionUtils.isMap(fieldType)) {
+            valueType = ReflectionUtils.getValueTypeOfMapType(fieldType);
+        } else {
+            valueType = fieldType;
+        }
+
+        TypeDescriptor<?> typeDescriptor = getTypeDescriptor(valueType);
+
         if (typeDescriptor instanceof PresentableDescriptor mpsd) {
             Class<?> presentationClass = mpsd.getPresentationClass();
             if (presentationClass == null) {
-                // TODO: Warning!
-                reporter.debug("  No presentation class in type descriptor " + mpsd.getClass().getName());
+                reporter.warn(LangMessage.NO_PRESENTATION_CLASS, mpsd.getClass().getName());
             } else {
-                // String presSetting = typeConfig.getPresentations().get(presentationClass.getName());
                 String presSetting = typeConfig.getPresentations().get(mpsd.getFormat());
                 if (presSetting == null) {
                     FormatPresentation presentationAnnotation = field.getAnnotation(FormatPresentation.class);
@@ -1149,10 +1166,10 @@ public abstract class AbstractSerializer<
                         try {
                             return (ScalarPresentation) Enum.valueOf(enumClass, presSetting.toUpperCase(Locale.ROOT));
                         } catch (Exception e) {
-                            // TODO: Warning!
+                            reporter.warn(LangMessage.NOT_ENUM_CONSTANT, presSetting, presentationClass.getName());
                         }
                     } else {
-                        // TODO: Warning!
+                        reporter.warn(LangMessage.NOT_ENUM, presentationClass.getName());
                     }
                 }
             }
@@ -1162,6 +1179,9 @@ public abstract class AbstractSerializer<
 
     @Nullable
     private TypeDescriptor<?> getTypeDescriptor(Type jvmType) {
+        if (jvmType == null) {
+            return null;
+        }
         return getTypeDescriptor(ReflectionUtils.getRawClass(jvmType));
     }
 
@@ -1198,14 +1218,6 @@ public abstract class AbstractSerializer<
         }
 
         // 3. PRIORITIZE EXACT MATCH: Use service provider layer for the exact class first
-
-        // TODO: This was using `createTypeDescriptor` which matched using isAssignableFrom
-        // I've added `createExactTypeDescriptor`, but `findDescriptorInHierarchy` really
-        // belongs in there too. AbstractSerializer should not be concerned with how
-        // type descriptors are found.
-        //
-        // TypeDescriptor<?> descriptor = providerFactory.createTypeDescriptor(jvmType);
-
         TypeDescriptor<?> descriptor = providerFactory.createExactTypeDescriptor(jvmType);
 
         if (descriptor != null) {
