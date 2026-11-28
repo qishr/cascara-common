@@ -1151,7 +1151,7 @@ public abstract class AbstractSerializer<
             if (presentationClass == null) {
                 reporter.warn(LangMessage.NO_PRESENTATION_CLASS, mpsd.getClass().getName());
             } else {
-                String presSetting = typeConfig.getPresentations().get(mpsd.getFormat());
+                String presSetting = typeConfig.getPresentation(mpsd.getFormat());
                 if (presSetting == null) {
                     FormatPresentation presentationAnnotation = field.getAnnotation(FormatPresentation.class);
                     if (presentationAnnotation != null) {

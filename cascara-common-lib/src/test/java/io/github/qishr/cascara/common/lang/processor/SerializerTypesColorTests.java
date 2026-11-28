@@ -95,7 +95,7 @@ public class SerializerTypesColorTests extends SerializerTestBase {
     void test_serialize_RgbaColor_typeConfig() {
         Serializer<?> serializer = newSerializer();
 
-        TypeConfig config = new TypeConfig();
+        TypeConfig config = TypeConfig.get().mutableCopy();
         config.getPresentations().put("color", "hex");
         serializer.setTypeConfig(config);
 

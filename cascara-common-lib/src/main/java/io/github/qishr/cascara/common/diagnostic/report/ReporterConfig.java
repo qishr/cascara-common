@@ -49,7 +49,7 @@ import io.github.qishr.cascara.common.util.Config;
 @ConfigNamespace("cascara.report")
 public class ReporterConfig extends Config {
     @ConfigSetting(name = "level")
-    private Map<String,Level> levels = new HashMap<>();
+    private Map<String,Level> levels = Map.of();
 
     @ConfigSetting
     private Level level = Level.INFO;

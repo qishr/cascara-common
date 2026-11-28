@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -16,7 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 
 import integration.test.exec.ExecTestBase;
-import integration.test.fixtures.UnsignedProviderFixture;
 import integration.test.fixtures.task.SplRegisterClassTestTask;
 import integration.test.fixtures.task.SplRegisterDynamicClassTestTask;
 import integration.test.fixtures.task.SplRegisterProxyClassTestTask;
@@ -55,12 +55,21 @@ public class SplClassRegistrationSecurityTests extends ExecTestBase {
     @Test
     void test_registerClass_unsignedClass_rejectedWhenRequireSigned() throws Throwable {
         try (TestCascara cascara = new TestCascara()) {
+            SyntheticJar unsignedJar = SyntheticJar.forUseIn(SplClassRegistrationSecurityTests.class)
+                    .setPath(getTempPath().resolve("unsigned-provider.jar"))
+                    .addSources("code/providera/module-info.txt", "code/providera/ProviderA.txt")
+                    .addDependencies(getDependencies())
+                    .packageJar();
+
+            // Add the JAR to the module path
+            String modulePath = getJvmModulePath() + File.pathSeparator + unsignedJar.getPath();
+
             IsolatedExecutor exec = IsolatedExecutor.forTask(SplRegisterClassTestTask.class, Boolean.class)
                 .setDiagnosticForwarding(true)
                 .setJvmConfig(
                     new JvmConfig()
                         .setModuleName(SplRegisterClassTestTask.class.getModule().getName())
-                        .setModulePath(getJvmModulePath())
+                        .setModulePath(modulePath)
                         .setEnv(EV_CASCARA_HOME, cascara.getHomePath())
                         .setSystemProperty("cascara.report.level." + SplRegisterClassTestTask.class.getName(), "debug")
                         .setSystemProperty("cascara.report.level." + SplSignaturePolicy.class.getName(), "debug")
@@ -70,7 +79,7 @@ public class SplClassRegistrationSecurityTests extends ExecTestBase {
                 );
 
             SignatureException ex = assertThrows(SignatureException.class, () -> {
-                exec.run(UnsignedProviderFixture.class.getName());
+                exec.run("com.example.providera.ProviderA");
             });
 
             debug(exec.getResponse());
@@ -115,27 +124,55 @@ public class SplClassRegistrationSecurityTests extends ExecTestBase {
     }
 
     @Test
-    void test_registerClass_lenientPolicy_allowsUnsignedClass() {
-        // Default policy: requireSignedClasses = false
-        SplSignaturePolicy policy = SplSignaturePolicy.builder()
-                .requireSignedClasses(false)
-                .build();
-
-        SPL layer = SPL.getRoot().create("testLayer");
-        SPL.setSignaturePolicy(policy);
-
-        assertDoesNotThrow(() -> layer.registerClass(UnsignedProviderFixture.class));
-    }
-
-    @Test
-    void test_registerClass_proxyOrDynamicClass_rejectedWhenRequireSigned() throws Throwable {
+    void test_registerClass_lenientPolicy_allowsUnsignedClass() throws IOException {
         try (TestCascara cascara = new TestCascara()) {
+            SyntheticJar unsignedJar = SyntheticJar.forUseIn(SplClassRegistrationSecurityTests.class)
+                .setPath(getTempPath().resolve("unsigned-provider.jar"))
+                .addSources("code/providera/module-info.txt", "code/providera/ProviderA.txt")
+                .addDependencies(getDependencies())
+                .packageJar();
+
+            // Add the JAR to the module path
+            String modulePath = getJvmModulePath() + File.pathSeparator + unsignedJar.getPath();
+
             IsolatedExecutor exec = IsolatedExecutor.forTask(SplRegisterProxyClassTestTask.class, Boolean.class)
                 .setDiagnosticForwarding(true)
                 .setJvmConfig(
                     new JvmConfig()
                         .setModuleName(SplRegisterClassTestTask.class.getModule().getName())
-                        .setModulePath(getJvmModulePath())
+                        .setModulePath(modulePath)
+                        .setEnv(EV_CASCARA_HOME, cascara.getHomePath())
+                        .setSystemProperty("cascara.report.level." + SplRegisterClassTestTask.class.getName(), "debug")
+                        .setSystemProperty("cascara.report.level." + SplSignaturePolicy.class.getName(), "debug")
+                        .setSystemProperty(SP_CASCARA_SPL_VERIFY, true)
+                        .setSystemProperty(SP_CASCARA_SPL_POLICY_REQUIRE_SIGNED_CLASSES, false)
+                        .setTimeout(Duration.ofMinutes(2))
+                );
+
+            assertDoesNotThrow(() -> {
+                exec.run("com.example.providera.ProviderA");
+            });
+        }
+    }
+
+    @Test
+    void test_registerClass_proxyOrDynamicClass_rejectedWhenRequireSigned() throws Throwable {
+        try (TestCascara cascara = new TestCascara()) {
+            SyntheticJar unsignedJar = SyntheticJar.forUseIn(SplClassRegistrationSecurityTests.class)
+                .setPath(getTempPath().resolve("unsigned-provider.jar"))
+                .addSources("code/providera/module-info.txt", "code/providera/ProviderA.txt")
+                .addDependencies(getDependencies())
+                .packageJar();
+
+            // Add the JAR to the module path
+            String modulePath = getJvmModulePath() + File.pathSeparator + unsignedJar.getPath();
+
+            IsolatedExecutor exec = IsolatedExecutor.forTask(SplRegisterProxyClassTestTask.class, Boolean.class)
+                .setDiagnosticForwarding(true)
+                .setJvmConfig(
+                    new JvmConfig()
+                        .setModuleName(SplRegisterClassTestTask.class.getModule().getName())
+                        .setModulePath(modulePath)
                         .setEnv(EV_CASCARA_HOME, cascara.getHomePath())
                         .setSystemProperty("cascara.report.level." + SplRegisterClassTestTask.class.getName(), "debug")
                         .setSystemProperty("cascara.report.level." + SplSignaturePolicy.class.getName(), "debug")
@@ -145,7 +182,7 @@ public class SplClassRegistrationSecurityTests extends ExecTestBase {
                 );
 
             SignatureException ex = assertThrows(SignatureException.class, () -> {
-                exec.run(UnsignedProviderFixture.class.getName());
+                exec.run("com.example.providera.ProviderA");
             });
 
             debug(exec.getResponse());
@@ -157,12 +194,21 @@ public class SplClassRegistrationSecurityTests extends ExecTestBase {
     @Test
     void test_registerClass_dynamicClassWithoutSignedJar_rejectedWhenRequireSigned() throws Throwable {
         try (TestCascara cascara = new TestCascara()) {
+            SyntheticJar unsignedJar = SyntheticJar.forUseIn(SplClassRegistrationSecurityTests.class)
+                .setPath(getTempPath().resolve("unsigned-provider.jar"))
+                .addSources("code/providera/module-info.txt", "code/providera/ProviderA.txt")
+                .addDependencies(getDependencies())
+                .packageJar();
+
+            // Add the JAR to the module path
+            String modulePath = getJvmModulePath() + File.pathSeparator + unsignedJar.getPath();
+
             IsolatedExecutor exec = IsolatedExecutor.forTask(SplRegisterDynamicClassTestTask.class, Boolean.class)
                 .setDiagnosticForwarding(true)
                 .setJvmConfig(
                     new JvmConfig()
                         .setModuleName(SplRegisterClassTestTask.class.getModule().getName())
-                        .setModulePath(getJvmModulePath())
+                        .setModulePath(modulePath)
                         .setEnv(EV_CASCARA_HOME, cascara.getHomePath())
                         .setSystemProperty("cascara.report.level." + SplRegisterClassTestTask.class.getName(), "debug")
                         .setSystemProperty("cascara.report.level." + SplSignaturePolicy.class.getName(), "debug")
@@ -172,7 +218,7 @@ public class SplClassRegistrationSecurityTests extends ExecTestBase {
                 );
 
             SignatureException ex = assertThrows(SignatureException.class, () -> {
-                exec.run(UnsignedProviderFixture.class.getName());
+                exec.run("com.example.providera.ProviderA");
             });
 
             debug(exec.getResponse());

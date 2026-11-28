@@ -35,9 +35,10 @@
 package io.github.qishr.cascara.common.type;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import io.github.qishr.cascara.common.annotation.ConfigExtends;
@@ -54,44 +55,46 @@ import io.github.qishr.cascara.common.util.Config;
 public class TypeConfig extends Config {
     @NonNull
     @ConfigSetting()
-    private Map<String,String> mapping = new HashMap<>();
+    private Map<String,String> mapping = Objects.requireNonNull(Map.ofEntries(
+        // Core Java Collections & Interfaces Defaults
+        Map.entry(java.util.List.class.getName(), java.util.ArrayList.class.getName()),
+        Map.entry(java.util.Set.class.getName(), java.util.HashSet.class.getName()),
+        Map.entry(java.util.Map.class.getName(), java.util.LinkedHashMap.class.getName()),
+        Map.entry(java.util.Queue.class.getName(), java.util.ArrayDeque.class.getName()),
+        Map.entry(java.util.Deque.class.getName(), java.util.ArrayDeque.class.getName()),
+        Map.entry(java.util.AbstractQueue.class.getName(), java.util.PriorityQueue.class.getName()),
+        Map.entry(java.util.SortedSet.class.getName(), java.util.TreeSet.class.getName()),
+        Map.entry(java.util.NavigableSet.class.getName(), java.util.TreeSet.class.getName()),
+        Map.entry(java.util.SortedMap.class.getName(), java.util.TreeMap.class.getName()),
+        Map.entry(java.util.NavigableMap.class.getName(), java.util.TreeMap.class.getName()),
+        Map.entry(java.util.Calendar.class.getName(), java.util.GregorianCalendar.class.getName()),
+        Map.entry(java.util.Dictionary.class.getName(), java.util.Hashtable.class.getName()),
+        Map.entry(java.util.SequencedCollection.class.getName(), ArrayList.class.getName())
+    ));
 
     @NonNull
     @ConfigSetting(delimiter = ",", operation = Op.ADD)
-    private Set<String> ignore = new HashSet<>();
+    private Set<String> ignore = Objects.requireNonNull(Set.of(
+        "org.mockito.", "jdk.", "sun.", "com.sun.", "net.bytebuddy.",
+        "worker.org.gradle.", "org.objenesis.", "org.opentest4j.",
+        "org.jcp.xml.dsig.internal.", "org.junit",
+        "com.apple", "apple.laf", "apple.security",
+        "java.awt.", "javax.swing."
+    ));
 
     @NonNull
     @ConfigSetting()
-    private Map<String,String> presentation = new HashMap<>();
+    private Map<String,String> presentation = Objects.requireNonNull(Map.of());
 
-    // TODO: Immutable
-    public TypeConfig() {
-        ignore = new HashSet<>(Set.of(
-            "org.mockito.", "jdk.", "sun.", "com.sun.", "net.bytebuddy.",
-            "worker.org.gradle.", "org.objenesis.", "org.opentest4j.",
-            "org.jcp.xml.dsig.internal.", "org.junit",
-            "com.apple", "apple.laf", "apple.security",
-            "java.awt.", "javax.swing."
-        ));
-
-        // Core Java Collections & Interfaces Defaults
-        addMapping(java.util.List.class, java.util.ArrayList.class);
-        addMapping(java.util.Set.class, java.util.HashSet.class);
-        addMapping(java.util.Map.class, java.util.LinkedHashMap.class);
-        addMapping(java.util.Queue.class, java.util.ArrayDeque.class);
-        addMapping(java.util.Deque.class, java.util.ArrayDeque.class);
-        addMapping(java.util.AbstractQueue.class, java.util.PriorityQueue.class);
-        addMapping(java.util.SortedSet.class, java.util.TreeSet.class);
-        addMapping(java.util.NavigableSet.class, java.util.TreeSet.class);
-        addMapping(java.util.SortedMap.class, java.util.TreeMap.class);
-        addMapping(java.util.NavigableMap.class, java.util.TreeMap.class);
-        addMapping(java.util.Calendar.class, java.util.GregorianCalendar.class);
-        addMapping(java.util.Dictionary.class, java.util.Hashtable.class);
-        addMapping(java.util.SequencedCollection.class, ArrayList.class);
+    private TypeConfig() {
     }
 
-    private void addMapping(Class<?> abstractClass, Class<?> concreteClass) {
-        mapping.put(abstractClass.getCanonicalName(), concreteClass.getCanonicalName());
+    public TypeConfig mutableCopy() {
+        TypeConfig config = new TypeConfig();
+        config.mapping = new LinkedHashMap<>(mapping);
+        config.ignore = new HashSet<>(ignore);
+        config.presentation = new LinkedHashMap<>(presentation);
+        return config;
     }
 
     @NonNull
@@ -113,11 +116,18 @@ public class TypeConfig extends Config {
 
     @NonNull
     public Set<String> getIgnore() {
+        // TODO: Immutable
         return ignore;
     }
 
     @NonNull
     public Map<String,String> getPresentations() {
+        // TODO: Immutable
         return presentation;
+    }
+
+    @Nullable
+    public String getPresentation(String format) {
+        return presentation.get(format);
     }
 }

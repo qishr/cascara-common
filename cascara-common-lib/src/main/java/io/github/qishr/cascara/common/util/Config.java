@@ -42,6 +42,7 @@ import java.lang.reflect.Type;
 import java.nio.file.FileSystem;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -342,9 +343,15 @@ public abstract class Config {
                         }
                         settings.addAll(mapToSettings(configField, value));
                     } else if (isList) {
-                        settings.add(listToSetting(configField, value));
+                        Setting s = listToSetting(configField, value);
+                        if (s != null) {
+                            settings.add(s);
+                        }
                     } else if (isSet) {
-                        settings.add(setToSetting(configField, value));
+                        Setting s = setToSetting(configField, value);
+                        if (s != null) {
+                            settings.add(s);
+                        }
                     } else {
                         Setting setting = new Setting(propName, value.toString(), Source.DEFAULT, null);
                         settings.add(setting);
@@ -390,7 +397,7 @@ public abstract class Config {
         }
 
         try {
-            field.field.set(this, map);
+            field.field.set(this, Collections.unmodifiableMap(map));
         } catch (Exception e) {
             throw LocalizableRuntimeException.of(e);
         }
@@ -413,7 +420,7 @@ public abstract class Config {
             resultList = valuesList;
         }
         try {
-            field.field.set(this, resultList);
+            field.field.set(this, Collections.unmodifiableList(resultList));
         } catch (Exception e) {
             throw LocalizableRuntimeException.of(e);
         }
@@ -436,14 +443,16 @@ public abstract class Config {
             resultSet = valuesSet;
         }
         try {
-            field.field.set(this, resultSet);
+            field.field.set(this, Collections.unmodifiableSet(resultSet));
         } catch (Exception e) {
             throw LocalizableRuntimeException.of(e);
         }
     }
 
-    // When this is called, mapObject is known to be a Map and its key is known to be a String.
     private List<Setting> mapToSettings(ConfigField field, Object mapObject) {
+        if (mapObject == null) {
+            return List.of();
+        }
         Map<?,?> map = (Map<?,?>)  mapObject;
         List<Setting> settings = new ArrayList<>();
         for (Entry<?,?> entry : map.entrySet()) {
@@ -457,6 +466,9 @@ public abstract class Config {
     }
 
     private Setting listToSetting(ConfigField field, Object listObject) {
+        if (listObject == null) {
+            return null;
+        }
         List<?> untypedList = (List<?>) listObject;
         List<String> stringList = untypedList.stream()
             .map(i -> (i == null ? null : i.toString()))
@@ -466,6 +478,9 @@ public abstract class Config {
     }
 
     private Setting setToSetting(ConfigField field, Object setObject) {
+        if (setObject == null) {
+            return null;
+        }
         Set<?> untypedSet = (Set<?>) setObject;
         Set<String> stringSet = untypedSet.stream()
             .map(i -> (i == null ? null : i.toString()))
