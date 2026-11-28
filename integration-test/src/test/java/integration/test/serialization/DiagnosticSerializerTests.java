@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
-import io.github.qishr.cascara.common.diagnostic.DiagnosticBuilder;
 import io.github.qishr.cascara.common.diagnostic.report.LocalReporter;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 
@@ -18,8 +17,6 @@ public class DiagnosticSerializerTests extends SerializerTestBase {
 
     @Test
     void test_serializeThrowable() {
-        // TODO: Allow limit on how far stack trace in serialized exception goes
-
         // Construct a Throwable with a nested cause to test recursive AST serialization
         Exception cause = new IllegalArgumentException("Invalid argument value");
         RuntimeException original = new RuntimeException("Outer execution failed", cause);
@@ -73,14 +70,7 @@ public class DiagnosticSerializerTests extends SerializerTestBase {
 
         Throwable cause = null;
 
-        Diagnostic original = DiagnosticBuilder.build(
-            "className",
-            Level.WARN,
-            stackTrace,
-            cause,
-            GenericMessage.WARN,
-            "testWarning"
-        );
+        Diagnostic original = new Diagnostic(null, Diagnostic.UNKNOWN_COORD, Diagnostic.UNKNOWN_COORD, Diagnostic.UNKNOWN_COORD, Diagnostic.UNKNOWN_COORD, "className", stackTrace, cause, Level.WARN, GenericMessage.WARN, "testWarning");
 
         String json = serializer.toString(original);
 

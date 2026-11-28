@@ -33,52 +33,78 @@
 // version.
 
 
-package io.github.qishr.cascara.common.data;
+package io.github.qishr.cascara.common.text;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
 import io.github.qishr.cascara.common.util.TabularData;
+import io.github.qishr.cascara.common.util.TreeData;
 
-/// A reference implementation of TabularData
-public class ReferenceTabularData implements TabularData {
+/// A reference implementation of TreeData
+public class ReferenceTreeData implements TreeData<ReferenceTreeData,List<TabularData>> {
 
-    private Map<String, Object> valuesMap = new HashMap<>();
+    private String name;
+    private List<ReferenceTreeData> children = new ArrayList<>();
+    private ReferenceTreeData parent;
+    private List<TabularData> value;
 
-    public ReferenceTabularData() {
-        // Nothing to see here
+    public ReferenceTreeData(String name) {
+        this.name = name;
     }
 
-    @Override
-    public final Object[] getValues() {
-        Object[] r = new Object[valuesMap.size()];
-        int i = 0;
-        for (Object value : valuesMap.values()) {
-            r[i] = value;
-            i++;
-        }
-        return r;
+	@Override
+    public String getNodeName() {
+        return name;
     }
 
-    @Override
-	public Map<String, Object> getValuesMap() {
-        return valuesMap;
+	@Override
+	public List<ReferenceTreeData> getChildren() {
+        return children;
 	}
 
-    public ReferenceTabularData put(String key, String value) {
-        valuesMap.put(key, value);
+	@Override
+	public ReferenceTreeData getParent() {
+        return parent;
+	}
+
+	// @Override
+	public void setParent(ReferenceTreeData parent) {
+        this.parent = parent;
+	}
+
+	@Override
+	public Object[] getValues() {
+		// TODO Auto-generated method stub
+		throw new UnsupportedOperationException("Unimplemented method 'getValues'");
+	}
+
+	@Override
+	public Map<String, Object> getValuesMap() {
+		// TODO Auto-generated method stub
+		throw new UnsupportedOperationException("Unimplemented method 'getValuesMap'");
+	}
+
+	@Override
+	public Object getValue(String key) {
+		// TODO Auto-generated method stub
+		throw new UnsupportedOperationException("Unimplemented method 'get'");
+	}
+
+	@Override
+	public List<TabularData> getPayload() {
+        return value;
+	}
+
+    public ReferenceTreeData setValue(List<TabularData> data) {
+        value = data;
         return this;
     }
 
 	@Override
-	public Object getValue(String key) {
-        return valuesMap.get(key);
+	public String getString(String key) {
+		throw new UnimplementedMethodException();
 	}
-
-    @Override
-    public String getString(String key) {
-        throw new UnimplementedMethodException();
-    }
-
 }

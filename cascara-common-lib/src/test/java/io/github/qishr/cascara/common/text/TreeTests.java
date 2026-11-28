@@ -33,15 +33,16 @@
 // version.
 
 
-package io.github.qishr.cascara.common.data;
+package io.github.qishr.cascara.common.text;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.qishr.cascara.common.text.TextualTree;
 import io.github.qishr.cascara.common.util.TabularData;
 
 public class TreeTests {
@@ -64,10 +65,17 @@ public class TreeTests {
         tree.setRoot(root);
         tree.setRenderValues(true);
 
-        PrintWriter writer = new PrintWriter(System.out);
+        // PrintWriter writer = new PrintWriter(System.out);
+        StringWriter writer = new StringWriter();
         tree.render(writer);
         writer.flush();
 
-        // TODO: assertions
+        String output = writer.toString();
+        assertTrue(output.contains("root"));
+        assertTrue(output.contains("branch 1"));
+        assertTrue(output.contains("leaf 1"));
+
+        assertTrue(output.contains("val"));
+        assertTrue(output.contains("val2"));
     }
 }

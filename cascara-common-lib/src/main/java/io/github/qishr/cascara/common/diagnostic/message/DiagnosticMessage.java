@@ -45,6 +45,7 @@ import java.util.regex.Pattern;
 
 import io.github.qishr.cascara.common.i18n.DetailedMessage;
 import io.github.qishr.cascara.common.i18n.LocalizableMessage;
+import io.github.qishr.cascara.common.security.SecurityMessage;
 
 public class DiagnosticMessage extends DetailedMessage {
 
@@ -130,9 +131,9 @@ public class DiagnosticMessage extends DetailedMessage {
 
 
             // Security exceptions
-            case CertificateException e -> new DiagnosticMessage(cause, GenericMessage.CERTIFICATE_EXCEPTION, e.getMessage());
-            case InvalidAlgorithmParameterException e -> new DiagnosticMessage(cause, GenericMessage.INVALID_ALGORITHM_PARAMETER_EXCEPTION, e.getMessage());
-            case NoSuchAlgorithmException e -> new DiagnosticMessage(cause, GenericMessage.NO_SUCH_ALGORITHM_EXCEPTION, e.getMessage());
+            case CertificateException e -> new DiagnosticMessage(cause, SecurityMessage.CERTIFICATE_EXCEPTION, e.getMessage());
+            case InvalidAlgorithmParameterException e -> new DiagnosticMessage(cause, SecurityMessage.INVALID_ALGORITHM_PARAMETER_EXCEPTION, e.getMessage());
+            case NoSuchAlgorithmException e -> new DiagnosticMessage(cause, SecurityMessage.NO_SUCH_ALGORITHM_EXCEPTION, e.getMessage());
             case SecurityException e -> new DiagnosticMessage(cause, GenericMessage.SECURITY_EXCEPTION, e.getMessage());
 
 

@@ -48,7 +48,7 @@ import java.util.function.Consumer;
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
-import io.github.qishr.cascara.common.diagnostic.DiagnosticBuilder;
+import io.github.qishr.cascara.common.diagnostic.internal.DiagnosticBuilder;
 import io.github.qishr.cascara.common.diagnostic.log.ConsoleLogger;
 import io.github.qishr.cascara.common.diagnostic.log.LineLogger;
 import io.github.qishr.cascara.common.exec.ipc.IpcClient;
@@ -169,7 +169,6 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
     /// @param cls the class to set the level for.
     /// @param level the level to set for the class.
     public GlobalReporter setLevel(Class<?> cls, Level level) {
-        // TODO: getCanonicalName ?
         assertApiOverrideEnabled();
         return setLevel(cls.getName(), level);
     }

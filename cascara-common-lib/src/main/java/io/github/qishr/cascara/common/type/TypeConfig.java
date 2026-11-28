@@ -64,6 +64,7 @@ public class TypeConfig extends Config {
     @ConfigSetting()
     private Map<String,String> presentation = new HashMap<>();
 
+    // TODO: Immutable
     public TypeConfig() {
         ignore = new HashSet<>(Set.of(
             "org.mockito.", "jdk.", "sun.", "com.sun.", "net.bytebuddy.",

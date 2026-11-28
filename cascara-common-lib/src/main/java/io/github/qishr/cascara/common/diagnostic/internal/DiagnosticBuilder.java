@@ -32,11 +32,12 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-package io.github.qishr.cascara.common.diagnostic;
+package io.github.qishr.cascara.common.diagnostic.internal;
 
 import java.net.URI;
 
 import io.github.qishr.cascara.common.annotation.Experimental;
+import io.github.qishr.cascara.common.diagnostic.Diagnostic;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.i18n.LocalizableMessage;
 import io.github.qishr.cascara.common.lang.token.Token;
@@ -51,32 +52,32 @@ public class DiagnosticBuilder {
             Diagnostic.UNKNOWN_COORD,
             Diagnostic.UNKNOWN_COORD,
             Diagnostic.UNKNOWN_COORD,
-            source, level, null, null, null, format, details
+            source,  null, null, level,null, format, details
         );
     }
 
     /// With diagnostic message, and cause
-    public static Diagnostic build(String source, Level level, StackTraceElement[] stackTrace, Throwable cause, LocalizableMessage message, Object... details) {
+    public static Diagnostic build(String source, StackTraceElement[] stackTrace, Throwable cause, Level level, LocalizableMessage message, Object... details) {
         return new Diagnostic(
             null,
             Diagnostic.UNKNOWN_COORD,
             Diagnostic.UNKNOWN_COORD,
             Diagnostic.UNKNOWN_COORD,
             Diagnostic.UNKNOWN_COORD,
-            source, level, stackTrace, cause, message, null, details
+            source, stackTrace, cause, level, message, null, details
         );
     }
 
     /// With diagnostic message, location, and cause
-    public static Diagnostic build(URI uri, int line, int column, int startOffset, int endOffset, String source, Level level, StackTraceElement[] stackTrace, Throwable cause, LocalizableMessage message, Object... details) {
-        return new Diagnostic(uri, line, column, startOffset, endOffset, source, level, stackTrace, cause, message, null, details);
+    public static Diagnostic build(URI uri, int line, int column, int startOffset, int endOffset, String source, StackTraceElement[] stackTrace, Throwable cause, Level level, LocalizableMessage message, Object... details) {
+        return new Diagnostic(uri, line, column, startOffset, endOffset, source, stackTrace, cause, level, message, null, details);
     }
 
     /// With diagnostic message, token, and cause
-    public static Diagnostic build(Token token, String source, Level level, StackTraceElement[] stackTrace, Throwable cause, LocalizableMessage message, Object... details) {
+    public static Diagnostic build(Token token, String source, StackTraceElement[] stackTrace, Throwable cause, Level level, LocalizableMessage message, Object... details) {
         if (token == null) {
             throw new IllegalArgumentException("Token must not be null");
         }
-        return new Diagnostic(null, token, source, level, stackTrace, cause, message, null, details);
+        return new Diagnostic(null, token, source, stackTrace, cause, level, message, null, details);
     }
 }

@@ -38,7 +38,6 @@ package io.github.qishr.cascara.common.color;
 import io.github.qishr.cascara.common.i18n.LocalizableMessage;
 
 public enum ColorMessage implements LocalizableMessage {
-    // TODO:
     UNSUPPORTED_COLOR_CLASS("COLOR-101", "Unsupported color class"),
 
     INVALID_COLOR_FORMAT("COLO-201", "Invalid color format: {0}"),

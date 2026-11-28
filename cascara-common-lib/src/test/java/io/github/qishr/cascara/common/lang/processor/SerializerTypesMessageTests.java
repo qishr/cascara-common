@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import io.github.qishr.cascara.common.diagnostic.Diagnostic;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
-import io.github.qishr.cascara.common.diagnostic.DiagnosticBuilder;
+import io.github.qishr.cascara.common.diagnostic.internal.DiagnosticBuilder;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.i18n.DetailedMessage;
 import io.github.qishr.cascara.common.i18n.LocalizableMessage;
@@ -84,9 +84,9 @@ public class SerializerTypesMessageTests extends SerializerTestBase {
 
         Diagnostic original = DiagnosticBuilder.build(
             "className",
-            Level.WARN,
             stackTrace,
             cause,
+            Level.WARN,
             GenericMessage.WARN,
             "testWarning"
         );

@@ -83,13 +83,12 @@ public class Diagnostic {
     /// @param startOffset The 0-based absolute character index indicating the start of the text span.
     /// @param endOffset The 0-based absolute character index indicating the end of the text span (exclusive).
     /// @param source A identifier string representing the subsystem or component that created this diagnostic.
-    /// @param level The severity [Level] classification of this diagnostic.
     /// @param cause The cause of this report
+    /// @param level The severity [Level] classification of this diagnostic.
     /// @param code An optional stable error or classification code, primarily useful for localization and documentation lookups.
     /// @param message The descriptive message explaining this diagnostic event.
     /// @param details Arguments referenced by the format specifiers in the format string.
-    public Diagnostic(URI uri, int line, int column, int startOffset, int endOffset, String source, Level level, StackTraceElement[] stackTrace, Throwable cause, LocalizableMessage message, String format, Object... details) {
-        // TODO: Level shoul come after cause
+    public Diagnostic(URI uri, int line, int column, int startOffset, int endOffset, String source, StackTraceElement[] stackTrace, Throwable cause, Level level, LocalizableMessage message, String format, Object... details) {
         this.uri = uri;
         this.line = line;
         this.column = column;
@@ -154,7 +153,7 @@ public class Diagnostic {
     /// @param code An optional stable error or classification code, primarily useful for localization and documentation lookups.
     /// @param message The descriptive message explaining this diagnostic event.
     /// @param details Arguments referenced by the format specifiers in the format string.
-    public Diagnostic(URI uri, Token token, String source, Level level, StackTraceElement[] stackTrace, Throwable cause, LocalizableMessage message, String format, Object... details) {
+    public Diagnostic(URI uri, Token token, String source, StackTraceElement[] stackTrace, Throwable cause, Level level, LocalizableMessage message, String format, Object... details) {
         this(
             uri,
             token.getStartLine(),
@@ -162,9 +161,9 @@ public class Diagnostic {
             token.getOffset(),
             token.getOffset() + (token.getLexeme() == null ? 0 : token.getLexeme().length()),
             source,
-            level,
             stackTrace,
             cause,
+            level,
             message,
             format,
             details

@@ -89,12 +89,6 @@ public enum GenericMessage implements LocalizableMessage {
     NUMBER_FORMAT_EXCEPTION("ERROR-434", "Number format exception: {0}"),
 
 
-    // TODO: These should probably be in SecurityMessage...
-    CERTIFICATE_EXCEPTION("ERROR-433", "Certificate exception: {0}"),
-    INVALID_ALGORITHM_PARAMETER_EXCEPTION("ERROR-434", "Invalid algorithm parameter exception: {0}"),
-    NO_SUCH_ALGORITHM_EXCEPTION("ERROR-435", "No such algorithm exception: {0}"),
-
-
     // IO Errors
     IO_ERROR("ERROR-301", "IO error: {0}"),
     INTERRUPT_ERROR("ERROR-301", "Interrupt error: {0}"),

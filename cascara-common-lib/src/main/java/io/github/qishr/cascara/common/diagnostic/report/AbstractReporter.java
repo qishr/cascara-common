@@ -44,8 +44,8 @@ import java.util.function.Consumer;
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
-import io.github.qishr.cascara.common.diagnostic.DiagnosticBuilder;
 import io.github.qishr.cascara.common.diagnostic.format.LogFormatConfig;
+import io.github.qishr.cascara.common.diagnostic.internal.DiagnosticBuilder;
 import io.github.qishr.cascara.common.diagnostic.log.ConsoleLogger;
 import io.github.qishr.cascara.common.diagnostic.log.LineLogger;
 import io.github.qishr.cascara.common.diagnostic.log.Logger;
@@ -102,7 +102,10 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
         return self();
     }
 
-    // TODO: removeLogger
+    public T removeLogger(Logger logger) {
+        loggers.remove(logger);
+        return self();
+    }
 
     @Override
     public Level getLevel() {
@@ -180,25 +183,25 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
     /// {@inheritDoc}
     @Override
     public void info(LocalizableMessage message, Object... details) {
-        report(DiagnosticBuilder.build(source, Level.INFO, null, null, message, details));
+        report(DiagnosticBuilder.build(source, null, null, Level.INFO, message, details));
     }
 
     /// {@inheritDoc}
     @Override
     public void warn(LocalizableMessage message, Object... details) {
-        report(DiagnosticBuilder.build(source, Level.WARN, getStackTrace(), null, message, details));
+        report(DiagnosticBuilder.build(source, getStackTrace(), null, Level.WARN, message, details));
     }
 
     /// {@inheritDoc}
     @Override
     public void error(LocalizableMessage message, Object... details) {
-        report(DiagnosticBuilder.build(source, Level.ERROR, getStackTrace(), null, message, details));
+        report(DiagnosticBuilder.build(source, getStackTrace(), null, Level.ERROR, message, details));
     }
 
     /// {@inheritDoc}
     @Override
     public void error(Throwable cause, LocalizableMessage message, Object... details) {
-        report(DiagnosticBuilder.build(source, Level.ERROR, getStackTrace(), cause, message, details));
+        report(DiagnosticBuilder.build(source, getStackTrace(), cause, Level.ERROR, message, details));
     }
 
     //
@@ -212,7 +215,7 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
             null, line, column,
             Diagnostic.UNKNOWN_COORD,
             Diagnostic.UNKNOWN_COORD,
-            source, Level.INFO, null, null, message, details
+            source, null, null, Level.INFO, message, details
         ));
     }
 
@@ -223,7 +226,7 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
             null, line, column,
             Diagnostic.UNKNOWN_COORD,
             Diagnostic.UNKNOWN_COORD,
-            source, Level.WARN, getStackTrace(), null, message, details
+            source, getStackTrace(), null, Level.WARN, message, details
         ));
     }
 
@@ -234,7 +237,7 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
             null, line, column,
             Diagnostic.UNKNOWN_COORD,
             Diagnostic.UNKNOWN_COORD,
-            source, Level.ERROR, getStackTrace(), null, message, details
+            source, getStackTrace(), null, Level.ERROR, message, details
         ));
     }
 
@@ -245,7 +248,7 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
             null, line, column,
             Diagnostic.UNKNOWN_COORD,
             Diagnostic.UNKNOWN_COORD,
-            source, Level.ERROR, getStackTrace(), cause, message, details
+            source, getStackTrace(), cause, Level.ERROR, message, details
         ));
     }
 
@@ -256,25 +259,25 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
     /// {@inheritDoc}
     @Override
     public void infoAt(int line, int column, int startOffset, int endOffset, LocalizableMessage message, Object... details) {
-        report(DiagnosticBuilder.build(null, line, column, startOffset, endOffset, source, Level.INFO, null, null, message, null, details));
+        report(DiagnosticBuilder.build(null, line, column, startOffset, endOffset, source, null, null, Level.INFO, message, null, details));
     }
 
     /// {@inheritDoc}
     @Override
     public void warnAt(int line, int column, int startOffset, int endOffset, LocalizableMessage message, Object... details) {
-        report(DiagnosticBuilder.build(null, line, column, startOffset, endOffset, source, Level.WARN, getStackTrace(), null, message, null, details));
+        report(DiagnosticBuilder.build(null, line, column, startOffset, endOffset, source, getStackTrace(), null, Level.WARN, message, null, details));
     }
 
     /// {@inheritDoc}
     @Override
     public void errorAt(int line, int column, int startOffset, int endOffset, LocalizableMessage message, Object... details) {
-        report(DiagnosticBuilder.build(null, line, column, startOffset, endOffset, source, Level.ERROR, getStackTrace(), null, message, details));
+        report(DiagnosticBuilder.build(null, line, column, startOffset, endOffset, source, getStackTrace(), null, Level.ERROR, message, details));
     }
 
     /// {@inheritDoc}
     @Override
     public void errorAt(int line, int column, int startOffset, int endOffset, Throwable cause, LocalizableMessage message, Object... details) {
-        report(DiagnosticBuilder.build(null, line, column, startOffset, endOffset, source, Level.ERROR, getStackTrace(), cause, message, details));
+        report(DiagnosticBuilder.build(null, line, column, startOffset, endOffset, source, getStackTrace(), cause, Level.ERROR, message, details));
     }
 
     //
@@ -284,25 +287,25 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
     /// {@inheritDoc}
     @Override
     public void infoAt(Token token, LocalizableMessage message, Object... details) {
-        report(DiagnosticBuilder.build(token, source, Level.INFO, null, null, message, details));
+        report(DiagnosticBuilder.build(token, source, null, null, Level.INFO, message, details));
     }
 
     /// {@inheritDoc}
     @Override
     public void warnAt(Token token, LocalizableMessage message, Object... details) {
-        report(DiagnosticBuilder.build(token, source, Level.WARN, getStackTrace(), null, message, details));
+        report(DiagnosticBuilder.build(token, source, getStackTrace(), null, Level.WARN, message, details));
     }
 
     /// {@inheritDoc}
     @Override
     public void errorAt(Token token, LocalizableMessage message, Object... details) {
-        report(DiagnosticBuilder.build(token, source, Level.ERROR, getStackTrace(), null, message, details));
+        report(DiagnosticBuilder.build(token, source, getStackTrace(), null, Level.ERROR, message, details));
     }
 
     /// {@inheritDoc}
     @Override
     public void errorAt(Token token, Throwable cause, LocalizableMessage message, Object... details) {
-        report(DiagnosticBuilder.build(token, source, Level.ERROR, getStackTrace(), cause, message, details));
+        report(DiagnosticBuilder.build(token, source, getStackTrace(), cause, Level.ERROR, message, details));
     }
 
     //
@@ -316,7 +319,7 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
             uri, line, column,
             Diagnostic.UNKNOWN_COORD,
             Diagnostic.UNKNOWN_COORD,
-            source, Level.WARN, getStackTrace(), null, message, details
+            source, getStackTrace(), null, Level.WARN, message, details
         ));
     }
 
@@ -327,7 +330,7 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
             uri, line, column,
             Diagnostic.UNKNOWN_COORD,
             Diagnostic.UNKNOWN_COORD,
-            source, Level.ERROR, getStackTrace(), null, message, details
+            source, getStackTrace(), null, Level.ERROR, message, details
         ));
     }
 
@@ -337,7 +340,7 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
             uri, token.getStartLine(), token.getStartColumn(),
             token.getOffset(),
             Diagnostic.UNKNOWN_COORD,
-            source, Level.WARN, getStackTrace(), null, message, details
+            source, getStackTrace(), null, Level.WARN, message, details
         ));
     }
 
@@ -347,7 +350,7 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
             uri, token.getStartLine(), token.getStartColumn(),
             token.getOffset(),
             Diagnostic.UNKNOWN_COORD,
-            source, Level.ERROR, getStackTrace(), null, message, details
+            source, getStackTrace(), null, Level.ERROR, message, details
         ));
     }
 
@@ -357,7 +360,7 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
             uri, token.getStartLine(), token.getStartColumn(),
             token.getOffset(),
             Diagnostic.UNKNOWN_COORD,
-            source, Level.ERROR, getStackTrace(), cause, message, details
+            source, getStackTrace(), cause, Level.ERROR, message, details
         ));
     }
 
@@ -374,23 +377,26 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
                     locatable.getColumn(),
                     Diagnostic.UNKNOWN_COORD,
                     Diagnostic.UNKNOWN_COORD,
-                    source, level,
+                    source,
                     getStackTrace(),
                     localizable.getCause(),
+                    level,
                     localizable.getLocalizableMessage(), localizable.getDetails()));
             } else {
                 report(DiagnosticBuilder.build(
-                    source, level,
+                    source,
                     getStackTrace(),
                     localizable.getCause(),
+                    level,
                     localizable.getLocalizableMessage(), localizable.getDetails())
                 );
             }
         } else {
             report(DiagnosticBuilder.build(
-                source, level,
+                source,
                 getStackTrace(),
                 e.getCause(),
+                level,
                 GenericMessage.EXCEPTION, e.getMessage())
             );
         }

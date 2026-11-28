@@ -33,76 +33,52 @@
 // version.
 
 
-package io.github.qishr.cascara.common.data;
+package io.github.qishr.cascara.common.text;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 
 import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
 import io.github.qishr.cascara.common.util.TabularData;
-import io.github.qishr.cascara.common.util.TreeData;
 
-public class SimpleTreeNode implements TreeData<SimpleTreeNode,List<TabularData>> {
+/// A reference implementation of TabularData
+public class ReferenceTabularData implements TabularData {
 
-    private String name;
-    private List<SimpleTreeNode> children = new ArrayList<>();
-    private SimpleTreeNode parent;
-    private List<TabularData> values;
+    private Map<String, Object> valuesMap = new HashMap<>();
 
-    public SimpleTreeNode(String name) {
-        this.name = name;
+    public ReferenceTabularData() {
+        // Nothing to see here
     }
 
-	@Override
-    public String getNodeName() {
-        return name;
+    @Override
+    public final Object[] getValues() {
+        Object[] r = new Object[valuesMap.size()];
+        int i = 0;
+        for (Object value : valuesMap.values()) {
+            r[i] = value;
+            i++;
+        }
+        return r;
     }
 
-	@Override
-	public List<SimpleTreeNode> getChildren() {
-        return children;
-	}
-
-	@Override
-	public SimpleTreeNode getParent() {
-        return parent;
-	}
-
-	// @Override
-	public void setParent(SimpleTreeNode parent) {
-        this.parent = parent;
-	}
-
-	@Override
+    @Override
 	public Map<String, Object> getValuesMap() {
-		// TODO Auto-generated method stub
-		throw new UnsupportedOperationException("Unimplemented method 'getValuesMap'");
+        return valuesMap;
 	}
 
-	@Override
-	public Object getValue(String key) {
-		// TODO Auto-generated method stub
-		throw new UnsupportedOperationException("Unimplemented method 'get'");
-	}
-
-	@Override
-	public List<TabularData> getPayload() {
-        return values;
-	}
-
-    public SimpleTreeNode setValues(List<TabularData> data) {
-        values = data;
+    public ReferenceTabularData put(String key, String value) {
+        valuesMap.put(key, value);
         return this;
     }
 
-	public Object[] getValues() {
-		return values.toArray();
+	@Override
+	public Object getValue(String key) {
+        return valuesMap.get(key);
 	}
 
-	@Override
-	public String getString(String key) {
-		throw new UnimplementedMethodException();
-	}
+    @Override
+    public String getString(String key) {
+        throw new UnimplementedMethodException();
+    }
 
 }

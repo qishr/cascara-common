@@ -52,7 +52,10 @@ public enum SecurityMessage implements LocalizableMessage {
     MISSING_DIGEST("SEC-113", "Missing digest for {0}"),
     MISSING_KEY_FILE("SEC-114", "Missing key file"),
     EXTRA_KEY_FILE("SEC-115", "Extra key file"),
-    VERIFIER_INIT_FAILED("SEC-116", "Jar verifier initialization failed: {0}");
+    VERIFIER_INIT_FAILED("SEC-116", "Jar verifier initialization failed: {0}"),
+    CERTIFICATE_EXCEPTION("SEC-117", "Certificate exception: {0}"),
+    INVALID_ALGORITHM_PARAMETER_EXCEPTION("SEC-118", "Invalid algorithm parameter exception: {0}"),
+    NO_SUCH_ALGORITHM_EXCEPTION("SEC-119", "No such algorithm exception: {0}");
 
     private final String code;
     private final String format;

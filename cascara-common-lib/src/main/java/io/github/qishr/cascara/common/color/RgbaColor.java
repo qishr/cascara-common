@@ -137,10 +137,10 @@ public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
             throw new ColorException(ColorMessage.RED_RANGE, red);
         }
         if (green < 0 || green > 255) {
-            throw new ColorException(ColorMessage.BLUE_RANGE, red);
+            throw new ColorException(ColorMessage.BLUE_RANGE, green);
         }
         if (blue < 0 || blue > 255) {
-            throw new ColorException(ColorMessage.GREEN_RANGE, red);
+            throw new ColorException(ColorMessage.GREEN_RANGE, blue);
         }
     }
 }

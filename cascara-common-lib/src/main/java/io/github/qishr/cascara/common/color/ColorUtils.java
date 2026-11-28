@@ -163,7 +163,6 @@ public class ColorUtils {
         ColorPrimitive color = null;
         if (colorString.startsWith("#") || colorString.startsWith("0x")) {
             color = parseHex(colorString);
-            // TODO: int vs float
         } else if (colorString.startsWith("rgba(")) {
             color = toRgbaColor(StringUtils.parseNumberList(stripCloseParen(colorString.substring(5))));
         } else if (colorString.startsWith("rgb(")) {
@@ -187,7 +186,10 @@ public class ColorUtils {
         if (components.size() < 3) {
             return null;
         } else {
-            if (components.getFirst() instanceof Double) {
+            if (components.get(0) instanceof Double ||
+                components.get(1) instanceof Double ||
+                components.get(2) instanceof Double)
+            {
                 double red = components.get(0).doubleValue();
                 double green = components.get(1).doubleValue();
                 double blue = components.get(2).doubleValue();

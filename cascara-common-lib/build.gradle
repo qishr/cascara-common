@@ -52,7 +52,7 @@ tasks.withType(Jar).configureEach {
 def addCascaraCommonTestOpens = { Test task ->
     def packages = [
         'color',
-        'data',
+        'text',
         'diagnostic',
         'i18n',
         'lang.generic',
