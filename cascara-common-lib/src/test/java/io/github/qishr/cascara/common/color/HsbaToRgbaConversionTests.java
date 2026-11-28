@@ -2,7 +2,6 @@ package io.github.qishr.cascara.common.color;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 // ./gradlew :cascara-common-lib:test --tests "*ConvertHsbaToRgbaTests*"

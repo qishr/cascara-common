@@ -150,7 +150,7 @@ public interface Serializer<N extends AstNode> extends Processor {
     @Experimental
     public interface Serialize {
         @NonNull
-        AstNode serialize(Object jvmInstance, Type jvmType, ScalarPresentation presentation);
+        AstNode serialize(Object jvmInstance, Type jvmType, ScalarPresentation<?> presentation);
     }
 
     @Experimental
@@ -180,7 +180,7 @@ public interface Serializer<N extends AstNode> extends Processor {
         }
 
         @NonNull
-        public AstNode serialize(Object jvmInstance, Type jvmType, ScalarPresentation presentation) {
+        public AstNode serialize(Object jvmInstance, Type jvmType, ScalarPresentation<?> presentation) {
             return serialize.serialize(jvmInstance, jvmType, presentation);
         }
 

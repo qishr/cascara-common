@@ -34,14 +34,10 @@
 
 package io.github.qishr.cascara.common.color;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
-import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
-import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableRuntimeException;
 import io.github.qishr.cascara.common.util.StringUtils;
 
@@ -368,21 +364,6 @@ public class ColorUtils {
     //
     //
 
-    @Experimental
-    public static void processColor(ColorDefinition color) throws ColorException {
-        processColor(color, new Colors(null, null, null));
-    }
-
-    @Experimental
-    public static void processColor(
-        ColorDefinition color,
-        Map<String,ColorDefinition> baseColors,
-        Map<String,ColorDefinition> paletteColors,
-        Map<String,ColorDefinition> transforms
-    ) throws ColorException {
-        processColor(color, new Colors(baseColors, paletteColors, transforms));
-    }
-
     public static void copy(ColorPrimitive from, ColorPrimitive to) {
         if (from instanceof HsbaColor fromHsba &&  to instanceof HsbaColor toHsba) {
             toHsba.hue = fromHsba.hue;
@@ -459,164 +440,11 @@ public class ColorUtils {
         return a + t * (b - a);
     }
 
-    // private static double max(double a, double b, double c) {
-    //     return Math.max(Math.max(a,b), c);
-    // }
-
     private static String stripCloseParen(String string) {
         int pos = string.indexOf(")");
         if (pos > -1) {
             return string.substring(0, pos - 1);
         }
         return string;
-    }
-
-    private static void processColor(ColorDefinition color, Colors colors) throws ColorException {
-        if (color.usesTransform()) {
-            applyTransform(color, colors);
-        } else if (color.usesPaletteColor()) {
-            lookupPaletteColor(color, colors);
-        } else if (color.usesBaseColor()) {
-            lookupBaseColor(color, colors);
-        } else if (color.usesLerp()) {
-            applyLerp(color);
-        }
-    }
-
-    private static void applyTransform(ColorDefinition definition, Colors colors) throws ColorException {
-        String transformId = definition.getTransformId();
-        if (transformId == null) {
-            System.out.println("transformId = null");
-            return;
-        }
-
-        if (colors.getTransforms() == null) {
-            return;
-        }
-
-        ColorDefinition transformDefinition = colors.getTransforms().get(transformId);
-        if (transformDefinition == null) {
-            System.out.println("transformDefinition = null");
-            return;
-        }
-
-        String baseColorId = definition.getBaseColorId();
-        if (baseColorId == null) {
-            System.out.println("baseColorId = null");
-            return;
-        }
-
-        String transform = transformDefinition.getTransformDefinition();
-        if (transform == null) {
-            System.out.println("transform = null");
-            return;
-        }
-
-        if (colors.getBaseColors() == null) {
-            return;
-        }
-
-        ColorDefinition baseColorDef = colors.getBaseColors().get(baseColorId);
-        if (baseColorDef == null) {
-            System.out.println("baseColorDef = null");
-            return;
-        }
-
-        RgbaColor baseColor = toColor(baseColorDef.getHexColor()).toRgbaColor();
-
-        int colon = transform.indexOf(":");
-        if (colon == -1) {
-            return;
-        }
-        String transformFunction = transform.substring(0, colon).toLowerCase();
-        String transformParamString = transform.substring(colon + 1);
-        double transformParam = Double.parseDouble(transformParamString);
-
-        RgbaColor result;
-        if (transformFunction.equals("brightness")) {
-            result = brightnessFunc(baseColor, transformParam);
-        } else if (transformFunction.equals("saturation")) {
-            result = saturationFunc(baseColor, transformParam);
-        } else {
-            return;
-        }
-
-        definition.setHexColor(toRgbHex(result));
-    }
-
-
-    // private static void lookupColor(ColorDefinition definition, Map<String,ColorDefinition> colorMap) throws ColorException {
-    //     ColorDefinition paletteColor = colorMap.get(definition.getPaletteColorId());
-    //     if (paletteColor != null) {
-    //         processColor(paletteColor, variation);
-    //         definition.setHexColor(paletteColor.getHexColor());
-    //     }
-    // }
-
-    /// Gets the theme variation's palette color definition that matches the
-    /// specified definition, then processes it and sets the specified
-    /// definition's hex color to the result.
-    private static void lookupPaletteColor(ColorDefinition definition, Colors colors) throws ColorException {
-        ColorDefinition paletteColor = colors.getPaletteColors().get(definition.getPaletteColorId());
-        if (paletteColor != null) {
-            processColor(paletteColor, colors);
-            definition.setHexColor(paletteColor.getHexColor());
-        }
-    }
-
-    /// Gets the theme variation's base color definition that matches the
-    /// specified definition, then processes it and sets the specified
-    /// definition's hex color to the result.
-    private static void lookupBaseColor(ColorDefinition definition, Colors colors) throws ColorException {
-        ColorDefinition baseColor = colors.getBaseColors().get(definition.getBaseColorId());
-        if (baseColor != null) {
-            processColor(baseColor, colors);
-            definition.setHexColor(baseColor.getHexColor());
-        }
-    }
-
-    private static void applyLerp(ColorDefinition definition) throws ColorException {
-        double d = Double.parseDouble(definition.getLerp());
-
-        String leftHex = definition.getLeftHexColor();
-        RgbaColor left = toColor(leftHex.isEmpty() ? definition.getHexColor() : leftHex).toRgbaColor();
-
-        String rightHex = definition.getRightHexColor();
-        RgbaColor right = toColor(rightHex.isEmpty() ? definition.getHexColor() : rightHex).toRgbaColor();
-
-        RgbaColor interpolated = lerp(left, right, d);
-        definition.setHexColor(toRgbHex(interpolated));
-    }
-
-    private static RgbaColor brightnessFunc(RgbaColor color, double value) {
-        return deriveColor(color, 0, 1.0, 1.0 + value, 1.0);
-    }
-
-    private static RgbaColor saturationFunc(RgbaColor color, double value) {
-        return deriveColor(color, 0, 1.0 + value, 1.0, 1.0);
-    }
-
-    private static class Colors {
-        Map<String,ColorDefinition> baseColors = new HashMap<>();
-        Map<String,ColorDefinition> paletteColors = new HashMap<>();
-        Map<String,ColorDefinition> transforms = new HashMap<>();
-
-        public Colors(Map<String,ColorDefinition> baseColors, Map<String,ColorDefinition> paletteColors, Map<String,ColorDefinition> transforms) {
-            this.baseColors = baseColors;
-            this.paletteColors = paletteColors;
-            this.transforms = transforms;
-        }
-
-        public Map<String,ColorDefinition> getBaseColors() {
-            return baseColors;
-        }
-
-        public Map<String,ColorDefinition> getPaletteColors() {
-            return paletteColors;
-        }
-
-        public Map<String,ColorDefinition> getTransforms() {
-            return transforms;
-        }
     }
 }

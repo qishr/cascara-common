@@ -2,7 +2,6 @@ package io.github.qishr.cascara.common.color;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 // ./gradlew :cascara-common-lib:test --tests "*ConvertHsbaToRgbaTests*"
@@ -40,10 +39,4 @@ public class RgbaToHsbaConversionTests {
         RgbaColor rgb = new RgbaColor(0, 0, 255);
         assertEquals(hsb, ColorUtils.toHsbaColor(rgb));
     }
-
-    //
-    //
-    //
-
-    // TODO: Mixed colors
 }

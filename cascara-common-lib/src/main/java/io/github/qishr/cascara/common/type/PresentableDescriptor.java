@@ -47,7 +47,7 @@ public interface PresentableDescriptor<T,P extends ScalarPresentation<?>> extend
     Object toPrimitive(T jvmInstance, Type jvmType, P presentation);
 
     @Nullable
-    Class<? extends ScalarPresentation> getPresentationClass();
+    Class<P> getPresentationClass();
 
     @Override
     default void populateSchema(MapAstNode<?,?,?> node) {

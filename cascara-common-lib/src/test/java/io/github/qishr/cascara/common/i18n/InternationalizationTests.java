@@ -1,4 +1,4 @@
-package io.github.qishr.cascara.common.util;
+package io.github.qishr.cascara.common.i18n;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -12,9 +12,6 @@ import org.junit.jupiter.api.parallel.Isolated;
 
 import io.github.qishr.cascara.common.diagnostic.message.HttpMessage;
 import io.github.qishr.cascara.common.diagnostic.message.InetMessage;
-import io.github.qishr.cascara.common.i18n.DetailedMessage;
-import io.github.qishr.cascara.common.i18n.LocalizedMessages;
-import io.github.qishr.cascara.common.i18n.Localizer;
 import io.github.qishr.cascara.common.property.Properties;
 
 @Isolated

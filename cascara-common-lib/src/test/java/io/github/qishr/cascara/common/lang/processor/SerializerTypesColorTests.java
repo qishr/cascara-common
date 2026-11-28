@@ -9,7 +9,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import io.github.qishr.cascara.common.annotation.FormatPresentation;
-import io.github.qishr.cascara.common.annotation.SchemaID;
 import io.github.qishr.cascara.common.color.Ansi16Color;
 import io.github.qishr.cascara.common.color.ColorPrimitive;
 import io.github.qishr.cascara.common.color.ColorUtils;

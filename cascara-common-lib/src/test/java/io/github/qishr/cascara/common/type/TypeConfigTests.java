@@ -1,10 +1,8 @@
-package io.github.qishr.cascara.common.util;
+package io.github.qishr.cascara.common.type;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
-
-import io.github.qishr.cascara.common.type.TypeConfig;
 
 public class TypeConfigTests {
     @Test
