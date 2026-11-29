@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 
-import io.github.qishr.cascara.common.security.policy._SPLSignaturePolicy;
+import io.github.qishr.cascara.common.security.policy.SplSignaturePolicy;
 import io.github.qishr.cascara.common.util.Classes;
 import io.github.qishr.cascara.test.common.junit.base.VfsTestBase;
 
@@ -15,7 +15,7 @@ import io.github.qishr.cascara.test.common.junit.base.VfsTestBase;
 public class ClassJarPathTest extends VfsTestBase {
     @Test
     void test_jarPath() {
-        Path jarPath = Classes.getJarPath(_SPLSignaturePolicy.class.getName());
+        Path jarPath = Classes.getJarPath(SplSignaturePolicy.class.getName());
         assertNotNull(jarPath);
     }
 }
