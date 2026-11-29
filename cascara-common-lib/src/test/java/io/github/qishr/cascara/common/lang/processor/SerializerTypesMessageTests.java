@@ -63,7 +63,7 @@ public class SerializerTypesMessageTests extends SerializerTestBase {
     @Test
     void test_DetailedMessage() {
         Serializer<?> serializer = newSerializer();
-        DetailedMessage original = new DetailedMessage(GenericMessage.CLASS_CAST_EXCEPTION, "Class1", "Class2");
+        DetailedMessage original = new DetailedMessage(GenericMessage.CLASS_CAST_FAILED, "Class1", "Class2");
         AstNode ast = serializer.toAst(original);
         DetailedMessage deserialized = serializer.fromAst(ast, DetailedMessage.class);
         assertNotNull(deserialized);

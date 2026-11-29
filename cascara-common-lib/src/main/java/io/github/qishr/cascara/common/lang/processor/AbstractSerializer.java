@@ -760,7 +760,7 @@ public abstract class AbstractSerializer<
             try {
                 if (key != null) result.put(key, val);
             } catch(ClassCastException e) {
-                throw new SerializerException(node, e, GenericMessage.JRE_CLASS_CAST_EXCEPTION, ReflectionUtils.getTypeName(targetType));
+                throw new SerializerException(node, e, GenericMessage.CLASS_CAST_EXCEPTION, ReflectionUtils.getTypeName(targetType));
             }
         }
 
@@ -952,7 +952,7 @@ public abstract class AbstractSerializer<
                         } catch (IllegalAccessException e) {
                             throw new SerializerException(e, LangMessage.FIELD_NOT_ACCESSIBLE, method.getName());
                         } catch (InvocationTargetException e) {
-                            throw new SerializerException(e, GenericMessage.INVOCATION_TARGET_EXCEPTION, method.getName());
+                            throw new SerializerException(e.getCause(), GenericMessage.METHOD_EXEC_FAILED, method.getName(), e.getCause().getLocalizedMessage());
                         }
                     }
                 }

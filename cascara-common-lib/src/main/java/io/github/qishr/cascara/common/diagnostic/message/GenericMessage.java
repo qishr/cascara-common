@@ -58,18 +58,26 @@ public enum GenericMessage implements LocalizableMessage {
     CONFIG_LOAD_FAILED("ERROR-110", "Failed to load config: {0}"),
     CONFIG_FS_ALREADY_SET("ERROR-111", "Config filesystem is already set"),
     CASCARA_CONFIG_ALREADY_INIT("ERROR-112", "Cascara config already initialized"),
+    NO_RESOURCE_PROVIDER("ERROR-113", "No resource provider for \"{0}\" URI scheme"),
+
+    // IO Errors
+    IO_ERROR("ERROR-201", "IO error: {0}"),
+    INTERRUPT_ERROR("ERROR-201", "Interrupt error: {0}"),
+
+    // Formatting Errors
+    FORMAT_ERROR("ERROR-301", "Format error: {0}"),
+    INVALID_URI("ERROR-302", "Invalid URI: {0}"),
+    UNKNOWN_URI_SCHEME("ERROR-303", "Unknown URI scheme: {0}"),
+    MALFORMED_BASE64("ERROR-304", "Malformed Base64 payload"),
+    MESSAGE_FORMATTING_ERROR("ERROR-305", "Problem encountered while formatting message with key {0}: {1}"),
+    DIAGNOSTIC_FORMATTING_ERROR("ERROR-306", "Problem encountered while formatting error with code {0}: {1}"),
 
     // JRE Exceptions
     EXCEPTION("ERROR-401", "Exception: {0}"),
     RUNTIME_EXCEPTION("ERROR-402", "Runtime exception: {0}"),
     NPE("ERROR-403", "Null pointer exception: {0}"),
     CLASS_NOT_FOUND("ERROR-404", "Class not found: {0}"),
-
-
-    JRE_CLASS_CAST_EXCEPTION("ERROR-405", "Class cast exception: {0}"),
-    CLASS_CAST_EXCEPTION("ERROR-406", "Class {0} cannot be cast to {1}"),
-
-
+    CLASS_CAST_EXCEPTION("ERROR-405", "Class cast exception: {0}"),
     NO_SUCH_METHOD("ERROR-417", "No such method: {0}"),
     NO_SUCH_CONSTRUCTOR("ERROR-418", "No such constructor: {0}"),
     INVOCATION_TARGET_EXCEPTION("ERROR-420", "Invocation target exception: {0}"),
@@ -88,23 +96,10 @@ public enum GenericMessage implements LocalizableMessage {
     REFLECTIVE_OPERATION_EXCEPTION("ERROR-433","Reflective operation exception: {0}"),
     NUMBER_FORMAT_EXCEPTION("ERROR-434", "Number format exception: {0}"),
 
-
-    // IO Errors
-    IO_ERROR("ERROR-301", "IO error: {0}"),
-    INTERRUPT_ERROR("ERROR-301", "Interrupt error: {0}"),
-
-    // Formatting Errors
-    FORMAT_ERROR("ERROR-401", "Format error: {0}"),
-    INVALID_URI("ERROR-402", "Invalid URI: {0}"),
-    UNKNOWN_URI_SCHEME("ERROR-403", "Unknown URI scheme: {0}"),
-    MALFORMED_BASE64("ERROR-404", "Malformed Base64 payload"),
-    MESSAGE_FORMATTING_ERROR("ERROR-405", "Problem encountered while formatting message with key {0}: {1}"),
-    DIAGNOSTIC_FORMATTING_ERROR("ERROR-406", "Problem encountered while formatting error with code {0}: {1}"),
-
-    // Resource Errors
-    NO_RESOURCE_PROVIDER("ERROR-501", "No resource provider for \"{0}\" URI scheme"),
-
-    CLASS_NOT_SERIALIZABLE("ERROR-601", "Class {0} is not serializable");
+    // Detailed
+    METHOD_EXEC_FAILED("ERROR-501", "Failed to execute '{0}' method: {1}"),
+    CLASS_CAST_FAILED("ERROR-502", "Class '{0}' cannot be cast to {1}"),
+    CLASS_NOT_SERIALIZABLE("ERROR-503", "Class '{0}' is not serializable");
 
     private final String code;
     private final String format;

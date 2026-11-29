@@ -67,16 +67,16 @@ public class DiagnosticMessage extends DetailedMessage {
     public static DiagnosticMessage forException(Throwable cause) {
         return switch (cause) {
             // NullPointerException - if the specified object is null and the method is an instance method.
-            case NullPointerException e -> new DiagnosticMessage(cause, GenericMessage.NPE, e.getMessage());
+            case NullPointerException e -> new DiagnosticMessage(cause, GenericMessage.NPE, e.getLocalizedMessage());
 
-            case NumberFormatException e -> new DiagnosticMessage(cause, GenericMessage.NUMBER_FORMAT_EXCEPTION, e.getMessage());
+            case NumberFormatException e -> new DiagnosticMessage(cause, GenericMessage.NUMBER_FORMAT_EXCEPTION, e.getLocalizedMessage());
 
 
 
             // NoClassDefFoundError - when trying to load in the definition of a class and no definition of the class could be found.
-            case NoClassDefFoundError e -> new DiagnosticMessage(cause, GenericMessage.CLASS_NOT_FOUND, e.getMessage());
+            case NoClassDefFoundError e -> new DiagnosticMessage(cause, GenericMessage.CLASS_NOT_FOUND, e.getLocalizedMessage());
 
-            case ClassNotFoundException e -> new DiagnosticMessage(cause, GenericMessage.CLASS_NOT_FOUND, e.getMessage());
+            case ClassNotFoundException e -> new DiagnosticMessage(cause, GenericMessage.CLASS_NOT_FOUND, e.getLocalizedMessage());
 
             case ClassCastException e -> {
                 // class java.net.URI cannot be cast to class java.lang.String (java.net.URI and java.lang.String are in module java.base of loader 'bootstrap')
@@ -88,61 +88,62 @@ public class DiagnosticMessage extends DetailedMessage {
                 Matcher matcher = pattern.matcher(e.getMessage());
 
                 if (!matcher.find()) {
-                    yield new DiagnosticMessage(cause, GenericMessage.JRE_CLASS_CAST_EXCEPTION, e.getMessage());
+                    yield new DiagnosticMessage(cause, GenericMessage.CLASS_CAST_EXCEPTION, e.getLocalizedMessage());
                 }
 
                 String source = matcher.group(1); // java.net.URI
                 String target = matcher.group(2); // java.lang.String
 
-                yield new DiagnosticMessage(cause, GenericMessage.CLASS_CAST_EXCEPTION, source, target);
+                yield new DiagnosticMessage(cause, GenericMessage.CLASS_CAST_FAILED, source, target);
             }
 
 
 
-            case NoSuchMethodError e -> new DiagnosticMessage(cause, GenericMessage.NO_SUCH_METHOD, e.getMessage());
+            case NoSuchMethodError e -> new DiagnosticMessage(cause, GenericMessage.NO_SUCH_METHOD, e.getLocalizedMessage());
 
             // InaccessibleObjectException - if Java language access checks cannot be suppressed.
-            case InaccessibleObjectException e -> new DiagnosticMessage(cause, GenericMessage.INACCESSIBLE_OBJECT_EXCEPTION, e.getMessage());
+            case InaccessibleObjectException e -> new DiagnosticMessage(cause, GenericMessage.INACCESSIBLE_OBJECT_EXCEPTION, e.getLocalizedMessage());
 
             // IllegalAccessException - if this Method object is enforcing Java language access control and the underlying method is inaccessible.
-            case IllegalAccessException e -> new DiagnosticMessage(cause, GenericMessage.ILLEGAL_ACCESS_EXCEPTION, e.getMessage());
+            case IllegalAccessException e -> new DiagnosticMessage(cause, GenericMessage.ILLEGAL_ACCESS_EXCEPTION, e.getLocalizedMessage());
 
             // IllegalArgumentException - if the method is an instance method and the specified object argument is not an instance of the class or interface declaring the underlying method (or of a subclass or implementor thereof); if the number of actual and formal parameters differ; if an unwrapping conversion for primitive arguments fails; or if, after possible unwrapping, a parameter value cannot be converted to the corresponding formal parameter type by a method invocation conversion.
-            case IllegalArgumentException e -> new DiagnosticMessage(cause, GenericMessage.ILLEGAL_ARGUMENT_EXCEPTION, e.getMessage());
+            case IllegalArgumentException e -> new DiagnosticMessage(cause, GenericMessage.ILLEGAL_ARGUMENT_EXCEPTION, e.getLocalizedMessage());
 
             // InvocationTargetException - if the underlying method throws an exception.
-            case InvocationTargetException e -> new DiagnosticMessage(cause, GenericMessage.INVOCATION_TARGET_EXCEPTION, e.getMessage());
+            // case InvocationTargetException e -> new DiagnosticMessage(e.getCause(), GenericMessage.INVOCATION_TARGET_JRE_EXCEPTION, e.getCause().getMessage());
+            case InvocationTargetException e -> forException(e.getCause());
 
-            case NoSuchMethodException e -> new DiagnosticMessage(cause, GenericMessage.NO_SUCH_METHOD, e.getMessage());
+            case NoSuchMethodException e -> new DiagnosticMessage(cause, GenericMessage.NO_SUCH_METHOD, e.getLocalizedMessage());
 
             // ExceptionInInitializerError - if the initialization provoked by this method fails.
-            case ExceptionInInitializerError e -> new DiagnosticMessage(cause, GenericMessage.EXCEPTION_IN_INITIALIZER, e.getMessage());
+            case ExceptionInInitializerError e -> new DiagnosticMessage(cause, GenericMessage.EXCEPTION_IN_INITIALIZER, e.getLocalizedMessage());
 
             // AbstractMethodError - when an application tries to call an abstract method.
-            case AbstractMethodError e -> new DiagnosticMessage(cause, GenericMessage.ABSTRACT_METHOD_ERROR, e.getMessage());
+            case AbstractMethodError e -> new DiagnosticMessage(cause, GenericMessage.ABSTRACT_METHOD_ERROR, e.getLocalizedMessage());
 
-            case ReflectiveOperationException e -> new DiagnosticMessage(cause, GenericMessage.REFLECTIVE_OPERATION_EXCEPTION, e.getMessage());
+            case ReflectiveOperationException e -> new DiagnosticMessage(cause, GenericMessage.REFLECTIVE_OPERATION_EXCEPTION, e.getLocalizedMessage());
 
 
 
             // ServiceConfigurationError - when something goes wrong while locating, loading, or instantiating a service provider.
-            case ServiceConfigurationError e -> new DiagnosticMessage(cause, GenericMessage.SERVICE_CONFIG_ERROR, e.getMessage());
+            case ServiceConfigurationError e -> new DiagnosticMessage(cause, GenericMessage.SERVICE_CONFIG_ERROR, e.getLocalizedMessage());
 
 
 
             // Security exceptions
-            case CertificateException e -> new DiagnosticMessage(cause, SecurityMessage.CERTIFICATE_EXCEPTION, e.getMessage());
-            case InvalidAlgorithmParameterException e -> new DiagnosticMessage(cause, SecurityMessage.INVALID_ALGORITHM_PARAMETER_EXCEPTION, e.getMessage());
-            case NoSuchAlgorithmException e -> new DiagnosticMessage(cause, SecurityMessage.NO_SUCH_ALGORITHM_EXCEPTION, e.getMessage());
-            case SecurityException e -> new DiagnosticMessage(cause, GenericMessage.SECURITY_EXCEPTION, e.getMessage());
+            case CertificateException e -> new DiagnosticMessage(cause, SecurityMessage.CERTIFICATE_EXCEPTION, e.getLocalizedMessage());
+            case InvalidAlgorithmParameterException e -> new DiagnosticMessage(cause, SecurityMessage.INVALID_ALGORITHM_PARAMETER_EXCEPTION, e.getLocalizedMessage());
+            case NoSuchAlgorithmException e -> new DiagnosticMessage(cause, SecurityMessage.NO_SUCH_ALGORITHM_EXCEPTION, e.getLocalizedMessage());
+            case SecurityException e -> new DiagnosticMessage(cause, GenericMessage.SECURITY_EXCEPTION, e.getLocalizedMessage());
 
 
 
-            case UnsatisfiedLinkError e -> new DiagnosticMessage(cause, GenericMessage.UNSATISFIED_LINK_ERROR, e.getMessage());
-            case InternalError e -> new DiagnosticMessage(cause, GenericMessage.INTERNAL_ERROR, e.getMessage());
-            case Error e -> new DiagnosticMessage(cause, GenericMessage.ERROR, e.getMessage());
+            case UnsatisfiedLinkError e -> new DiagnosticMessage(cause, GenericMessage.UNSATISFIED_LINK_ERROR, e.getLocalizedMessage());
+            case InternalError e -> new DiagnosticMessage(cause, GenericMessage.INTERNAL_ERROR, e.getLocalizedMessage());
+            case Error e -> new DiagnosticMessage(cause, GenericMessage.ERROR, e.getLocalizedMessage());
 
-            default -> new DiagnosticMessage(cause, GenericMessage.ERROR, cause.getMessage());
+            default -> new DiagnosticMessage(cause, GenericMessage.ERROR, cause.getLocalizedMessage());
         };
     }
 }

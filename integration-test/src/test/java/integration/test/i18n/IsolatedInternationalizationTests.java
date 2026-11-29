@@ -37,7 +37,7 @@ public class IsolatedInternationalizationTests extends ExecTestBase {
             .setTimeout(Duration.ofSeconds(20))
         );
 
-        DetailedMessage dm = new DetailedMessage(GenericMessage.CLASS_CAST_EXCEPTION, "Class1", "Class2");
+        DetailedMessage dm = new DetailedMessage(GenericMessage.CLASS_CAST_FAILED, "Class1", "Class2");
         Response<String> response = exec.run(dm);
         debug(response);
         assertNotNull(response);
@@ -56,7 +56,7 @@ public class IsolatedInternationalizationTests extends ExecTestBase {
             .setTimeout(Duration.ofSeconds(20))
         );
 
-        DetailedMessage dm = new DetailedMessage(GenericMessage.CLASS_CAST_EXCEPTION, "Class1", "Class2");
+        DetailedMessage dm = new DetailedMessage(GenericMessage.CLASS_CAST_FAILED, "Class1", "Class2");
         Response<String> response = exec.run(dm);
         debug(response);
         assertNotNull(response);
