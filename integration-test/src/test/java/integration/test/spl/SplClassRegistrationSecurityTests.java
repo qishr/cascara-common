@@ -25,7 +25,7 @@ import io.github.qishr.cascara.common.exec.IsolatedExecutor;
 import io.github.qishr.cascara.common.exec.JvmConfig;
 import io.github.qishr.cascara.common.security.cert.TrustStore;
 import io.github.qishr.cascara.common.security.exception.SignatureException;
-import io.github.qishr.cascara.common.security.policy.SplSignaturePolicy;
+import io.github.qishr.cascara.common.security.policy._SPLSignaturePolicy;
 import io.github.qishr.cascara.common.security.policy.SignatureStatus;
 import io.github.qishr.cascara.common.service.SPL;
 import io.github.qishr.cascara.test.common.jar.SyntheticJar;
@@ -47,7 +47,7 @@ public class SplClassRegistrationSecurityTests extends ExecTestBase {
 
     @AfterEach
     protected void tearDown() throws IOException {
-        SPL.setSignaturePolicy(SplSignaturePolicy.builder().build());
+        SPL.setSignaturePolicy(_SPLSignaturePolicy.builder().build());
         System.setProperty(SP_CASCARA_SPL_VERIFY, "false");
         super.tearDown();
     }
@@ -72,7 +72,7 @@ public class SplClassRegistrationSecurityTests extends ExecTestBase {
                         .setModulePath(modulePath)
                         .setEnv(EV_CASCARA_HOME, cascara.getHomePath())
                         .setSystemProperty("cascara.report.level." + SplRegisterClassTestTask.class.getName(), "debug")
-                        .setSystemProperty("cascara.report.level." + SplSignaturePolicy.class.getName(), "debug")
+                        .setSystemProperty("cascara.report.level." + _SPLSignaturePolicy.class.getName(), "debug")
                         .setSystemProperty(SP_CASCARA_SPL_VERIFY, true)
                         .setSystemProperty(SP_CASCARA_SPL_POLICY_REQUIRE_SIGNED_CLASSES, true)
                         .setTimeout(Duration.ofMinutes(2))
@@ -110,7 +110,7 @@ public class SplClassRegistrationSecurityTests extends ExecTestBase {
             TrustStore trustStore = new TrustStore(Set.of(identity.certificate(), rootCA.certificate()));
 
             // 3. Configure policy trusting the test CA
-            SplSignaturePolicy policy = SplSignaturePolicy.builder()
+            _SPLSignaturePolicy policy = _SPLSignaturePolicy.builder()
                     .requireSignedClasses(true)
                     .setTrustStore(trustStore)
                     .build();
@@ -143,7 +143,7 @@ public class SplClassRegistrationSecurityTests extends ExecTestBase {
                         .setModulePath(modulePath)
                         .setEnv(EV_CASCARA_HOME, cascara.getHomePath())
                         .setSystemProperty("cascara.report.level." + SplRegisterClassTestTask.class.getName(), "debug")
-                        .setSystemProperty("cascara.report.level." + SplSignaturePolicy.class.getName(), "debug")
+                        .setSystemProperty("cascara.report.level." + _SPLSignaturePolicy.class.getName(), "debug")
                         .setSystemProperty(SP_CASCARA_SPL_VERIFY, true)
                         .setSystemProperty(SP_CASCARA_SPL_POLICY_REQUIRE_SIGNED_CLASSES, false)
                         .setTimeout(Duration.ofMinutes(2))
@@ -175,7 +175,7 @@ public class SplClassRegistrationSecurityTests extends ExecTestBase {
                         .setModulePath(modulePath)
                         .setEnv(EV_CASCARA_HOME, cascara.getHomePath())
                         .setSystemProperty("cascara.report.level." + SplRegisterClassTestTask.class.getName(), "debug")
-                        .setSystemProperty("cascara.report.level." + SplSignaturePolicy.class.getName(), "debug")
+                        .setSystemProperty("cascara.report.level." + _SPLSignaturePolicy.class.getName(), "debug")
                         .setSystemProperty(SP_CASCARA_SPL_VERIFY, true)
                         .setSystemProperty(SP_CASCARA_SPL_POLICY_REQUIRE_SIGNED_CLASSES, true)
                         .setTimeout(Duration.ofMinutes(2))
@@ -211,7 +211,7 @@ public class SplClassRegistrationSecurityTests extends ExecTestBase {
                         .setModulePath(modulePath)
                         .setEnv(EV_CASCARA_HOME, cascara.getHomePath())
                         .setSystemProperty("cascara.report.level." + SplRegisterClassTestTask.class.getName(), "debug")
-                        .setSystemProperty("cascara.report.level." + SplSignaturePolicy.class.getName(), "debug")
+                        .setSystemProperty("cascara.report.level." + _SPLSignaturePolicy.class.getName(), "debug")
                         .setSystemProperty(SP_CASCARA_SPL_VERIFY, true)
                         .setSystemProperty(SP_CASCARA_SPL_POLICY_REQUIRE_SIGNED_CLASSES, true)
                         .setTimeout(Duration.ofMinutes(2))

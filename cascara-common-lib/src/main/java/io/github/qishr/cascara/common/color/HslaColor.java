@@ -1,6 +1,11 @@
 package io.github.qishr.cascara.common.color;
 
-public class HslaColor implements  ColorPrimitive {
+import java.util.Objects;
+
+import io.github.qishr.cascara.common.text.StringUtils;
+import io.github.qishr.cascara.common.util.Duplicable;
+
+public class HslaColor implements  ColorPrimitive, Duplicable<HslaColor> {
     double hue;
     double saturation;
     double lightness;
@@ -36,6 +41,11 @@ public class HslaColor implements  ColorPrimitive {
     public HslaColor setAlpha(double alpha) {
         this.alpha = alpha;
         return this;
+    }
+
+    @Override
+    public HslaColor duplicate() {
+        return new HslaColor(hue, saturation, lightness, alpha);
     }
 
     public RgbaColor toRgbaColor() {
@@ -91,5 +101,34 @@ public class HslaColor implements  ColorPrimitive {
 
     private static double clamp01(double value) {
         return Math.max(0.0, Math.min(1.0, value));
+    }
+
+    //
+    //
+    //
+
+    public boolean equals(Object other) {
+        return other instanceof HslaColor that &&
+            Objects.equals(this.hue, that.hue) &&
+            Objects.equals(this.saturation, that.saturation) &&
+            Objects.equals(this.lightness, that.lightness) &&
+            Objects.equals(this.alpha, that.alpha);
+    }
+
+    public int hashCode() {
+        return (int)((255 + 255 + 255 + 255 * hue) +
+               (255 + 255 + 255 *saturation) +
+               (255 + 255 * lightness) +
+               (255 * alpha));
+    }
+
+    public String toString() {
+        return String.format(
+            "hsla(%s, %s, %s, %s)",
+            StringUtils.fromDouble(hue, 3),
+            StringUtils.fromDouble(saturation, 3),
+            StringUtils.fromDouble(lightness, 3),
+            StringUtils.fromDouble(alpha, 3)
+        );
     }
 }

@@ -68,8 +68,8 @@ import io.github.qishr.cascara.common.util.JarFile;
 
 @Experimental
 @SchemaDefinition(title = "SPL Signature Policy")
-public final class SplSignaturePolicy implements SignaturePolicy {
-    private final static Reporter REPORTER = Reporter.forClass(SplSignaturePolicy.class);
+public final class _SPLSignaturePolicy implements SignaturePolicy {
+    private final static Reporter REPORTER = Reporter.forClass(_SPLSignaturePolicy.class);
 
     @SchemaID
     public static final String SCHEMA = "https://qishr.github.io/schemas/spl-signature-policy.json";
@@ -93,7 +93,7 @@ public final class SplSignaturePolicy implements SignaturePolicy {
     @DataIgnore
     private final X509CRL crl;
 
-    private SplSignaturePolicy(Builder builder) {
+    private _SPLSignaturePolicy(Builder builder) {
         this.requireSigned = builder.requireSigned;
         this.requireSignedClasses = builder.requireSignedClasses;
         this.checkExpiry = builder.checkExpiry;
@@ -401,8 +401,8 @@ public final class SplSignaturePolicy implements SignaturePolicy {
             return this;
         }
 
-        public SplSignaturePolicy build() {
-            return new SplSignaturePolicy(this);
+        public _SPLSignaturePolicy build() {
+            return new _SPLSignaturePolicy(this);
         }
     }
 }
