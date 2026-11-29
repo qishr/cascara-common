@@ -47,7 +47,7 @@ import io.github.qishr.cascara.common.util.Config;
 
 @ConfigExtends(Cascara.class)
 @ConfigNamespace("cascara.spl")
-public final class SplConfig extends Config {
+public final class _SplConfig extends Config {
     @ConfigSetting()
     private boolean discover = true;
 
@@ -76,13 +76,13 @@ public final class SplConfig extends Config {
     private Map<String,String> preferredProviders = new HashMap<>();
 
     @NonNull
-    public static SplConfig get() {
-        return get(SplConfig.class);
+    public static _SplConfig get() {
+        return get(_SplConfig.class);
     }
 
     @NonNull
-    public static SplConfig get(InputStream stream) {
-        return get(SplConfig.class, stream);
+    public static _SplConfig get(InputStream stream) {
+        return get(_SplConfig.class, stream);
     }
 
     public boolean isDiscoveryEnabled() {
