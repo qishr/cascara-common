@@ -32,9 +32,13 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-
 package io.github.qishr.cascara.common.text;
 
-public interface ValueFormatter {
+import io.github.qishr.cascara.common.annotation.Experimental;
 
+@Experimental
+public enum EscapeHandling {
+    INTERPRET,
+    SHOW,
+    STRIP
 }

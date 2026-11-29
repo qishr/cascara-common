@@ -4,7 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.qishr.cascara.common.util.StringUtils.Case;
+import io.github.qishr.cascara.common.text.StringUtils;
+import io.github.qishr.cascara.common.text.StringUtils.Case;
 
 public class StringUtilsTests {
 
@@ -193,4 +194,17 @@ public class StringUtilsTests {
         assertEquals("0.1", StringUtils.fromDouble(0.1, 3));
     }
 
+    @Test
+    void test_stripAnsiEscapes() {
+        String withEscapes = "\u001B[38;5;202mOrange Red\u001B[0m";
+        String withoutEscapes = StringUtils.stripAnsiEscapes(withEscapes);
+        assertEquals("Orange Red", withoutEscapes);
+    }
+
+    @Test
+    void test_showAnsiEscapes() {
+        String withEscapes = "\u001B[38;5;202mOrange Red\u001B[0m";
+        String withoutEscapes = StringUtils.escapeAnsiEscapes(withEscapes);
+        assertEquals("\\u001B[38;5;202mOrange Red\\u001B[0m", withoutEscapes);
+    }
 }

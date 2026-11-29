@@ -33,13 +33,14 @@
 // version.
 
 
-package io.github.qishr.cascara.common.util;
+package io.github.qishr.cascara.common.text;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.exception.UnexpectedNullValueException;
@@ -57,13 +58,11 @@ public class StringUtils {
     public static final String VISIBLE_ESCAPE = "\u241B";
     public static final String VISIBLE_SPACE = "\u2423";
 
-    // Return/Enter symbol: "\u21B5";
-    // Tab synbol: "\u21E5"
-    // Backspace symbol: "\u232B"
-
     public static final String VISIBLE_DELETE = "\u2421";
 
     public static final String FILLED_UP_POINTING_TRIANGLE = "\u25B2";
+
+    private static final Pattern CSI = Pattern.compile("\\x1B\\[[0-?]*[ -/]*[@-~]");
 
     public static String unescapeUnicode(String s) {
         StringBuilder out = new StringBuilder(s.length());
@@ -257,6 +256,36 @@ public class StringUtils {
         String format = "0." + ("#".repeat(fractionalPartLen));
         return new DecimalFormat(format).format(d);
     }
+
+    /// Turns text formatted with ANSI escape codes into plain text with no escape codes.
+    public static String stripAnsiEscapes(String string) {
+        return CSI.matcher(string).replaceAll("");
+    }
+
+    /// Turns text formatted with ANSI escape codes into plain
+    /// text with escape codes visible when displayed in a terminal.
+    public static String escapeAnsiEscapes(String string) {
+        char esc = (char) 0x1B;
+        int first = string.indexOf(esc);
+        if (first < 0) {
+            return string;
+        }
+
+        StringBuilder result = new StringBuilder(string.length() + 5);
+        result.append(string, 0, first);
+
+        for (int i = first; i < string.length(); i++) {
+            char c = string.charAt(i);
+            if (c == esc) {
+                result.append("\\u001B");
+            } else {
+                result.append(c);
+            }
+        }
+
+        return result.toString();
+    }
+
 
     public static String toCamelCase(String string) {
         String[] segments;

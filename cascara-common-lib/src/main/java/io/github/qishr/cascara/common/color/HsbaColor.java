@@ -36,8 +36,8 @@ package io.github.qishr.cascara.common.color;
 
 import java.util.Objects;
 
+import io.github.qishr.cascara.common.text.StringUtils;
 import io.github.qishr.cascara.common.util.Duplicable;
-import io.github.qishr.cascara.common.util.StringUtils;
 
 public final class HsbaColor implements ColorPrimitive, Duplicable<HsbaColor> {
     double hue;

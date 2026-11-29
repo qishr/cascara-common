@@ -39,7 +39,7 @@ import java.util.Locale;
 
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableRuntimeException;
-import io.github.qishr.cascara.common.util.StringUtils;
+import io.github.qishr.cascara.common.text.StringUtils;
 
 public class ColorUtils {
     private static final double BRIGHTNESS_STEP = 0.125;
@@ -407,7 +407,7 @@ public class ColorUtils {
         }
     }
 
-    public static String debugColor(ColorPrimitive color) {
+    public static String toAnsiString(ColorPrimitive color) {
         String foreground = ColorUtils.toAnsiForeground(color);
         String background = ColorUtils.toAnsiBackground(color);
         return background + "  " + RESET + " " + foreground + color + RESET;

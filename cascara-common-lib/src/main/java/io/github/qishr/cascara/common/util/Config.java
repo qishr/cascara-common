@@ -68,6 +68,7 @@ import io.github.qishr.cascara.common.i18n.exception.LocalizableUnsupportedOpera
 import io.github.qishr.cascara.common.lang.diagnostic.LangMessage;
 import io.github.qishr.cascara.common.property.Properties;
 import io.github.qishr.cascara.common.property.Property;
+import io.github.qishr.cascara.common.text.StringUtils;
 
 @Beta
 public abstract class Config {

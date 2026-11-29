@@ -42,7 +42,6 @@ module cascara.common {
     uses io.github.qishr.cascara.common.service.ServiceProvider;
 
     exports io.github.qishr.cascara.common.color;
-    exports io.github.qishr.cascara.common.text;
     exports io.github.qishr.cascara.common.diagnostic;
     exports io.github.qishr.cascara.common.diagnostic.format;
     exports io.github.qishr.cascara.common.diagnostic.log;
@@ -78,6 +77,7 @@ module cascara.common {
     exports io.github.qishr.cascara.common.security.verifier;
     exports io.github.qishr.cascara.common.semver;
     exports io.github.qishr.cascara.common.service;
+    exports io.github.qishr.cascara.common.text;
     exports io.github.qishr.cascara.common.trackable;
     exports io.github.qishr.cascara.common.trackable.property;
     exports io.github.qishr.cascara.common.trackable.tracker;

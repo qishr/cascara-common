@@ -49,7 +49,7 @@ import java.util.jar.Manifest;
 
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
-import io.github.qishr.cascara.common.util.StringUtils;
+import io.github.qishr.cascara.common.text.StringUtils;
 
 public class MessageFormatter {
     private static final Reporter REPORTER = Reporter.forClass(MessageFormatter.class);

@@ -32,10 +32,12 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-
 package io.github.qishr.cascara.common.text;
 
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.PrintStream;
+import java.io.PrintWriter;
 import java.io.Writer;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,7 +48,6 @@ import io.github.qishr.cascara.common.color.ColorPrimitive;
 import io.github.qishr.cascara.common.color.ColorUtils;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableIOException;
-import io.github.qishr.cascara.common.util.StringUtils;
 import io.github.qishr.cascara.common.util.TabularData;
 
 /// A utility class for creating text-based tables.
@@ -60,9 +61,13 @@ public class TextualTable {
     private List<TextualColumn> columns = new ArrayList<>();
     private List<String[]> rows = new ArrayList<>();
     private boolean showHeaders = true;
+
+    private EscapeHandling ansiEscapeHandling = EscapeHandling.STRIP;
+
     private Style style = Style.MARKDOWN;
     private int maxColumnWidth = -1;
     private String borderColor = null;
+
 
     /// Constructs an empty Table.
     public TextualTable() {
@@ -94,6 +99,11 @@ public class TextualTable {
         return this;
     }
 
+    public TextualTable setAnsiEscapeHandling(EscapeHandling handling) {
+        ansiEscapeHandling = handling;
+        return this;
+    }
+
     /// Adds a column with the specified heading to the table.
     /// @param headerText String to be used as the column heading.
     /// @return The table (this) to allow method chaining.
@@ -106,31 +116,40 @@ public class TextualTable {
 
     /// @return The table (this) to allow method chaining.
     public TextualTable addRow(TabularData row) {
-        String[] rowStrings = getRowStrings(row);
-        addRow(rowStrings);
+        Object[] cells = getCells(row);
+        addRow(cells);
         return this;
     }
 
-    private String[] getRowStrings(TabularData row) {
-        String[] strings = new String[columns.size()];
+    private Object[] getCells(TabularData row) {
+        Object[] cells = new Object[columns.size()];
         for (int i = 0; i < columns.size(); i++) {
             String columnName = columns.get(i).getHeaderText();
-            Object value = row.getValue(columnName);
-            strings[i] = value == null ? "" : value.toString();
+            cells[i] = row.getValue(columnName);
         }
-        return strings;
+        return cells;
     }
 
     /// Adds a row of data to the table.
     /// The number of values should match or be less than the number of columns.
-    /// @param valueStrings One or more strings representing the data for this row.
+    /// @param values One or more objects representing the data for this row.
     /// @return The table (this) to allow method chaining.
-    public TextualTable addRow(String...valueStrings) {
+    public TextualTable addRow(Object...values) {
+        String[] valueStrings = new String[values.length];
+        for (int i = 0; i < values.length; i++) {
+            valueStrings[i] = values[i] == null
+                ? null
+                : values[i].toString();
+        }
         rows.add(valueStrings);
         // Update column widths if any value is longer than current width
         for (int i = 0; i < valueStrings.length; i++) {
             TextualColumn column = columns.get(i);
-            int cellWidth = valueStrings[i].length();
+            int cellWidth = (switch(ansiEscapeHandling) {
+                case INTERPRET -> StringUtils.stripAnsiEscapes(valueStrings[i]);
+                case SHOW -> StringUtils.escapeAnsiEscapes(valueStrings[i]);
+                case STRIP -> StringUtils.stripAnsiEscapes(valueStrings[i]);
+            }).length();
             if (valueStrings[i] != null && cellWidth > column.width) {
                 column.width = cellWidth;
             }
@@ -138,11 +157,17 @@ public class TextualTable {
         return this;
     }
 
+    public TextualTable render(PrintStream stream) throws IOException {
+        PrintWriter printWriter = new PrintWriter(new OutputStreamWriter(stream));
+        render(printWriter);
+        return this;
+    }
+
     /// Renders the table as text without any indentation.
     /// @param writer The Writer to output text to.
     /// @return The table (this) to allow method chaining.
     /// @throws IOException If an error occurs during writing.
-    public TextualTable render(Writer writer) throws Exception {
+    public TextualTable render(Writer writer) throws IOException {
         render(writer, 0);
         return this;
     }
@@ -263,17 +288,28 @@ public class TextualTable {
     }
 
     private String headerText(TextualColumn column) {
-        return pad(column.headerText, columnWidth(column) + 1);
+        return pad(column.headerText, column.headerText.length(), columnWidth(column) + 1);
     }
 
     private String cellText(TextualColumn column, int rowIndex) {
-        return pad(rows.get(rowIndex)[column.index], columnWidth(column) + 1);
+        String text = switch (ansiEscapeHandling) {
+            case INTERPRET -> rows.get(rowIndex)[column.index];
+            case SHOW -> StringUtils.escapeAnsiEscapes(rows.get(rowIndex)[column.index]);
+            case STRIP -> StringUtils.stripAnsiEscapes(rows.get(rowIndex)[column.index]);
+        };
+
+        int length = (switch (ansiEscapeHandling) {
+            case INTERPRET -> StringUtils.stripAnsiEscapes(rows.get(rowIndex)[column.index]);
+            case SHOW -> StringUtils.escapeAnsiEscapes(rows.get(rowIndex)[column.index]);
+            case STRIP -> StringUtils.stripAnsiEscapes(rows.get(rowIndex)[column.index]);
+        }).length();
+
+        return pad(text, length, columnWidth(column) + 1);
     }
 
-    private String pad(String text, int maxLength) {
-        int textLength = text.length();
-        if (textLength <= maxLength) {
-            return text + repeatCharacter(SPACE, maxLength - textLength);
+    private String pad(String text, int length, int maxLength) {
+        if (length <= maxLength) {
+            return text + repeatCharacter(SPACE, maxLength - length);
         } else {
             return text.substring(0, maxLength - 1) + StringUtils.ELLIPSIS;
         }
