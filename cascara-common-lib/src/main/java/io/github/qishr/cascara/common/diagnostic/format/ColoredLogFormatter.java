@@ -90,13 +90,13 @@ public class ColoredLogFormatter extends PlainLogFormatter {
 
         if (msgLineNumber == 0) {
 
-            if (config.incluedTime()) {
+            if (config.includeTime()) {
                 sb.append("[");
                 sb.append(timeStamp);
                 sb.append("] ");
             }
 
-            if (config.incluedPid()) {
+            if (config.includePid()) {
                 sb.append("[");
                 if (diagnostic.getProcessId() != processId) {
                     sb.append(Ansi16Color.CYAN.foreground());
@@ -108,7 +108,7 @@ public class ColoredLogFormatter extends PlainLogFormatter {
                 sb.append("] ");
             }
 
-            if (config.incluedSource()) {
+            if (config.includeSource()) {
                 sb.append("[");
                 sb.append(formatSource(diagnostic));
                 sb.append("] ");

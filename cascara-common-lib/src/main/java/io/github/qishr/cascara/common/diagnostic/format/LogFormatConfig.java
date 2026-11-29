@@ -61,16 +61,16 @@ public class LogFormatConfig extends Config {
     private boolean includeProblemCodes = false;
 
     @ConfigSetting()
-    private boolean incluedTime = true;
+    private boolean includeTime = true;
 
     @ConfigSetting()
-    private boolean incluedPid = true;
+    private boolean includePid = true;
 
     @ConfigSetting()
-    private boolean incluedThread = true;
+    private boolean includeThread = true;
 
     @ConfigSetting()
-    private boolean incluedSource = true;
+    private boolean includeSource = true;
 
     @ConfigSetting()
     private boolean useSimpleClassName = false;
@@ -121,39 +121,39 @@ public class LogFormatConfig extends Config {
         return this;
     }
 
-    public boolean incluedTime() {
-        return incluedTime;
+    public boolean includeTime() {
+        return includeTime;
     }
 
     public LogFormatConfig setIncludeTime(boolean b) {
-        incluedTime = b;
+        includeTime = b;
         return this;
     }
 
-    public boolean incluedPid() {
-        return incluedPid;
+    public boolean includePid() {
+        return includePid;
     }
 
-    public LogFormatConfig setIncluedPid(boolean b) {
-        incluedPid = b;
+    public LogFormatConfig setIncludePid(boolean b) {
+        includePid = b;
         return this;
     }
 
-    public boolean incluedThread() {
-        return incluedThread;
+    public boolean includeThread() {
+        return includeThread;
     }
 
-    public LogFormatConfig setIncluedThread(boolean b) {
-        incluedThread = b;
+    public LogFormatConfig setIncludeThread(boolean b) {
+        includeThread = b;
         return this;
     }
 
-    public boolean incluedSource() {
-        return incluedSource;
+    public boolean includeSource() {
+        return includeSource;
     }
 
-    public LogFormatConfig setIncluedSource(boolean b) {
-        incluedSource = b;
+    public LogFormatConfig setIncludeSource(boolean b) {
+        includeSource = b;
         return this;
     }
 

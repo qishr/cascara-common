@@ -111,19 +111,19 @@ public class PlainLogFormatter implements LogFormatter {
 
         if (msgLineNumber == 0) {
 
-            if (config.incluedTime()) {
+            if (config.includeTime()) {
                 sb.append("[");
                 sb.append(timeStamp);
                 sb.append("] ");
             }
 
-            if (config.incluedPid()) {
+            if (config.includePid()) {
                 sb.append("[");
                 sb.append(diagnostic.getProcessId());
                 sb.append("] ");
             }
 
-            if (config.incluedSource()) {
+            if (config.includeSource()) {
                 sb.append("[");
                 sb.append(formatSource(diagnostic));
                 sb.append("] ");

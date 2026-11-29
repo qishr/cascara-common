@@ -58,9 +58,9 @@ public abstract class SerializerTestBase {
             .setStackTraceLevel(Level.WARN)
             .setPrefixEveryLine(false)
             .setIncludeTime(false)
-            .setIncluedPid(false)
-            .setIncluedThread(false)
-            .setIncluedSource(false);
+            .setIncludePid(false)
+            .setIncludeThread(false)
+            .setIncludeSource(false);
 
         serializer.setReporter(
             new LocalReporter().setFormatConfig(format)

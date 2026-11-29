@@ -55,7 +55,6 @@ import io.github.qishr.cascara.common.exec.ipc.IpcClient;
 import io.github.qishr.cascara.common.exec.ipc.IpcConfig;
 import io.github.qishr.cascara.common.exec.ipc.IpcException;
 import io.github.qishr.cascara.common.lang.processor.Serializer;
-import io.github.qishr.cascara.common.service.SPL;
 import io.github.qishr.cascara.common.type.cascara.LocalizableMessageDescriptor;
 import io.github.qishr.cascara.common.type.lang.StackTraceElementSerializer;
 import io.github.qishr.cascara.common.type.time.InstantDescriptor;
@@ -64,11 +63,9 @@ import io.github.qishr.cascara.common.type.time.ZonedDateTimeDescriptor;
 public class GlobalReporter extends ClassReporter implements DiagnosticReporter {
     public static final String SERIALIZATION_FORMAT = "application/json";
 
+    private static final AtomicBoolean ipcUnavailable = new AtomicBoolean(false);
     private static final AtomicBoolean shutdownHookRegistered = new AtomicBoolean(false);
     private static final AtomicBoolean isShuttingDown = new AtomicBoolean(false);
-
-    // Thread-safe queue for pre-boot & shutdown diagnostics
-    private final ConcurrentLinkedQueue<Diagnostic> queue = new ConcurrentLinkedQueue<>();
 
     private static GlobalReporter globalInstance = new GlobalReporter().init();
 
@@ -77,7 +74,6 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
     private boolean consoleOutputEnabled;
 
     private IpcClient ipcClient;
-    private boolean ipcUnavailable = false;
 
     /// Consumes diagnostics included in the current Level or more
     /// important, with ERROR being the most important.
@@ -191,6 +187,7 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
     //
     //
 
+    // TODO: Should this really exist?
     @Experimental
     public void closeIpc() {
         if (globalInstance.ipcClient != null) {
@@ -218,11 +215,11 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
             getProblemConsumer().accept(diagnostic);
         }
 
-        if (SPL.hasBooted()) {
+        // if (SPL.hasBooted()) {
             globalInstance.sendDiagnostic(diagnostic);
-        } else {
-            globalInstance.queue.add(diagnostic);
-        }
+        // } else {
+        //     globalInstance.queue.add(diagnostic);
+        // }
     }
 
     @Override
@@ -234,25 +231,24 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
     public static void configureSerializer() {
         try {
             Serializer<?> serializer = IpcConfig.createSerializer();
-            if (serializer != null) {
-                // Prevent the serializer from using SPL to find TypeDescriptor and
-                // TypeSerializer providers to avoid infinite recursion:
-                //     SPL -> GlobalReporter -> Serializer -> SPL
-                serializer.setProviderFactoryEnabled(false);
+            // Prevent the serializer from using SPL to find TypeDescriptor and
+            // TypeSerializer providers to avoid infinite recursion:
+            //     SPL -> GlobalReporter -> Serializer -> SPL
+            serializer.setProviderFactoryEnabled(false);
 
-                // Instead of letting the Serializer use SPL, give it the type
-                // descriptors and type serializers it needs for Diagnostic serialization.
-                serializer.registerTypeDescriptor(new InstantDescriptor());
-                serializer.registerTypeDescriptor(new ZonedDateTimeDescriptor());
-                serializer.registerTypeDescriptor(new LocalizableMessageDescriptor());
-                serializer.registerTypeDescriptor(new StackTraceElementSerializer());
+            // Instead of letting the Serializer use SPL, give it the type
+            // descriptors and type serializers it needs for Diagnostic serialization.
+            serializer.registerTypeDescriptor(new InstantDescriptor());
+            serializer.registerTypeDescriptor(new ZonedDateTimeDescriptor());
+            serializer.registerTypeDescriptor(new LocalizableMessageDescriptor());
+            serializer.registerTypeDescriptor(new StackTraceElementSerializer());
 
-                if (get().serializer == null) {
-                    globalInstance.serializer = serializer;
-                }
+            if (get().serializer == null) {
+                globalInstance.serializer = serializer;
             }
         } catch (IpcException ignored) {
             // Reporter will still function without a serializer, so ignore this exception.
+            ipcUnavailable.set(true);
         }
     }
 
@@ -268,6 +264,8 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
 
         lineLogger = new LineLogger();
         lineLogger.setFormatConfig(formatConfig);
+
+        configureSerializer();
 
         // TODO: support full JlsName
 
@@ -329,7 +327,7 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
     }
 
     private synchronized void sendDiagnostic(Diagnostic diagnostic) {
-        if (ipcUnavailable || serializer == null) {
+        if (ipcUnavailable.get() || serializer == null) {
             return;
         }
 
@@ -338,23 +336,12 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
                 ipcClient = IpcClient.tryConnect(serializer);
             } catch (Exception e) {
                 // No IpcServer available
-                ipcUnavailable = true;
+                ipcUnavailable.set(true);
             }
         }
 
-        if (ipcUnavailable || ipcClient == null) {
-            // Fallback: Drain queue to System.err if IPC is unavailable
-            drainQueueToFallback();
-        } else {
+        if (!ipcUnavailable.get() && ipcClient != null) {
             try {
-                // Non-blocking drain of queued pre-boot diagnostics
-                Diagnostic queued;
-                while ((queued = queue.poll()) != null) {
-                    if (ipcClient.getServerProcessId() != queued.getProcessId()) {
-                        ipcClient.send(queued);
-                    }
-                }
-
                 // Send current diagnostic
                 if (diagnostic != null && ipcClient.getServerProcessId() != diagnostic.getProcessId()) {
                     ipcClient.send(diagnostic);
@@ -369,33 +356,16 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
         }
     }
 
-    private void drainQueueToFallback() {
-        Diagnostic queued;
-        while ((queued = queue.poll()) != null) {
-            // Fallback formatting to stderr so pre-boot diagnostics aren't lost
-            System.err.println("[EARLY-DIAGNOSTIC] " + queued.getFormattedMessage());
-        }
-    }
-
     private static void shutdown() {
         assertApiOverrideEnabled();
         if (!isShuttingDown.compareAndSet(false, true)) {
             return; // Already executed
         }
 
-        // 1. Drain any remaining pre-boot or buffered diagnostics
-        if (!globalInstance.queue.isEmpty()) {
-            if (SPL.hasBooted() && !globalInstance.ipcUnavailable) {
-                globalInstance.sendDiagnostic(null); // Triggers queue drain to IPC
-            } else {
-                globalInstance.drainQueueToFallback();
-            }
-        }
-
-        // 2. Flush and close IPC Client
+        // Flush and close IPC Client
         if (globalInstance.ipcClient != null) {
             try {
-                // TODO:
+                // TODO: This was breaking something...
                 // globalInstance.ipcClient.flush();
                 globalInstance.ipcClient.close();
             } catch (Exception e) {

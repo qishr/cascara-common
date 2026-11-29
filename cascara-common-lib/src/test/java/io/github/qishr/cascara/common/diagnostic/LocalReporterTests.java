@@ -30,9 +30,9 @@ public class LocalReporterTests {
     void setUp() {
         format = new LogFormatConfig()
             .setIncludeTime(false)
-            .setIncluedPid(false)
-            .setIncluedThread(false)
-            .setIncluedSource(true);
+            .setIncludePid(false)
+            .setIncludeThread(false)
+            .setIncludeSource(true);
     }
 
     @Test

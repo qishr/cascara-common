@@ -64,11 +64,13 @@ public abstract class Localizer {
             INSTANCE = localizer;
             isInitializing = false;
 
-            for (Throwable t : initializationErrors) {
-                if (t instanceof LocalizableException e) {
-                    REPORTER.error(t, e.getLocalizableMessage(), e.getDetails());
-                } else {
-                    REPORTER.error(t, GenericMessage.ERROR, "Failed to load translations: " + t.getLocalizedMessage());
+            if (initializationErrors != null) {
+                for (Throwable t : initializationErrors) {
+                    if (t instanceof LocalizableException e) {
+                        REPORTER.error(t, e.getLocalizableMessage(), e.getDetails());
+                    } else {
+                        REPORTER.error(t, GenericMessage.ERROR, "Failed to load translations: " + t.getLocalizedMessage());
+                    }
                 }
             }
         }

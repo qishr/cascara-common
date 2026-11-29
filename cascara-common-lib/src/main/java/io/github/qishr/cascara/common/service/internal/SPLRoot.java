@@ -50,11 +50,13 @@ import io.github.qishr.cascara.common.diagnostic.format.LogFormatConfig;
 import io.github.qishr.cascara.common.diagnostic.report.GlobalReporter;
 import io.github.qishr.cascara.common.diagnostic.report.ReporterConfig;
 import io.github.qishr.cascara.common.i18n.I18nConfig;
+import io.github.qishr.cascara.common.i18n.exception.LocalizableUnsupportedOperationException;
 import io.github.qishr.cascara.common.security.exception.SignatureException;
 import io.github.qishr.cascara.common.security.policy.SplSignaturePolicy;
 import io.github.qishr.cascara.common.security.policy.SignaturePolicy;
 import io.github.qishr.cascara.common.service.SPL;
 import io.github.qishr.cascara.common.service.ServiceException;
+import io.github.qishr.cascara.common.service.ServiceMessage;
 import io.github.qishr.cascara.common.util.Cascara;
 import io.github.qishr.cascara.common.util.Config.Setting;
 import io.github.qishr.cascara.common.util.ContentType;
@@ -118,6 +120,9 @@ public class SPLRoot extends SPLBranch {
     }
 
     public static void setSignaturePolicy(SignaturePolicy policy) {
+        if (!config.allowApiOverride()) {
+            throw new LocalizableUnsupportedOperationException(ServiceMessage.SET_POLICY_NOT_ALLOWED);
+        }
         signaturePolicy = policy;
     }
 
@@ -157,11 +162,6 @@ public class SPLRoot extends SPLBranch {
         } catch (ServiceException e) {
             // Ignore
         }
-
-        // Set up the GlobalReporter serializer.
-        // This is done here rather than in GlobalReporter because GlobalReporter
-        // is used by SPL, and only SPL knows when the serializer becomes available.
-        GlobalReporter.configureSerializer();
     }
 
     private void discoverClasses() {

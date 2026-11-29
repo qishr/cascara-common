@@ -57,6 +57,9 @@ public final class SplConfig extends Config {
     @ConfigSetting()
     private boolean bootInfoToConsole = false;
 
+    @ConfigSetting
+    private boolean allowApiOverride = true;
+
     @ConfigSetting()
     private boolean verify = false;
 
@@ -92,6 +95,10 @@ public final class SplConfig extends Config {
 
     public boolean bootInfoToConsole() {
         return bootInfoToConsole;
+    }
+
+    public boolean allowApiOverride() {
+        return allowApiOverride;
     }
 
     public boolean isVerifyEnabled() {

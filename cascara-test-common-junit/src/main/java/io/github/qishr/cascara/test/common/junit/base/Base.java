@@ -31,6 +31,7 @@ public class Base {
     public static final String SP_CASCARA_REPORT_CONSOLE_OUTPUT = "cascara.report.console-output";
 
     public static final String SP_CASCARA_SPL_DISCOVER = "cascara.spl.discover";
+    public static final String SP_CASCARA_SPL_ALLOW_API_OVERRIDE = "cascara.spl.allow-api-override";
     public static final String SP_CASCARA_SPL_BOOT_ERRORS_TO_CONSOLE = "cascara.spl.boot-errors-to-console";
     public static final String SP_CASCARA_SPL_BOOT_INFO_TO_CONSOLE = "cascara.spl.boot-info-to-console";
     public static final String SP_CASCARA_SPL_VERIFY = "cascara.spl.verify";
@@ -66,8 +67,8 @@ public class Base {
         GlobalReporter.get().setLineConsumer(null);
         LogFormatConfig.get()
             .setIncludeTime(false)
-            .setIncluedPid(false)
-            .setIncluedThread(false)
+            .setIncludePid(false)
+            .setIncludeThread(false)
             .setUseSimpleClassName(true);
     }
 

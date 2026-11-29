@@ -147,7 +147,6 @@ public final class ModulePath extends AbstractClassFinder {
 
     public boolean containsModule(String moduleName) {
         return discoveredModules.keySet().contains(moduleName);
-        // return moduleNames.contains(moduleName);
     }
 
     //

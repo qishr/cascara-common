@@ -82,15 +82,19 @@ public class ReflectionUtils {
         return (T) UNSAFE.allocateInstance(clazz);
     }
 
-    @SuppressWarnings("null")
     @NonNull
     public static <T> T createInstance(Class<T> targetClass) throws InstantiationException {
+        return createInstance(targetClass, true);
+    }
+
+    @SuppressWarnings("null")
+    @NonNull
+    public static <T> T createInstance(Class<T> targetClass, boolean fallbacktoUnsafe) throws InstantiationException {
         try {
             Constructor<T> constructor = targetClass.getDeclaredConstructor();
             constructor.setAccessible(true);
             return constructor.newInstance();
-        } catch (Throwable t) {
-        }
+        } catch (Throwable t) {}
         try {
             return createInstanceUnsafe(targetClass);
         } catch (Throwable t) {

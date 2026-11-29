@@ -129,7 +129,7 @@ public abstract class AbstractSerializer<
     private final DeserializationTargetResolver targetResolver = new DeserializationTargetResolver();
     private final Map<Class<?>,TypeDescriptor<?>> typeDescriptors = new HashMap<>();
     private final Set<String> classesWithNoTypeDescriptors = new HashSet<>();
-    private final ServiceProviderFactory providerFactory = new ServiceProviderFactory();
+    private ServiceProviderFactory providerFactory;
     private final AstNodeFactory<N,S,L,M,E,K> astFactory;
     private final AstConverter<?> astConverter;
     private final Map<Class<?>,Boolean> ignoredTypes = new ConcurrentHashMap<>();
@@ -1215,6 +1215,10 @@ public abstract class AbstractSerializer<
 
             classesWithNoTypeDescriptors.add(jvmType.getName());
             return null;
+        } else {
+            if (providerFactory == null) {
+                providerFactory = new ServiceProviderFactory();
+            }
         }
 
         // 3. PRIORITIZE EXACT MATCH: Use service provider layer for the exact class first

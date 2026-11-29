@@ -624,6 +624,10 @@ public abstract class Config {
         private Source source;
         private Path path;
 
+        // Constructor to allow Properties class to create Settings.
+        @SuppressWarnings("unused")
+        private Setting(){}
+
         public Setting(String name, String value, Source source, Path path) {
             super(name, value);
             this.source = source;

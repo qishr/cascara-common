@@ -254,7 +254,10 @@ public class StringUtils {
 
     public static String fromDouble(double d, int fractionalPartLen) {
         String format = "0." + ("#".repeat(fractionalPartLen));
-        return new DecimalFormat(format).format(d);
+        String formatted = new DecimalFormat(format).format(d);
+        return formatted.contains(".")
+            ? formatted
+            : formatted + ".0";
     }
 
     /// Turns text formatted with ANSI escape codes into plain text with no escape codes.

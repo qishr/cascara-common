@@ -67,25 +67,12 @@ public class IpcConfig {
 
     @NonNull
     public static Serializer<?> createSerializer() throws IpcException {
-        if (serializerClass == null) {
-            try {
-                Serializer<?> s = new ProcessorFactory().createSerializer(SERIALIZATION_FORMAT);
-                if (s != null) {
-                    return s;
-                }
-            } catch (ServiceException e) {
-            }
-        }
-
-        // If SPL auto-discovery is disabled, this will stil work if the
-        // JSON module is on the module path and it doesn't violate
-        // the SPL Signature Policy.
         try {
             if (serializerClass == null) {
                 serializerClass = Class.forName(IpcConfig.SERIALIZER_CLASS);
             }
             if (serializerClass != null) {
-                return (Serializer<?>) ReflectionUtils.createInstance(serializerClass);
+                return (Serializer<?>) ReflectionUtils.createInstance(serializerClass, false);
             }
         } catch (Throwable e) {
             throw new IpcException(e, ExecutionMessage.NO_DESERIALIZER);

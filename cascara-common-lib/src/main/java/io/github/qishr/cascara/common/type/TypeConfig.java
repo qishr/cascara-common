@@ -79,7 +79,7 @@ public class TypeConfig extends Config {
         "worker.org.gradle.", "org.objenesis.", "org.opentest4j.",
         "org.jcp.xml.dsig.internal.", "org.junit",
         "com.apple", "apple.laf", "apple.security",
-        "java.awt.", "javax.swing."
+        "java.awt.", "javax.swing.", "jfx.", "javafx."
     ));
 
     @NonNull

@@ -57,7 +57,7 @@ public class SerializerTypesMessageTests extends SerializerTestBase {
         AstNode ast = serializer.toAst(original);
         GenericMessage deserialized = serializer.fromAst(ast, GenericMessage.class);
         assertNotNull(deserialized);
-        assertEquals("ERROR-102", deserialized.getCode());
+        assertEquals(GenericMessage.UNIMPLEMENTED_METHOD.getCode(), deserialized.getCode());
     }
 
     @Test
@@ -67,7 +67,7 @@ public class SerializerTypesMessageTests extends SerializerTestBase {
         AstNode ast = serializer.toAst(original);
         DetailedMessage deserialized = serializer.fromAst(ast, DetailedMessage.class);
         assertNotNull(deserialized);
-        assertEquals("ERROR-406", deserialized.getCode());
+        assertEquals(GenericMessage.CLASS_CAST_FAILED.getCode(), deserialized.getCode());
     }
 
     // getTypeDescriptor(jvmInstance.getClass() was failing in this test because

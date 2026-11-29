@@ -28,7 +28,7 @@ public class ExecTestBase extends TestBase {
     @BeforeEach
     protected void setUp() {
         super.setUp();
-        LogFormatConfig.get().setIncluedPid(true);
+        LogFormatConfig.get().setIncludePid(true);
     }
 
     @AfterEach
