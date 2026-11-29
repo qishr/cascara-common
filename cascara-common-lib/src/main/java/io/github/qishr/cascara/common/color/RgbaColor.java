@@ -45,8 +45,8 @@ public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
     int blue;
     double alpha;
 
-    public RgbaColor(double red, double green, double blue) {
-        this(red, green, blue, 1);
+    public RgbaColor(int red, int green, int blue) {
+        this(red, green, blue, 1.0);
     }
 
     public RgbaColor(int red, int green, int blue, double alpha) {
@@ -57,8 +57,8 @@ public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
         this.alpha = alpha;
     }
 
-    public RgbaColor(int red, int green, int blue) {
-        this(red, green, blue, 1);
+    public RgbaColor(double red, double green, double blue) {
+        this(red, green, blue, 1.0);
     }
 
     public RgbaColor(double red, double green, double blue, double alpha) {
@@ -107,10 +107,10 @@ public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
 
     public boolean equals(Object other) {
         return other instanceof RgbaColor that &&
-        Objects.equals(this.red, that.red) &&
-        Objects.equals(this.green, that.green) &&
-        Objects.equals(this.blue, that.blue) &&
-        Objects.equals(this.alpha, that.alpha);
+            Objects.equals(this.red, that.red) &&
+            Objects.equals(this.green, that.green) &&
+            Objects.equals(this.blue, that.blue) &&
+            Objects.equals(this.alpha, that.alpha);
     }
 
     public int hashCode() {
@@ -134,13 +134,13 @@ public final class RgbaColor implements ColorPrimitive, Duplicable<RgbaColor> {
 
     private static void validate(int red, int green, int blue) {
         if (red < 0 || red > 255) {
-            throw new ColorException(ColorMessage.RED_RANGE, red);
+            throw new ColorException(ColorMessage.INVALID_RED, red);
         }
         if (green < 0 || green > 255) {
-            throw new ColorException(ColorMessage.BLUE_RANGE, green);
+            throw new ColorException(ColorMessage.INVALID_GREEN, green);
         }
         if (blue < 0 || blue > 255) {
-            throw new ColorException(ColorMessage.GREEN_RANGE, blue);
+            throw new ColorException(ColorMessage.INVALID_BLUE, blue);
         }
     }
 }

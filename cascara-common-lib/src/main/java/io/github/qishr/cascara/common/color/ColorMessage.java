@@ -44,9 +44,11 @@ public enum ColorMessage implements LocalizableMessage {
     INVALID_RGBA_FORMAT("COLOR-202", "Invalid RGBa format: {0}"),
     INVALID_Hsba_FORMAT("COLOR-203", "Invalid Hsba format: {0}"),
 
-    RED_RANGE("COLOR-301", "Integer value for red must be in the range 0 to 255 but was {0}"),
-    GREEN_RANGE("COLOR-302", "Integer value for green must be in the range 0 to 255 but was {0}"),
-    BLUE_RANGE("COLOR-303", "Integer value for red blue be in the range 0 to 255 but was {0}");
+    INVALID_RED("COLOR-301", "Integer value for red must be in the range 0 to 255 but was {0}"),
+    INVALID_GREEN("COLOR-302", "Integer value for green must be in the range 0 to 255 but was {0}"),
+    INVALID_BLUE("COLOR-303", "Integer value for blue must be in the range 0 to 255 but was {0}"),
+    INVALID_SATURATION("COLOR-304", "Value for saturation must be in the range 0.0 to 1.0 but was {0}"),
+    INVALID_BRIGHTNESS("COLOR-305", "Value for brightness must be in the range 0.0 to 1.0 but was {0}");
 
     private final String code;
     private final String format;

@@ -52,7 +52,8 @@ public enum Ansi16Color implements ColorPrimitive {
         return name();
     }
 
-    public static Ansi16Color nearest(RgbaColor rgb) {
+    public static Ansi16Color nearest(ColorPrimitive color) {
+        RgbaColor rgba = color.toRgbaColor();
         Ansi16Color best = null;
         double bestDistance = Double.MAX_VALUE;
         for (Ansi16Color ansi : Ansi16Color.values()) {
@@ -61,9 +62,9 @@ public enum Ansi16Color implements ColorPrimitive {
             }
             RgbaColor candidate = ansi.rgb;
             double distance =
-                Math.pow(rgb.getRed()   - candidate.getRed(),   2) +
-                Math.pow(rgb.getGreen() - candidate.getGreen(), 2) +
-                Math.pow(rgb.getBlue()  - candidate.getBlue(),  2);
+                Math.pow(rgba.getRed()   - candidate.getRed(),   2) +
+                Math.pow(rgba.getGreen() - candidate.getGreen(), 2) +
+                Math.pow(rgba.getBlue()  - candidate.getBlue(),  2);
 
             if (distance < bestDistance) {
                 bestDistance = distance;

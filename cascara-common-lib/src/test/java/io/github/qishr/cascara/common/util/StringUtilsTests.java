@@ -184,4 +184,13 @@ public class StringUtilsTests {
     void test_snakeToSnake() {
         assertEquals("env_var", StringUtils.toSnakeCase("env_var"));
     }
+
+    @Test
+    void test_fromDouble() {
+        assertEquals("0.123", StringUtils.fromDouble(0.123456, 3));
+        assertEquals("0.001", StringUtils.fromDouble(0.000926, 3));
+        assertEquals("0", StringUtils.fromDouble(0.000326, 3));
+        assertEquals("0.1", StringUtils.fromDouble(0.1, 3));
+    }
+
 }

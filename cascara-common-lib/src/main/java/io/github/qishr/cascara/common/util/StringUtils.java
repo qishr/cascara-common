@@ -35,6 +35,7 @@
 
 package io.github.qishr.cascara.common.util;
 
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -253,14 +254,8 @@ public class StringUtils {
     }
 
     public static String fromDouble(double d, int fractionalPartLen) {
-        String full = Double.toString(d);
-        int dot = full.indexOf(".");
-        for (int i = dot; i < full.length(); i++) {
-            if (i - dot > fractionalPartLen) {
-                return full.substring(0, i);
-            }
-        }
-        return full;
+        String format = "0." + ("#".repeat(fractionalPartLen));
+        return new DecimalFormat(format).format(d);
     }
 
     public static String toCamelCase(String string) {

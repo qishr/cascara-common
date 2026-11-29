@@ -46,7 +46,7 @@ public final class HsbaColor implements ColorPrimitive, Duplicable<HsbaColor> {
     double alpha;
 
     public HsbaColor(double hue, double saturation, double brightness) {
-        this(hue, saturation, brightness, 1);
+        this(hue, saturation, brightness, 1.0);
     }
 
     public HsbaColor(double hue, double saturation, double brightness, double alpha) {
@@ -69,7 +69,7 @@ public final class HsbaColor implements ColorPrimitive, Duplicable<HsbaColor> {
     }
 
     public HsbaColor setSaturation(double saturation) {
-        this.saturation = saturation;
+        this.saturation = Math.min(1.0, saturation);
         return this;
     }
 
@@ -92,7 +92,7 @@ public final class HsbaColor implements ColorPrimitive, Duplicable<HsbaColor> {
     public RgbaColor toRgbaColor() {
         // normalize the hue
         double normalizedHue = ((hue % 360) + 360) % 360;
-        hue = normalizedHue/360;
+        double hue = normalizedHue/360;
 
         double r = 0, g = 0, b = 0;
         if (saturation == 0) {
@@ -174,10 +174,10 @@ public final class HsbaColor implements ColorPrimitive, Duplicable<HsbaColor> {
 
     private static void validate(double saturation, double brightness) {
         if (saturation < 0.0 || saturation > 1.0) {
-            throw new IllegalArgumentException("Color.hsb's saturation parameter (" + saturation + ") expects values 0.0-1.0");
+            throw new ColorException(ColorMessage.INVALID_SATURATION, saturation);
         }
         if (brightness < 0.0 || brightness > 1.0) {
-            throw new IllegalArgumentException("Color.hsb's brightness parameter (" + brightness + ") expects values 0.0-1.0");
+            throw new ColorException(ColorMessage.INVALID_BRIGHTNESS, brightness);
         }
     }
 }

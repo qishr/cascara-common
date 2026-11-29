@@ -42,8 +42,9 @@ import io.github.qishr.cascara.common.i18n.exception.LocalizableRuntimeException
 import io.github.qishr.cascara.common.util.StringUtils;
 
 public class ColorUtils {
-    static final double BRIGHTNESS_FACTOR = 0.7;
-    static final double SATURATION_FACTOR = 0.7;
+    private static final double BRIGHTNESS_STEP = 0.125;
+    private static final double SATURATION_STEP = 0.25;
+    private static final String RESET = "\u001B[0m";
 
     private ColorUtils() {
         // No public constructor
@@ -100,15 +101,23 @@ public class ColorUtils {
     }
 
     public static String toAnsiTrueColor(ColorPrimitive foreground, ColorPrimitive background) {
+        if (foreground == null && background == null) {
+            return "";
+        }
         StringBuilder sb = new StringBuilder();
+        sb.append("\u001B[");
         if (foreground != null) {
             RgbaColor fg = ColorUtils.toRgbaColor(foreground);
-            sb.append(String.format("\u001B[38;2;%d;%d;%dm", fg.getRed(), fg.getGreen(), fg.getBlue()));
+            sb.append(String.format("38;2;%d;%d;%d", fg.getRed(), fg.getGreen(), fg.getBlue()));
         }
         if (background != null) {
+            if (foreground != null) {
+                sb.append(";");
+            }
             RgbaColor bg = ColorUtils.toRgbaColor(background);
-            sb.append(String.format("\u001B[48;2;%d;%d;%dm", bg.getRed(), bg.getGreen(), bg.getBlue()));
+            sb.append(String.format("48;2;%d;%d;%d", bg.getRed(), bg.getGreen(), bg.getBlue()));
         }
+        sb.append("m");
         return sb.toString();
     }
 
@@ -116,17 +125,13 @@ public class ColorUtils {
         if (color == null) {
             return "";
         }
-        if (color instanceof HsbaColor hsba) {
-            RgbaColor rgba = ColorUtils.toRgbaColor(hsba);
-            return String.format("\u001B[38;2;%d;%d;%dm", rgba.getRed(), rgba.getGreen(), rgba.getBlue());
-        } else if (color instanceof RgbaColor rgba) {
-            return String.format("\u001B[38;2;%d;%d;%dm", rgba.getRed(), rgba.getGreen(), rgba.getBlue());
-        } else if (color instanceof Ansi16Color ansi) {
+        if (color instanceof Ansi16Color ansi) {
             return ansi.foreground();
         } else if (color instanceof Ansi256Color ansi) {
             return ansi.foreground();
         } else {
-            throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
+            RgbaColor rgba = ColorUtils.toRgbaColor(color);
+            return String.format("\u001B[38;2;%d;%d;%dm", rgba.getRed(), rgba.getGreen(), rgba.getBlue());
         }
     }
 
@@ -134,17 +139,13 @@ public class ColorUtils {
         if (color == null) {
             return "";
         }
-        if (color instanceof HsbaColor hsba) {
-            RgbaColor rgba = ColorUtils.toRgbaColor(hsba);
-            return String.format("\u001B[48;2;%d;%d;%dm", rgba.getRed(), rgba.getGreen(), rgba.getBlue());
-        } else if (color instanceof RgbaColor rgba) {
-            return String.format("\u001B[48;2;%d;%d;%dm", rgba.getRed(), rgba.getGreen(), rgba.getBlue());
-        } else if (color instanceof Ansi16Color ansi) {
+        if (color instanceof Ansi16Color ansi) {
             return ansi.background();
         } else if (color instanceof Ansi256Color ansi) {
             return ansi.background();
         } else {
-            throw new ColorException(ColorMessage.UNSUPPORTED_COLOR_CLASS);
+            RgbaColor rgba = ColorUtils.toRgbaColor(color);
+            return String.format("\u001B[48;2;%d;%d;%dm", rgba.getRed(), rgba.getGreen(), rgba.getBlue());
         }
     }
 
@@ -224,9 +225,9 @@ public class ColorUtils {
     }
 
     public static HsbaColor toHsbaColor(int red, int green, int blue, double alpha) {
-        double r = red / 255;
-        double g = green / 255;
-        double b = blue / 255;
+        double r = red / 255.0;
+        double g = green / 255.0;
+        double b = blue / 255.0;
         double hue, saturation, brightness;
 
         double cmax = (r > g) ? r : g;
@@ -268,9 +269,9 @@ public class ColorUtils {
     /// @param color The color.
     /// @see https://www.w3.org/TR/WCAG20/#relativeluminancedef
     public static double relativeLuminance(RgbaColor color) {
-        double rs = color.red / 255;
-        double gs = color.green / 255;
-        double bs = color.blue / 255;
+        double rs = color.red / 255.0;
+        double gs = color.green / 255.0;
+        double bs = color.blue / 255.0;
         double rr = rs <= 0.03928 ? rs / 12.92 : Math.pow((rs + 0.055) / 1.055, 2.4);
         double rg = gs <= 0.03928 ? gs / 12.92 : Math.pow((gs + 0.055) / 1.055, 2.4);
         double rb = bs <= 0.03928 ? bs / 12.92 : Math.pow((bs + 0.055) / 1.055, 2.4);
@@ -289,12 +290,14 @@ public class ColorUtils {
     //
 
     /// RGB interpolation
-    public static RgbaColor lerp(RgbaColor a, RgbaColor b, double t) {
+    public static RgbaColor lerp(ColorPrimitive a, ColorPrimitive b, double t) {
+        RgbaColor x = a.toRgbaColor();
+        RgbaColor y = b.toRgbaColor();
         t = Math.clamp(t, 0, 1);
-        double red = lerp(a.getRed() / 255, b.getRed() / 255, t);
-        double blue = lerp(a.getBlue() / 255, b.getBlue() / 255, t);
-        double green = lerp(a.getGreen() / 255, b.getGreen() / 255, t);
-        double alpha = lerp(a.getAlpha(), b.getAlpha(), t);
+        double red = lerp(x.getRed() / 255.0, y.getRed() / 255.0, t);
+        double blue = lerp(x.getBlue() / 255.0, y.getBlue() / 255.0, t);
+        double green = lerp(x.getGreen() / 255.0, y.getGreen() / 255.0, t);
+        double alpha = lerp(x.getAlpha(), y.getAlpha(), t);
         RgbaColor color = new RgbaColor(red, green, blue, alpha);
         return color;
     }
@@ -317,20 +320,36 @@ public class ColorUtils {
         return color;
     }
 
-    public static RgbaColor brighten(RgbaColor color) {
-        return deriveColor(color, 0, 1.0, 1.0 / BRIGHTNESS_FACTOR, 1.0);
+    public static RgbaColor brighten(ColorPrimitive color) {
+        return deriveColor(color.toRgbaColor(), 0, 1.0, 1.0 + BRIGHTNESS_STEP, 1.0);
     }
 
     public static HsbaColor brighten(HsbaColor color) {
-        return deriveColor(color, 0, 1.0, 1.0 / BRIGHTNESS_FACTOR, 1.0);
+        return deriveColor(color, 0, 1.0, 1.0 + BRIGHTNESS_STEP, 1.0);
     }
 
-    public static RgbaColor saturate(RgbaColor color) {
-        return deriveColor(color, 0, 1.0 / SATURATION_FACTOR, 1.0, 1.0);
+    public static RgbaColor darken(ColorPrimitive color) {
+        return deriveColor(color.toRgbaColor(), 0, 1.0, 1.0 - BRIGHTNESS_STEP, 1.0);
+    }
+
+    public static HsbaColor darken(HsbaColor color) {
+        return deriveColor(color, 0, 1.0, 1.0 - BRIGHTNESS_STEP, 1.0);
+    }
+
+    public static RgbaColor saturate(ColorPrimitive color) {
+        return deriveColor(color.toRgbaColor(), 0, 1.0 + SATURATION_STEP, 1.0, 1.0);
     }
 
     public static HsbaColor saturate(HsbaColor color) {
-        return deriveColor(color, 0, 1.0 / SATURATION_FACTOR, 1.0, 1.0);
+        return deriveColor(color, 0, 1.0 + SATURATION_STEP, 1.0, 1.0);
+    }
+
+    public static RgbaColor desaturate(RgbaColor color) {
+        return deriveColor(color, 0, 1.0 - SATURATION_STEP, 1.0, 1.0);
+    }
+
+    public static HsbaColor desaturate(HsbaColor color) {
+        return deriveColor(color, 0, 1.0 - SATURATION_STEP, 1.0, 1.0);
     }
 
     public static RgbaColor deriveColor(RgbaColor color, double hueShift, double saturationFactor,
@@ -341,14 +360,13 @@ public class ColorUtils {
         /* Allow brightness increase of black color */
         double b = hsba.brightness;
         if (b == 0 && brightnessFactor > 1.0) {
-        b = 0.05;
+            b = 0.05;
         }
 
         double h = (((hsba.hue + hueShift) % 360) + 360) % 360;
         double s = Math.max(Math.min(hsba.saturation * saturationFactor, 1.0), 0.0);
         b = Math.max(Math.min(b * brightnessFactor, 1.0), 0.0);
         double a = Math.max(Math.min(hsba.alpha * opacityFactor, 1.0), 0.0);
-        // return ColorUtils.toRgbaColor(h, s, b, a);
 
         HsbaColor hsbaResult = new HsbaColor(h, s, b, a);
         return hsbaResult.toRgbaColor();
@@ -387,6 +405,12 @@ public class ColorUtils {
                 toHsba.alpha = fromHsba.alpha;
             }
         }
+    }
+
+    public static String debugColor(ColorPrimitive color) {
+        String foreground = ColorUtils.toAnsiForeground(color);
+        String background = ColorUtils.toAnsiBackground(color);
+        return background + "  " + RESET + " " + foreground + color + RESET;
     }
 
     //

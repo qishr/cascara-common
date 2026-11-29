@@ -35,7 +35,6 @@
 package io.github.qishr.cascara.common.diagnostic.report;
 
 import java.io.InputStream;
-import java.util.HashMap;
 import java.util.Map;
 
 import io.github.qishr.cascara.common.annotation.ConfigSetting;
