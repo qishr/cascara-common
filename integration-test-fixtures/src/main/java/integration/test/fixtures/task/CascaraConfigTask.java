@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import io.github.qishr.cascara.common.exec.AbstractExecutionTask;
-import io.github.qishr.cascara.common.service._SplConfig;
+import io.github.qishr.cascara.common.service.SplConfig;
 import io.github.qishr.cascara.common.util.Cascara;
 import io.github.qishr.cascara.common.util.Config.Setting;
 
@@ -26,7 +26,7 @@ public class CascaraConfigTask extends AbstractExecutionTask<Void, Map<String,St
         settings.put("cascara.shared.path", cascara.getSharedPath().toString());
         settings.put("cascara.module.path", cascara.getModulePath().toString());
 
-        for (Setting s : _SplConfig.get().getAllSettings()) {
+        for (Setting s : SplConfig.get().getAllSettings()) {
             settings.put(s.getName(), s.asString());
         }
 
