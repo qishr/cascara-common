@@ -59,6 +59,11 @@ public class ColorUtils {
         return toHsbaColor(rgba.red, rgba.green, rgba.blue, rgba.getAlpha());
     }
 
+    public static HslaColor toHslaColor(ColorPrimitive color) {
+        RgbaColor rgba = color.toRgbaColor();
+        return toHslaColor(rgba.red, rgba.green, rgba.blue, rgba.getAlpha());
+    }
+
     public static RgbaColor toRgbaColor(ColorPrimitive color) {
         return color.toRgbaColor();
     }
@@ -258,6 +263,46 @@ public class ColorUtils {
                 hue = hue + 1.0;
         }
         return new HsbaColor(hue * 360, saturation, brightness, alpha);
+    }
+
+    public static HslaColor toHslaColor(int red, int green, int blue, double alpha) {
+        double r = red / 255.0;
+        double g = green / 255.0;
+        double b = blue / 255.0;
+        double a = alpha;
+
+        double max = Math.max(r, Math.max(g, b));
+        double min = Math.min(r, Math.min(g, b));
+        double delta = max - min;
+
+        double lightness = (max + min) / 2.0;
+
+        double saturation;
+        if (delta == 0.0) {
+            saturation = 0.0;
+        } else {
+            saturation = delta / (1.0 - Math.abs(2.0 * lightness - 1.0));
+        }
+
+        double hue;
+        if (delta == 0.0) {
+            hue = 0.0;
+        } else if (max == r) {
+            hue = 60.0 * (((g - b) / delta) % 6.0);
+        } else if (max == g) {
+            hue = 60.0 * (((b - r) / delta) + 2.0);
+        } else {
+            hue = 60.0 * (((r - g) / delta) + 4.0);
+        }
+
+        if (hue < 0.0) {
+            hue += 360.0;
+        }
+        if (hue >= 360.0) {
+            hue -= 360.0;
+        }
+
+        return new HslaColor(hue, saturation, lightness, a);
     }
 
     //
