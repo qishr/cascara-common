@@ -46,7 +46,7 @@ import io.github.qishr.cascara.common.property.Properties.PropertyName;
 import io.github.qishr.cascara.common.security.policy.SignaturePolicy;
 import io.github.qishr.cascara.common.service.internal.SPLRoot;
 import io.github.qishr.cascara.common.service.internal.SPLUtils;
-import io.github.qishr.cascara.common.trackable.TrackableArray;
+import io.github.qishr.cascara.common.trackable.TrackableList;
 import io.github.qishr.cascara.common.util.TreeNode;
 
 public interface SPL extends TreeNode<SPL> {
@@ -124,9 +124,9 @@ public interface SPL extends TreeNode<SPL> {
     //
 
     String getName();
-    TrackableArray<String> getModules();
-    TrackableArray<ServiceMetadata> getDeclaredProviders();
-    TrackableArray<ServiceMetadata> getVisibleProviders();
+    TrackableList<String> getModules();
+    TrackableList<ServiceMetadata> getDeclaredProviders();
+    TrackableList<ServiceMetadata> getVisibleProviders();
     boolean isPublic();
 
     SPL getParent();

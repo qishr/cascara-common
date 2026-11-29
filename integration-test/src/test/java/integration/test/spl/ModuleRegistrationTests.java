@@ -55,7 +55,7 @@ import io.github.qishr.cascara.common.lang.util.SourceBuffer;
 import io.github.qishr.cascara.common.service.ServiceMetadata;
 import io.github.qishr.cascara.common.service.ServiceProviderFactory;
 import io.github.qishr.cascara.common.service.SPL;
-import io.github.qishr.cascara.common.trackable.tracker.ArrayChangeTracker;
+import io.github.qishr.cascara.common.trackable.tracker.ListChangeTracker;
 import io.github.qishr.cascara.common.util.Cascara;
 import io.github.qishr.cascara.test.common.jar.SyntheticJar;
 import integration.test.exec.ExecTestBase;
@@ -91,7 +91,7 @@ class ModuleRegistrationTests extends ExecTestBase {
         // Create a layer
         SPL layer = spl.create("testLayer");
 
-        List<ArrayChangeTracker<ServiceMetadata>> changes = new ArrayList<>();
+        List<ListChangeTracker<ServiceMetadata>> changes = new ArrayList<>();
         spl.getVisibleProviders().addArrayListener((array, change) -> {
             changes.add(change);
         });
@@ -136,7 +136,7 @@ class ModuleRegistrationTests extends ExecTestBase {
     void neoSingletonLifecycle() throws IOException {
 
         // Track reactive changes
-        List<ArrayChangeTracker<ServiceMetadata>> changes = new ArrayList<>();
+        List<ListChangeTracker<ServiceMetadata>> changes = new ArrayList<>();
         spl.getVisibleProviders().addArrayListener((array, change) -> {
             changes.add(change);
         });

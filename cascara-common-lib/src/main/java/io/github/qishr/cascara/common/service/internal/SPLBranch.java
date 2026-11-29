@@ -78,7 +78,7 @@ import io.github.qishr.cascara.common.service.ServiceException;
 import io.github.qishr.cascara.common.service.ServiceMessage;
 import io.github.qishr.cascara.common.service.ServiceMetadata;
 import io.github.qishr.cascara.common.service.ServiceProvider;
-import io.github.qishr.cascara.common.trackable.TrackableArray;
+import io.github.qishr.cascara.common.trackable.TrackableList;
 import io.github.qishr.cascara.common.util.Cascara;
 import io.github.qishr.cascara.common.util.ClassHierarchy;
 import io.github.qishr.cascara.common.util.Classes;
@@ -117,10 +117,10 @@ public class SPLBranch implements SPL {
     protected final Map<String, Object> singletonCache = new ConcurrentHashMap<>();
 
     Set<SPLBranch> visibleLayers = new HashSet<>();
-    final TrackableArray<ServiceMetadata> visibleProviders = new TrackableArray<>();
-    private final TrackableArray<ServiceMetadata> declaredProviders = new TrackableArray<>();
+    final TrackableList<ServiceMetadata> visibleProviders = new TrackableList<>();
+    private final TrackableList<ServiceMetadata> declaredProviders = new TrackableList<>();
 
-    protected TrackableArray<String> modules = new TrackableArray<>();
+    protected TrackableList<String> modules = new TrackableList<>();
 
     protected SPLBranch() { }
 
@@ -131,15 +131,15 @@ public class SPLBranch implements SPL {
     @Override
     public String getName() { return name; }
 
-    public TrackableArray<String> getModules() {
+    public TrackableList<String> getModules() {
         return modules;
     }
 
-    public TrackableArray<ServiceMetadata> getDeclaredProviders() {
+    public TrackableList<ServiceMetadata> getDeclaredProviders() {
         return declaredProviders;
     }
 
-    public TrackableArray<ServiceMetadata> getVisibleProviders() {
+    public TrackableList<ServiceMetadata> getVisibleProviders() {
         return visibleProviders;
     }
 
@@ -661,7 +661,7 @@ public class SPLBranch implements SPL {
     }
 
     /// Adds a module to the root layer's `moduleToLayers` map and updates
-    /// the `modules` `TrackableArray`
+    /// the `modules` `TrackableList`
     private void addModuleToMap(String moduleName) {
         Set<SPL> layers = rootLayer.moduleToLayers.get(moduleName);
         if (layers == null) {
@@ -675,7 +675,7 @@ public class SPLBranch implements SPL {
     }
 
     /// Removes a module from the root layer's `moduleToLayers` map and updates
-    /// the `modules` `TrackableArray`
+    /// the `modules` `TrackableList`
     private void removeModuleFromMap(String moduleName) {
         Set<SPL> layers = rootLayer.moduleToLayers.get(moduleName);
         if (layers != null) {

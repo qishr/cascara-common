@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.qishr.cascara.common.text.StringUtils;
 import io.github.qishr.cascara.common.text.StringUtils.Case;
 
 public class StringUtilsTests {

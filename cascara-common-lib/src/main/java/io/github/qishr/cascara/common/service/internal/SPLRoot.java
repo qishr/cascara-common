@@ -47,7 +47,6 @@ import java.util.Set;
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.diagnostic.format.LogFormatConfig;
-import io.github.qishr.cascara.common.diagnostic.report.GlobalReporter;
 import io.github.qishr.cascara.common.diagnostic.report.ReporterConfig;
 import io.github.qishr.cascara.common.i18n.I18nConfig;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableUnsupportedOperationException;
@@ -66,7 +65,6 @@ import io.github.qishr.cascara.common.util.JreUtils;
 import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
 
 public class SPLRoot extends SPLBranch {
-    // private static final Properties EMPTY_PROPERTIES = new Properties();
     private static final String NL = "\n";
 
     private static SignaturePolicy signaturePolicy;
@@ -275,8 +273,6 @@ public class SPLRoot extends SPLBranch {
             displayPaths(writer, "Class Path", System.getProperty("java.class.path") + NL);
 
             writer.write("  Console: " + JreUtils.isRunningInTerminal() + NL);
-            // REPORTER.debug("  Eclipse: " + JreUtils.isRunningViaEclipse());
-            // REPORTER.debug("  Gradle: " + JreUtils.isRunningViaGradle());
 
             writer.write("Cascara Config:" + NL);
             for (Setting s : Cascara.get().getAppliedSettings()) {

@@ -38,25 +38,25 @@ import java.util.*;
 
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
-import io.github.qishr.cascara.common.trackable.tracker.ArrayChangeTracker;
-import io.github.qishr.cascara.common.trackable.tracker.ArrayTracker;
+import io.github.qishr.cascara.common.trackable.tracker.ListChangeTracker;
+import io.github.qishr.cascara.common.trackable.tracker.ListTracker;
 
 @Experimental
-public class TrackableArray<E> extends AbstractTrackable implements List<E>, RandomAccess {
+public class TrackableList<E> extends AbstractTrackable implements List<E>, RandomAccess {
 
     private final ArrayList<E> backing = new ArrayList<>();
-    private final ArrayList<ArrayTracker<E>> arrayListeners = new ArrayList<>();
+    private final ArrayList<ListTracker<E>> arrayListeners = new ArrayList<>();
 
-    public void addArrayListener(ArrayTracker<E> l) {
+    public void addArrayListener(ListTracker<E> l) {
         if (!arrayListeners.contains(l)) arrayListeners.add(l);
     }
 
-    public void removeArrayListener(ArrayTracker<E> l) {
+    public void removeArrayListener(ListTracker<E> l) {
         arrayListeners.remove(l);
     }
 
-    private void fireChange(ArrayChangeTracker<E> change) {
-        for (ArrayTracker<E> l : arrayListeners)
+    private void fireChange(ListChangeTracker<E> change) {
+        for (ListTracker<E> l : arrayListeners)
             l.onChanged(this, change);
         invalidate(); // inherited from AbstractTrackable
     }
@@ -84,7 +84,7 @@ public class TrackableArray<E> extends AbstractTrackable implements List<E>, Ran
             @Override public void remove() {
                 E old = backing.get(index);
                 it.remove();
-                fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.REMOVE, index, old, null));
+                fireChange(new ListChangeTracker<>(ListChangeTracker.Type.REMOVE, index, old, null));
             }
         };
     }
@@ -96,14 +96,14 @@ public class TrackableArray<E> extends AbstractTrackable implements List<E>, Ran
     public boolean add(E e) {
         int idx = backing.size();
         boolean r = backing.add(e);
-        if (r) fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.ADD, idx, null, e));
+        if (r) fireChange(new ListChangeTracker<>(ListChangeTracker.Type.ADD, idx, null, e));
         return r;
     }
 
     @Override
     public void add(int index, E element) {
         backing.add(index, element);
-        fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.ADD, index, null, element));
+        fireChange(new ListChangeTracker<>(ListChangeTracker.Type.ADD, index, null, element));
     }
 
     @Override
@@ -111,21 +111,21 @@ public class TrackableArray<E> extends AbstractTrackable implements List<E>, Ran
         int idx = backing.indexOf(o);
         if (idx < 0) return false;
         E old = backing.remove(idx);
-        fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.REMOVE, idx, old, null));
+        fireChange(new ListChangeTracker<>(ListChangeTracker.Type.REMOVE, idx, old, null));
         return true;
     }
 
     @Override
     public E remove(int index) {
         E old = backing.remove(index);
-        fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.REMOVE, index, old, null));
+        fireChange(new ListChangeTracker<>(ListChangeTracker.Type.REMOVE, index, old, null));
         return old;
     }
 
     @Override
     public E set(int index, E element) {
         E old = backing.set(index, element);
-        fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.SET, index, old, element));
+        fireChange(new ListChangeTracker<>(ListChangeTracker.Type.SET, index, old, element));
         return old;
     }
 
@@ -136,34 +136,34 @@ public class TrackableArray<E> extends AbstractTrackable implements List<E>, Ran
     public boolean addAll(Collection<? extends E> c) {
         int start = backing.size();
         boolean r = backing.addAll(c);
-        if (r) fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.ADD, start, null, null));
+        if (r) fireChange(new ListChangeTracker<>(ListChangeTracker.Type.ADD, start, null, null));
         return r;
     }
 
     @Override
     public boolean addAll(int index, Collection<? extends E> c) {
         boolean r = backing.addAll(index, c);
-        if (r) fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.ADD, index, null, null));
+        if (r) fireChange(new ListChangeTracker<>(ListChangeTracker.Type.ADD, index, null, null));
         return r;
     }
 
     public void setAll(Collection<? extends E> c) {
         backing.clear();
         backing.addAll(c);
-        fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.SET, 0, null, null));
+        fireChange(new ListChangeTracker<>(ListChangeTracker.Type.SET, 0, null, null));
     }
 
     @Override
     public boolean removeAll(Collection<?> c) {
         boolean r = backing.removeAll(c);
-        if (r) fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.REMOVE, -1, null, null));
+        if (r) fireChange(new ListChangeTracker<>(ListChangeTracker.Type.REMOVE, -1, null, null));
         return r;
     }
 
     @Override
     public boolean retainAll(Collection<?> c) {
         boolean r = backing.retainAll(c);
-        if (r) fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.REMOVE, -1, null, null));
+        if (r) fireChange(new ListChangeTracker<>(ListChangeTracker.Type.REMOVE, -1, null, null));
         return r;
     }
 
@@ -171,7 +171,7 @@ public class TrackableArray<E> extends AbstractTrackable implements List<E>, Ran
     public void clear() {
         if (!backing.isEmpty()) {
             backing.clear();
-            fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.CLEAR, -1, null, null));
+            fireChange(new ListChangeTracker<>(ListChangeTracker.Type.CLEAR, -1, null, null));
         }
     }
 
@@ -205,7 +205,7 @@ public class TrackableArray<E> extends AbstractTrackable implements List<E>, Ran
                 int idx = previousIndex();
                 E old = backing.get(idx);
                 it.remove();
-                fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.REMOVE, idx, old, null));
+                fireChange(new ListChangeTracker<>(ListChangeTracker.Type.REMOVE, idx, old, null));
             }
 
             @Override
@@ -213,14 +213,14 @@ public class TrackableArray<E> extends AbstractTrackable implements List<E>, Ran
                 int idx = previousIndex();
                 E old = backing.get(idx);
                 it.set(e);
-                fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.SET, idx, old, e));
+                fireChange(new ListChangeTracker<>(ListChangeTracker.Type.SET, idx, old, e));
             }
 
             @Override
             public void add(E e) {
                 int idx = nextIndex();
                 it.add(e);
-                fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.ADD, idx, null, e));
+                fireChange(new ListChangeTracker<>(ListChangeTracker.Type.ADD, idx, null, e));
             }
         };
     }
@@ -238,7 +238,7 @@ public class TrackableArray<E> extends AbstractTrackable implements List<E>, Ran
             public E set(int index, E element) {
                 int real = fromIndex + index;
                 E old = backing.set(real, element);
-                fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.SET, real, old, element));
+                fireChange(new ListChangeTracker<>(ListChangeTracker.Type.SET, real, old, element));
                 return old;
             }
 
@@ -246,14 +246,14 @@ public class TrackableArray<E> extends AbstractTrackable implements List<E>, Ran
             public void add(int index, E element) {
                 int real = fromIndex + index;
                 backing.add(real, element);
-                fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.ADD, real, null, element));
+                fireChange(new ListChangeTracker<>(ListChangeTracker.Type.ADD, real, null, element));
             }
 
             @Override
             public E remove(int index) {
                 int real = fromIndex + index;
                 E old = backing.remove(real);
-                fireChange(new ArrayChangeTracker<>(ArrayChangeTracker.Type.REMOVE, real, old, null));
+                fireChange(new ListChangeTracker<>(ListChangeTracker.Type.REMOVE, real, old, null));
                 return old;
             }
         };
@@ -264,7 +264,7 @@ public class TrackableArray<E> extends AbstractTrackable implements List<E>, Ran
     //
     @Override public boolean equals(Object o) {
         if (o == this) return true;
-        if (!(o instanceof TrackableArray<?> other)) return false;
+        if (!(o instanceof TrackableList<?> other)) return false;
         return backing.equals(other.backing);
     }
 

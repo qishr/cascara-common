@@ -34,9 +34,9 @@
 
 package io.github.qishr.cascara.common.trackable.tracker;
 
-import io.github.qishr.cascara.common.trackable.TrackableArray;
+import io.github.qishr.cascara.common.trackable.TrackableList;
 
 @FunctionalInterface
-public interface ArrayTracker<E> {
-    void onChanged(TrackableArray<E> array, ArrayChangeTracker<E> change);
+public interface ListTracker<E> {
+    void onChanged(TrackableList<E> array, ListChangeTracker<E> change);
 }

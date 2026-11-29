@@ -80,7 +80,7 @@ public class TrackableObject extends AbstractTrackable implements TrackableTabul
         Map<String,Object> values = new HashMap<>();
         for (Map.Entry<String,Trackable> entry : map.entrySet()) {
 
-            if (entry.getValue() instanceof TrackableArray list) {
+            if (entry.getValue() instanceof TrackableList list) {
                 values.put(entry.getKey(), list);
             } else if (entry.getValue() instanceof TrackableProperty property) {
                 values.put(entry.getKey(), property.getValue());
@@ -98,7 +98,7 @@ public class TrackableObject extends AbstractTrackable implements TrackableTabul
         int i = 0;
         for (Trackable trackable : map.values()) {
 
-            if (trackable instanceof TrackableArray) {
+            if (trackable instanceof TrackableList) {
                 // For TrackbleList, we simply return it
                 r[i] = trackable;
             } else if (trackable instanceof TrackableProperty property) {
@@ -142,8 +142,8 @@ public class TrackableObject extends AbstractTrackable implements TrackableTabul
     // Values
     //
 
-    public final TrackableArray<?> getTrackableArray(String key) {
-        if (map.get(key) instanceof TrackableArray list) {
+    public final TrackableList<?> getTrackableList(String key) {
+        if (map.get(key) instanceof TrackableList list) {
             return list;
         }
         return null;
@@ -176,7 +176,7 @@ public class TrackableObject extends AbstractTrackable implements TrackableTabul
     private Object internalGet(String key) {
         Trackable trackable = getTrackable(key);
 
-        if (trackable instanceof TrackableArray list) {
+        if (trackable instanceof TrackableList list) {
             return list;
         } else if (trackable instanceof TrackableProperty property) {
             return property.getValue();
@@ -225,7 +225,7 @@ public class TrackableObject extends AbstractTrackable implements TrackableTabul
             // TODO: create and add to map
         }
 
-        if(trackable instanceof TrackableArray<?> list) {
+        if(trackable instanceof TrackableList<?> list) {
             if (value instanceof Collection collection) {
                 list.setAll(collection);
             } else {

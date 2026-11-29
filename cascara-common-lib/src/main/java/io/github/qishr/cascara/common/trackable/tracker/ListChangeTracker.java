@@ -34,7 +34,7 @@
 
 package io.github.qishr.cascara.common.trackable.tracker;
 
-public final class ArrayChangeTracker<E> {
+public final class ListChangeTracker<E> {
     public enum Type { ADD, REMOVE, SET, CLEAR }
 
     private final Type type;
@@ -42,7 +42,7 @@ public final class ArrayChangeTracker<E> {
     private final E oldValue;
     private final E newValue;
 
-    public ArrayChangeTracker(Type type, int index, E oldValue, E newValue) {
+    public ListChangeTracker(Type type, int index, E oldValue, E newValue) {
         this.type = type;
         this.index = index;
         this.oldValue = oldValue;

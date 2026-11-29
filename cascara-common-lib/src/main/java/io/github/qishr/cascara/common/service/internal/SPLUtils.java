@@ -44,7 +44,7 @@ import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.service.ServiceException;
 import io.github.qishr.cascara.common.service.ServiceMetadata;
 import io.github.qishr.cascara.common.service.ServiceProvider;
-import io.github.qishr.cascara.common.trackable.TrackableArray;
+import io.github.qishr.cascara.common.trackable.TrackableList;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 
 public class SPLUtils {
@@ -124,12 +124,9 @@ public class SPLUtils {
         try {
             return (T) ReflectionUtils.createInstance(providerClass);
         } catch (InstantiationException e) {
-            // e.printStackTrace();
             throw new ServiceException(
                 e, ServiceMessage.FAILED_TO_INSTANTIATE_CLASS,
-                // providerClass.getName(),
                 e.getMessage()
-                // e.getCause().getClass().getSimpleName()
             );
         }
     }
@@ -198,7 +195,7 @@ public class SPLUtils {
         return merged;
     }
 
-    public static void diffAndApply(TrackableArray<ServiceMetadata> oldArray, Set<ServiceMetadata> newList) {
+    public static void diffAndApply(TrackableList<ServiceMetadata> oldArray, Set<ServiceMetadata> newList) {
         Set<ServiceMetadata> removed = subtract(oldArray, newList);
         Set<ServiceMetadata> added = subtract(newList, oldArray);
 
@@ -211,7 +208,7 @@ public class SPLUtils {
         }
     }
 
-    public static Set<ServiceMetadata> subtract(TrackableArray<ServiceMetadata> from, Set<ServiceMetadata> items) {
+    public static Set<ServiceMetadata> subtract(TrackableList<ServiceMetadata> from, Set<ServiceMetadata> items) {
         Set<ServiceMetadata> result = new HashSet<>();
         for (ServiceMetadata item : from) {
             if (!items.contains(item)) {
@@ -221,7 +218,7 @@ public class SPLUtils {
         return result;
     }
 
-    public static Set<ServiceMetadata> subtract(Set<ServiceMetadata> from,  TrackableArray<ServiceMetadata> items) {
+    public static Set<ServiceMetadata> subtract(Set<ServiceMetadata> from,  TrackableList<ServiceMetadata> items) {
         Set<ServiceMetadata> result = new HashSet<>();
         for (ServiceMetadata item : from) {
             if (!items.contains(item)) {
