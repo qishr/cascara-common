@@ -131,7 +131,7 @@ public class Cascara extends Config {
     public static Cascara get(Path homePath) {
         if (initialized.compareAndSet(false, true)) {
             apiSpecifiedHome = homePath;
-            return get(Cascara.class, null, null, homePath.getFileSystem());
+            return get(Cascara.class, null, homePath.getFileSystem());
         } else {
             throw new LocalizableIllegalStateException(GenericMessage.CASCARA_CONFIG_ALREADY_INIT);
         }

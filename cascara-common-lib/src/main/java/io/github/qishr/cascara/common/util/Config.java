@@ -63,8 +63,8 @@ import io.github.qishr.cascara.common.diagnostic.message.DiagnosticMessage;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.exception.ConfigException;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableIllegalArgumentException;
+import io.github.qishr.cascara.common.i18n.exception.LocalizableIllegalStateException;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableRuntimeException;
-import io.github.qishr.cascara.common.i18n.exception.LocalizableUnsupportedOperationException;
 import io.github.qishr.cascara.common.lang.diagnostic.LangMessage;
 import io.github.qishr.cascara.common.property.Properties;
 import io.github.qishr.cascara.common.property.Property;
@@ -96,15 +96,22 @@ public abstract class Config {
         return get(configClass, null, properties, null);
     }
 
+    protected static <T extends Config> T get(Class<T> configClass, FileSystem fs) {
+        return get(configClass, null, null, fs);
+    }
+
+    protected static <T extends Config> T get(Class<T> configClass, InputStream properties, FileSystem fs) {
+        return get(configClass, null, properties, fs);
+    }
+
     @SuppressWarnings("unchecked")
-    protected static <T extends Config> T get(Class<T> configClass, Path file, InputStream stream, FileSystem fs) {
+    private static <T extends Config> T get(Class<T> configClass, Path file, InputStream stream, FileSystem fs) {
         T instance = (T) INSTANCES.computeIfAbsent(configClass, c -> {
             try {
                 T newInstance = ReflectionUtils.createInstance(configClass);
 
-                Config base = newInstance;
-                base.suppliedProperties = file;
-                base.suppliedStream = stream;
+                ((Config)newInstance).suppliedProperties = file;
+                ((Config)newInstance).suppliedStream = stream;
 
                 if (fs != null) {
                     Config.fileSystem = fs;
@@ -115,19 +122,19 @@ public abstract class Config {
                 throw new ConfigException(e, GenericMessage.CONFIG_LOAD_FAILED, configClass.getName());
             }
         });
-        instance.ensureInitialized();
+        ((Config)instance).ensureInitialized();
         return instance;
     }
 
-    protected void ensureInitialized() {
+    private void ensureInitialized() {
         if (initialized.compareAndSet(false, true)) {
             init();
         }
     }
 
-    protected static void setFileSystem(FileSystem fs) {
+    static void setFileSystem(FileSystem fs) {
         if (fileSystem != null) {
-            throw new LocalizableUnsupportedOperationException(GenericMessage.CONFIG_FS_ALREADY_SET);
+            throw new LocalizableIllegalStateException(GenericMessage.CONFIG_FS_ALREADY_SET);
         }
         Config.fileSystem = fs;
     }
@@ -155,7 +162,7 @@ public abstract class Config {
     }
 
     @SuppressWarnings("unchecked")
-    protected void init() {
+    void init() {
         ConfigNamespace ns = getClass().getAnnotation(ConfigNamespace.class);
         if (ns != null) {
             namespace = ns.value();

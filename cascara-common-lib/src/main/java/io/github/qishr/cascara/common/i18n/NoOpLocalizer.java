@@ -53,12 +53,10 @@ public class NoOpLocalizer extends Localizer {
     }
 
     public String format(LocalizableMessage message, Object... details) {
-        // System.out.println("NoOpLocalizer: format: " + message.getFormat());
         return MessageFormat.format(get(message), details);
     }
 
     public String formatException(LocalizableMessage message, Object... details) {
-        // System.out.println("NoOpLocalizer: formatException: " + message.getFormat());
         return MessageFormat.format(get(message), details);
     }
 
