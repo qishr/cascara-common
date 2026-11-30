@@ -23,6 +23,7 @@ import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.diagnostic.format.LogFormatConfig;
 import io.github.qishr.cascara.common.diagnostic.report.GlobalReporter;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
+import io.github.qishr.cascara.common.diagnostic.log.ConsoleLogger;
 import io.github.qishr.cascara.common.diagnostic.log.TimeSequencedAggregatorLogger;
 import io.github.qishr.cascara.common.exec.JvmConfig;
 import io.github.qishr.cascara.common.exec.JvmProcess;
@@ -32,7 +33,7 @@ import io.github.qishr.cascara.common.exec.ipc.IpcServer;
 import io.github.qishr.cascara.common.lang.processor.Serializer;
 import io.github.qishr.cascara.common.lang.processor.ProcessorFactory;
 import io.github.qishr.cascara.common.service.SPL;
-import io.github.qishr.cascara.logging.log4j.Log4jLogger;
+// import io.github.qishr.cascara.logging.log4j.Log4jLogger;
 import io.github.qishr.cascara.test.common.jar.SyntheticJar;
 import io.github.qishr.cascara.test.common.util.TestCascara;
 import integration.test.fixtures.beans.SPLStatusMBean;
@@ -176,7 +177,10 @@ public class SplJmxTest extends JmxTestBase {
         try (TestCascara cascara = new TestCascara()) {
             // TODO: Make this configurable at *TestBase level
             // Configurator.setLevel("integration.test", org.apache.logging.log4j.Level.DEBUG);
-            TimeSequencedAggregatorLogger aggregator = new TimeSequencedAggregatorLogger(new Log4jLogger(), 800);
+
+            // TimeSequencedAggregatorLogger aggregator = new TimeSequencedAggregatorLogger(new Log4jLogger(), 800);
+            TimeSequencedAggregatorLogger aggregator = new TimeSequencedAggregatorLogger(new ConsoleLogger(), 800);
+
             GlobalReporter.get().addLogger(aggregator);
             GlobalReporter.get().setConsoleOutputEnabled(false);
 

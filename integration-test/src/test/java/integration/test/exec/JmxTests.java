@@ -9,7 +9,7 @@ import javax.management.MBeanServerConnection;
 import javax.management.remote.JMXConnector;
 import javax.management.remote.JMXServiceURL;
 
-import org.apache.logging.log4j.core.config.Configurator;
+// import org.apache.logging.log4j.core.config.Configurator;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
@@ -26,7 +26,7 @@ import io.github.qishr.cascara.common.exec.ipc.IpcException;
 import io.github.qishr.cascara.common.exec.ipc.IpcServer;
 import io.github.qishr.cascara.common.lang.processor.ProcessorFactory;
 import io.github.qishr.cascara.common.lang.processor.Serializer;
-import io.github.qishr.cascara.logging.log4j.Log4jLogger;
+// import io.github.qishr.cascara.logging.log4j.Log4jLogger;
 import io.github.qishr.cascara.test.common.util.TestCascara;
 
 @Isolated
@@ -38,9 +38,9 @@ public class JmxTests extends JmxTestBase {
     @Test
     void test_JMX() throws Throwable {
         try (TestCascara cascara = new TestCascara()) {
-            Configurator.setLevel("integration.test", org.apache.logging.log4j.Level.DEBUG);
-            GlobalReporter.get().addLogger(new Log4jLogger());
-            GlobalReporter.get().setConsoleOutputEnabled(false);
+            // Configurator.setLevel("integration.test", org.apache.logging.log4j.Level.DEBUG);
+            // GlobalReporter.get().addLogger(new Log4jLogger());
+            // GlobalReporter.get().setConsoleOutputEnabled(false);
 
             Serializer<?> serializer = ProcessorFactory.system().createSerializer("application/json");
             String json = serializer.toString("hello-isolated-world");

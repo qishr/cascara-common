@@ -40,9 +40,9 @@ module integration.test {
     requires java.rmi;
     requires cascara.lang.json;
 
-    // Logging
-    requires cascara.logging.log4j;
-    requires org.apache.logging.log4j.core;
+    // // Logging
+    // requires cascara.logging.log4j;
+    // requires org.apache.logging.log4j.core;
 
     // Test
     requires org.junit.jupiter.api;
