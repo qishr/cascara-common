@@ -95,6 +95,10 @@ public class Cascara extends Config {
 
     private String activeVersionString;
 
+    // Cached
+    private SemVer version;
+    private SemVer commonVersion;
+
     protected Cascara() {
         // The default physicalHome
         String userHome = System.getProperty("user.home");
@@ -220,21 +224,27 @@ public class Cascara extends Config {
     }
 
     public SemVer getVersion() {
-        try {
-            JarManifest manifest = JarManifest.parse(JreUtils.getResourceAsString(Cascara.class, "/META-INF/MANIFEST.MF"));
-            return new SemVer(manifest.getString("Cascara-Version", "0.0.0"));
-        } catch (IOException e) {
-            return new SemVer("0.0.0");
+        if (version == null) {
+            try {
+                JarManifest manifest = JarManifest.parse(JreUtils.getResourceAsString(Cascara.class, "/META-INF/MANIFEST.MF"));
+                version = new SemVer(manifest.getString("Cascara-Version", "0.0.0"));
+            } catch (IOException e) {
+                version = new SemVer("0.0.0");
+            }
         }
+        return version;
     }
 
     public SemVer getCommonVersion() {
-        try {
-            JarManifest manifest = JarManifest.parse(JreUtils.getResourceAsString(Cascara.class, "/META-INF/MANIFEST.MF"));
-            return new SemVer(manifest.getString("Implementation-Version", "0.0.0"));
-        } catch (IOException e) {
-            return new SemVer("0.0.0");
+        if (commonVersion == null) {
+            try {
+                JarManifest manifest = JarManifest.parse(JreUtils.getResourceAsString(Cascara.class, "/META-INF/MANIFEST.MF"));
+                commonVersion = new SemVer(manifest.getString("Implementation-Version", "0.0.0"));
+            } catch (IOException e) {
+                commonVersion = new SemVer("0.0.0");
+            }
         }
+        return commonVersion;
     }
 
     @Nullable
