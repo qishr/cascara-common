@@ -100,7 +100,7 @@ public class ColorUtils {
             (int) (rgba.getRed()),
             (int) (rgba.getGreen()),
             (int) (rgba.getBlue()),
-            (int) (rgba.getAlpha())
+            (int) (rgba.getAlpha() * 255)
         );
         return hex;
     }
