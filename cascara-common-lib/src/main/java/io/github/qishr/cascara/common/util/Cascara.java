@@ -36,6 +36,7 @@ package io.github.qishr.cascara.common.util;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileSystem;
@@ -60,7 +61,6 @@ import io.github.qishr.cascara.common.semver.SemVerException;
 
 @ConfigNamespace("cascara")
 public class Cascara extends Config {
-
     private static final AtomicBoolean initialized = new AtomicBoolean(false);
 
     @ConfigSetting(name = "home")
@@ -118,7 +118,9 @@ public class Cascara extends Config {
             physicalHome = homePath.toString();
         }
 
-        cascaraPropertiesPath = getSharedPath().resolve(CASCARA_PROPERTIES).toString();
+        cascaraPropertiesPath = suppliedStream == null
+            ? getSharedPath().resolve(CASCARA_PROPERTIES).toString()
+            : "";
         splPropertiesPath = getActiveVersionPath().resolve(SPL_PROPRTTIES).toString();
 
         super.init();
@@ -128,10 +130,28 @@ public class Cascara extends Config {
         return initialized.get();
     }
 
-    public static Cascara get(Path homePath) {
+    public static Cascara initializeHome(Path homePath) {
         if (initialized.compareAndSet(false, true)) {
             apiSpecifiedHome = homePath;
-            return get(Cascara.class, null, homePath.getFileSystem());
+            return get(
+                Cascara.class,
+                null, // no properties input stream specified
+                homePath.getFileSystem(),
+                false // entries are not prefixed with "cascara".
+            );
+        } else {
+            throw new LocalizableIllegalStateException(GenericMessage.CASCARA_CONFIG_ALREADY_INIT);
+        }
+    }
+
+    public static Cascara initializeProperties(InputStream properties) {
+        if (initialized.compareAndSet(false, true)) {
+            return get(
+                Cascara.class,
+                properties,
+                null,
+                true // entries will be prefixed with "cascara."
+            );
         } else {
             throw new LocalizableIllegalStateException(GenericMessage.CASCARA_CONFIG_ALREADY_INIT);
         }

@@ -78,40 +78,33 @@ public abstract class Config {
 
     private final AtomicBoolean initialized = new AtomicBoolean(false);
     private Class<? extends Config> baseClass;
-    private String namespace = "";
+    private boolean explicitNamespace = false;
+    private String declaredNamespace = "";
+    private String effectiveNamespace = "";
     private Map<String,ConfigField> configFields;
     private Properties settings;
     private Properties appliedSettings;
     private Path propertiesPath;
-    private Path suppliedProperties;
-    private InputStream suppliedStream;
+    InputStream suppliedStream;
 
     protected Config() {}
 
     protected static <T extends Config> T get(Class<T> configClass) {
-        return get(configClass, null, null, null);
+        return get(configClass, null, null, false);
     }
 
     protected static <T extends Config> T get(Class<T> configClass, InputStream properties) {
-        return get(configClass, null, properties, null);
-    }
-
-    protected static <T extends Config> T get(Class<T> configClass, FileSystem fs) {
-        return get(configClass, null, null, fs);
-    }
-
-    protected static <T extends Config> T get(Class<T> configClass, InputStream properties, FileSystem fs) {
-        return get(configClass, null, properties, fs);
+        return get(configClass, properties, null, false);
     }
 
     @SuppressWarnings("unchecked")
-    private static <T extends Config> T get(Class<T> configClass, Path file, InputStream stream, FileSystem fs) {
+    static <T extends Config> T get(Class<T> configClass, InputStream stream, FileSystem fs, boolean explicitNamespace) {
         T instance = (T) INSTANCES.computeIfAbsent(configClass, c -> {
             try {
                 T newInstance = ReflectionUtils.createInstance(configClass);
 
-                ((Config)newInstance).suppliedProperties = file;
                 ((Config)newInstance).suppliedStream = stream;
+                ((Config)newInstance).explicitNamespace = explicitNamespace;
 
                 if (fs != null) {
                     Config.fileSystem = fs;
@@ -145,8 +138,8 @@ public abstract class Config {
         Config.fileSystem = null;
     }
 
-    public String getNamespace() {
-        return namespace;
+    public String getEffectiveNamespace() {
+        return declaredNamespace;
     }
 
     public Path getPropertiesPath() {
@@ -165,7 +158,10 @@ public abstract class Config {
     void init() {
         ConfigNamespace ns = getClass().getAnnotation(ConfigNamespace.class);
         if (ns != null) {
-            namespace = ns.value();
+            declaredNamespace = ns.value();
+            effectiveNamespace = explicitNamespace
+                ? ""
+                : declaredNamespace;
         }
 
         ConfigExtends baseNs = getClass().getAnnotation(ConfigExtends.class);
@@ -184,11 +180,8 @@ public abstract class Config {
         collectConfigFields(configFields);
 
         // 2. Load from namespace properties supplied via API
-        if (suppliedProperties != null) {
-            mergePropertiesFile(suppliedProperties, namespace);
-        }
         if (suppliedStream != null) {
-            mergePropertiesStream(suppliedStream, namespace);
+            mergePropertiesStream(suppliedStream, effectiveNamespace);
         }
 
         // 3. Load from base properties file
@@ -207,12 +200,12 @@ public abstract class Config {
             propertiesPath = getPropertiesPath();
         }
         if (propertiesPath != null) {
-            mergePropertiesFile(propertiesPath, namespace);
+            mergePropertiesFile(propertiesPath, effectiveNamespace);
         }
 
         // 5. Load from system properties
         System.getProperties().forEach((k,v) -> {
-            if (namespace.isEmpty() || k.toString().startsWith(namespace)) {
+            if (effectiveNamespace.isEmpty() || k.toString().startsWith(effectiveNamespace)) {
                 if (v != null && v instanceof String value) {
                     String name = k.toString();
                     if (include(name, Source.SYSTEM_PROPERTY)) {
@@ -293,7 +286,7 @@ public abstract class Config {
 
     private void mergeProperties(Properties properties, String namespace, Source source, Path propertiesPath) {
         for (Property<?> prop : properties) {
-            String qualifiedName = namespace == null
+            String qualifiedName = namespace.isEmpty()
                 ? prop.getName()
                 : namespace + "." + prop.getName();
             Setting setting = new Setting(qualifiedName, prop.asString(), source, propertiesPath);
@@ -319,17 +312,17 @@ public abstract class Config {
             ConfigSetting anno = field.getAnnotation(ConfigSetting.class);
 
             String propName =
-                (namespace.isEmpty()
+                (effectiveNamespace.isEmpty()
                     ? ""
-                    : namespace + ".") +
+                    : effectiveNamespace + ".") +
                 (anno.name().isEmpty()
                     ? StringUtils.toKebabCase(field.getName())
                     : anno.name());
 
             String envName =
-                (namespace.isEmpty()
+                (effectiveNamespace.isEmpty()
                     ? ""
-                    : StringUtils.toSnakeCase(namespace).toUpperCase(Locale.ROOT) + "_") +
+                    : StringUtils.toSnakeCase(effectiveNamespace).toUpperCase(Locale.ROOT) + "_") +
                 (anno.name().isEmpty()
                     ? StringUtils.toSnakeCase(field.getName())
                     : StringUtils.toSnakeCase(anno.name())).toUpperCase(Locale.ROOT);
@@ -593,9 +586,9 @@ public abstract class Config {
     }
 
     private Path getPropertiesPathInternal() {
-        String fileName = namespace.isEmpty()
+        String fileName = effectiveNamespace.isEmpty()
             ? "cascara"
-            : namespace;
+            : effectiveNamespace;
         String envName = StringUtils.toSnakeCase(fileName).toUpperCase(Locale.ROOT) + "_PROPERTIES";
         String propName = fileName + ".properties";
 

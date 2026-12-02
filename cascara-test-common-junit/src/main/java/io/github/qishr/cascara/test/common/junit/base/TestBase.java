@@ -31,7 +31,7 @@ public abstract class TestBase extends Base {
             }
         } else {
             homePath = tempDir.resolve(".cascara");
-            cascara = Cascara.get(homePath);
+            cascara = Cascara.initializeHome(homePath);
         }
 
         sharedPath = cascara.getSharedPath();

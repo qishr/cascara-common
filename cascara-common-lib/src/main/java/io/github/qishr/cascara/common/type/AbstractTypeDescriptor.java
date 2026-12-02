@@ -47,7 +47,6 @@ public abstract class AbstractTypeDescriptor<T> implements TypeDescriptor<T> {
     private PrimitiveType schemaType;
 
     protected AbstractTypeDescriptor(Class<T> jvmType, PrimitiveType schemaType) {
-        // this(jvmType.getName(), schemaType);
         this.jvmType = jvmType;
         this.schemaType = schemaType;
         properties.set(ProviderProperty.JVM_TYPE, jvmType.getName());

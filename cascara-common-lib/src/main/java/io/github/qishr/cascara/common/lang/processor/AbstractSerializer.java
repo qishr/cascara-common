@@ -86,7 +86,7 @@ import io.github.qishr.cascara.common.lang.util.LanguageConfig;
 import io.github.qishr.cascara.common.lang.util.QuoteStyle;
 import io.github.qishr.cascara.common.property.Properties;
 import io.github.qishr.cascara.common.service.ServiceProviderFactory;
-import io.github.qishr.cascara.common.type.PresentableDescriptor;
+import io.github.qishr.cascara.common.type.PresentationDescriptor;
 import io.github.qishr.cascara.common.type.PrimitiveType;
 import io.github.qishr.cascara.common.type.ScalarDescriptor;
 import io.github.qishr.cascara.common.type.ScalarPresentation;
@@ -243,7 +243,7 @@ public abstract class AbstractSerializer<
                 if (typeDescriptor instanceof ScalarDescriptor descriptor) {
                     Object scalarValue;
                     try {
-                        if (descriptor instanceof PresentableDescriptor multiPresDesc) {
+                        if (descriptor instanceof PresentationDescriptor multiPresDesc) {
                             scalarValue = multiPresDesc.toPrimitive(jvmInstance, jvmType, presentation);
                         } else {
                             scalarValue = descriptor.toPrimitive(jvmInstance, jvmType);
@@ -1146,7 +1146,7 @@ public abstract class AbstractSerializer<
 
         TypeDescriptor<?> typeDescriptor = getTypeDescriptor(valueType);
 
-        if (typeDescriptor instanceof PresentableDescriptor mpsd) {
+        if (typeDescriptor instanceof PresentationDescriptor mpsd) {
             Class<?> presentationClass = mpsd.getPresentationClass();
             if (presentationClass == null) {
                 reporter.warn(LangMessage.NO_PRESENTATION_CLASS, mpsd.getClass().getName());

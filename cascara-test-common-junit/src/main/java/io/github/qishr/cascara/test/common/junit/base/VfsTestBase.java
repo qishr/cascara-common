@@ -50,7 +50,7 @@ public class VfsTestBase extends Base {
                 vfs = FileSystems.newFileSystem(vfsUri, Map.of("create", "true"));
                 homePath = vfs.getPath(VFS_HOME_DIR);
                 Files.createDirectories(homePath);
-                cascara = Cascara.get(homePath);
+                cascara = Cascara.initializeHome(homePath);
                 Files.createDirectories(Cascara.get().getModulePath());
             } catch (IOException e) {
                 throw new TestException(e, "Failed to initialize VFS: " + e.getLocalizedMessage());
