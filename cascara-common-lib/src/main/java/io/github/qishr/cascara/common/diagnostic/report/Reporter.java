@@ -52,6 +52,10 @@ public interface Reporter {
         return GlobalReporter.forClass(clazz);
     }
 
+    static ClassReporter forSource(String source) {
+        return GlobalReporter.forSource(source);
+    }
+
     /// Sets the level of output when logging directly to the console.
     Reporter setLevel(Level level);
 

@@ -49,7 +49,7 @@ import io.github.qishr.cascara.common.util.JreUtils;
 public class MessageLocalizer extends Localizer {
     // DO NOT use Reporter in this class, it would get into an infinite loop.
 
-    private static final String fallbackLanguageTag = "en-US";
+    private static String fallbackLanguageTag = "en-US";
 
     private final TrackableProperty<Locale> activeLocale = new TrackableProperty<>();
 
@@ -65,7 +65,9 @@ public class MessageLocalizer extends Localizer {
         I18nConfig config = I18nConfig.get();
         formatter = new MessageFormatter(this::getPattern, config.localizeExceptions());
 
+        // Load built-in Cascara translations
         registerTranslations(Localizer.class, "/META-INF/fr-FR.properties");
+
         setActiveLanguage(AUTOMATIC);
 
         String languageTagProp = config.getLocale();
@@ -204,8 +206,29 @@ public class MessageLocalizer extends Localizer {
     private String getPattern(String key) {
         String lowerCaseKey = key.toLowerCase();
         Object value = resolveKey(lowerCaseKey, translationsByLanguage.get(activeLanguageTag));
+
+        // If lookup failed, try the fallback language tag
         if (value == null) {
             value = resolveKey(lowerCaseKey, translationsByLanguage.get(fallbackLanguageTag));
+        }
+
+        // If the fallback failed, try to find a similar language tag that works
+        // and set fallbackLanguageTag to it.
+        // TODO: Maybe make this configurable?
+        if (value == null) {
+            int dash = activeLanguageTag.indexOf("-");
+            if (dash > -1) {
+                String prefix = activeLanguageTag.substring(0, dash);
+                for (String candidate : translationsByLanguage.keySet()) {
+                    if (candidate.startsWith(prefix)) {
+                        value = resolveKey(lowerCaseKey, translationsByLanguage.get(candidate));
+                        if (value != null) {
+                            fallbackLanguageTag = candidate;
+                            break;
+                        }
+                    }
+                }
+            }
         }
         return value == null ? null : value.toString().replace("'", "''");
     }

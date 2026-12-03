@@ -41,7 +41,7 @@ import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.lang.ast.MapAstNode;
 import io.github.qishr.cascara.common.lang.diagnostic.LangMessage;
 
-public abstract class AbstractPresentableDescriptor<T,P extends ScalarPresentation<T>> extends AbstractTypeDescriptor<T> implements PresentableDescriptor<T,P> {
+public abstract class AbstractPresentationDescriptor<T,P extends ScalarPresentation<T>> extends AbstractTypeDescriptor<T> implements PresentationDescriptor<T,P> {
     public static final String KEYWORD_FORMAT = "format";
     public static final String KEYWORD_CONTENT_ENCODING = "contentEncoding";
 
@@ -49,11 +49,11 @@ public abstract class AbstractPresentableDescriptor<T,P extends ScalarPresentati
     private final Class<P> presentationClass;
     private final String contentEncoding;
 
-    protected AbstractPresentableDescriptor(Class<T> jvmType, PrimitiveType schemaType, String format, Class<P> presentationClass) {
+    protected AbstractPresentationDescriptor(Class<T> jvmType, PrimitiveType schemaType, String format, Class<P> presentationClass) {
         this(jvmType, schemaType, format, presentationClass, null);
     }
 
-    protected AbstractPresentableDescriptor(Class<T> jvmType, PrimitiveType schemaType, String format, Class<P> presentationClass, String contentEncoding) {
+    protected AbstractPresentationDescriptor(Class<T> jvmType, PrimitiveType schemaType, String format, Class<P> presentationClass, String contentEncoding) {
         super(jvmType, schemaType);
 
         this.format = format;

@@ -91,8 +91,8 @@ module cascara.common {
     exports io.github.qishr.cascara.common.util;
 
     opens io.github.qishr.cascara.common.diagnostic to cascara.schema;
-    opens io.github.qishr.cascara.common.property to cascara.schema;
-    opens io.github.qishr.cascara.common.trackable to cascara.schema;
+    opens io.github.qishr.cascara.common.property;
+    opens io.github.qishr.cascara.common.trackable;
     opens io.github.qishr.cascara.common.util to cascara.schema;
 
     provides io.github.qishr.cascara.common.service.ServiceProvider

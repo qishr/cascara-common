@@ -40,7 +40,7 @@ import java.lang.reflect.Type;
 import io.github.qishr.cascara.common.annotation.Nullable;
 import io.github.qishr.cascara.common.lang.ast.MapAstNode;
 
-public interface PresentableDescriptor<T,P extends ScalarPresentation<?>> extends ScalarDescriptor<T> {
+public interface PresentationDescriptor<T,P extends ScalarPresentation<?>> extends ScalarDescriptor<T> {
     /// Converts the JVM type specified by this TypeDescriptor into a JSON Schema primitive type.
     /// @return One of: null, string, integer (JVM Long), number (JVM Double), boolean.
     @Nullable

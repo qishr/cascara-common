@@ -29,10 +29,6 @@ public class VfsTestBase extends Base {
     private static Path modulePath;
     private static Path tempPath;
 
-    {
-        // init();
-    }
-
     @BeforeAll
     static void init() {
         Cascara cascara;
@@ -50,7 +46,7 @@ public class VfsTestBase extends Base {
                 vfs = FileSystems.newFileSystem(vfsUri, Map.of("create", "true"));
                 homePath = vfs.getPath(VFS_HOME_DIR);
                 Files.createDirectories(homePath);
-                cascara = Cascara.get(homePath);
+                cascara = Cascara.initializeHome(homePath);
                 Files.createDirectories(Cascara.get().getModulePath());
             } catch (IOException e) {
                 throw new TestException(e, "Failed to initialize VFS: " + e.getLocalizedMessage());
@@ -71,17 +67,6 @@ public class VfsTestBase extends Base {
 
     }
 
-    // @BeforeEach
-    // protected void setUp() {
-    //     // This must come after VFS is set up
-    //     super.setUp();
-    // }
-
-    // @AfterEach
-    // protected void tearDown() throws IOException {
-    //     super.tearDown();
-    // }
-
     protected String getPhysicalHomePath() {
         return physicalHome;
     }
@@ -89,8 +74,6 @@ public class VfsTestBase extends Base {
     protected FileSystem getVFS() {
         return vfs;
     }
-
-    //
 
     protected Path getHomePath() {
         return homePath;

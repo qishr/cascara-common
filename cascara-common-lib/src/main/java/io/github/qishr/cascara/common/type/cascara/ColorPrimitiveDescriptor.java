@@ -45,10 +45,10 @@ import io.github.qishr.cascara.common.color.ColorUtils;
 import io.github.qishr.cascara.common.color.HsbaColor;
 import io.github.qishr.cascara.common.color.RgbaColor;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
-import io.github.qishr.cascara.common.type.AbstractPresentableDescriptor;
+import io.github.qishr.cascara.common.type.AbstractPresentationDescriptor;
 import io.github.qishr.cascara.common.type.PrimitiveType;
 
-public class ColorPrimitiveDescriptor extends AbstractPresentableDescriptor<ColorPrimitive,ColorPresentation> {
+public class ColorPrimitiveDescriptor extends AbstractPresentationDescriptor<ColorPrimitive,ColorPresentation> {
     public ColorPrimitiveDescriptor() {
         super(ColorPrimitive.class, PrimitiveType.STRING, "color", ColorPresentation.class);
     }
