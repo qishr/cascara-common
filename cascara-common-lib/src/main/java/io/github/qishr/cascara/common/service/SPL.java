@@ -59,7 +59,8 @@ public interface SPL extends TreeNode<SPL> {
         MODULE_VERSION("moduleVersion"),
         JVM_TYPE("jvmType"),
         TITLE("title"),
-        CONTENT_TYPE("contentType");
+        CONTENT_TYPE("contentType"),
+        PLATFORM("platform");
         @NonNull private final String string;
         ProviderProperty(@NonNull String string) {
             this.string = string;

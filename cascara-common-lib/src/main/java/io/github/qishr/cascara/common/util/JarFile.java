@@ -172,6 +172,19 @@ public class JarFile extends ZipFile {
         return getEntries().stream().map(f -> (JarEntry) new JarFileEntry(f, getVerifier())).toList();
     }
 
+    public List<JarEntry> getJarEntries(String entryName) {
+        return getJarEntries(entryName, true);
+    }
+
+    public List<JarEntry> getJarEntries(String entryName, boolean subDirContents) {
+        try {
+            return listEntries(archivePath, entryName, subDirContents).stream().map(f -> (JarEntry) new JarFileEntry(f, getVerifier())).toList();
+        } catch (IOException e) {
+            // TODO: There should be no IOException
+            return List.of();
+        }
+    }
+
     public InputStream getInputStream(ZipEntry entry) throws IOException {
         if (entry instanceof JarFileEntry jarEntry) {
             verifyEntry(jarEntry);
@@ -292,6 +305,9 @@ public class JarFile extends ZipFile {
     private void extractMavenInfo() {
         mavenProperties = new Properties();
         String mavenPropertiesPath = getPomPropertiesPath();
+        if (mavenPropertiesPath == null) {
+            return;
+        }
         try {
             String mavenPropertiesString = new String(extractFile(mavenPropertiesPath));
             parseProperties(mavenPropertiesString, mavenProperties);
