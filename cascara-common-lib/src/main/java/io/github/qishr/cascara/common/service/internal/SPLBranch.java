@@ -220,6 +220,7 @@ public class SPLBranch implements SPL {
     public ServiceMetadata findProvider(Class<? extends ServiceProvider> serviceType) {
         List<ServiceMetadata> all = internalFindAllProviders(serviceType, null, null);
         ServiceMetadata highestPriorityProvider = getHighestPriority(all);
+        reportResolved(serviceType, null, highestPriorityProvider);
         return highestPriorityProvider;
     }
 
@@ -228,6 +229,7 @@ public class SPLBranch implements SPL {
     public ServiceMetadata findProvider(Class<? extends ServiceProvider> serviceType, Predicate<ServiceMetadata> capabilityPredicate) {
         List<ServiceMetadata> all = internalFindAllProviders(serviceType, capabilityPredicate, null);
         ServiceMetadata highestPriorityProvider = getHighestPriority(all);
+        reportResolved(serviceType, capabilityPredicate, highestPriorityProvider);
         return highestPriorityProvider;
     }
 
@@ -270,7 +272,7 @@ public class SPLBranch implements SPL {
         if (providersByServiceType.get(serviceType) != null) {
             for (ServiceMetadata provider : orderedProviders) {
                 if (serviceType.isAssignableFrom(provider.getType())) {
-                    reportFinding(provider, 0);
+                    reportFound(serviceType, provider);
                     found.add(provider);
                 }
             }
@@ -287,7 +289,7 @@ public class SPLBranch implements SPL {
                 if (serviceType.isAssignableFrom(provider.getType())) {
                     if (capabilityPredicate.test(provider)) {
                         found.add(provider);
-                        reportFinding(provider, 0);
+                        reportFound(serviceType, provider);
                     }
                 }
             }
@@ -320,7 +322,6 @@ public class SPLBranch implements SPL {
             // Order matters here. Singleton should not be in the cache unless it's initialized.
             initializeSingleton(instance);
             singletonCache.put(singletonClassName, instance);
-
             return instance;
         }
     }
@@ -330,15 +331,18 @@ public class SPLBranch implements SPL {
         Class<?> clazz = instance.getClass();
         for (Method method : clazz.getDeclaredMethods()) {
             if (method.isAnnotationPresent(SingletonInitializer.class)) {
+                String classAndMethod = clazz.getName() + "." + method.getName();
                 if (method.getParameterCount() > 0) {
                     throw new ServiceException(
                         ServiceMessage.INVALID_SINGLETON_INITIALIZER,
-                        clazz.getName() + "." + method.getName(), "Method must take zero arguments"
+                        classAndMethod, "Method must take zero arguments"
                     );
                 }
                 try {
+                    REPORTER.trace("Invoking " + classAndMethod);
                     method.setAccessible(true);
                     method.invoke(instance);
+                    REPORTER.trace("Finished " + classAndMethod);
                 } catch (Throwable t) {
                     DiagnosticMessage message = DiagnosticMessage.forException(t);
                     if (message == null) {
@@ -549,7 +553,7 @@ public class SPLBranch implements SPL {
                     }
                 } catch (ClassNotFoundException | NoClassDefFoundError e) {
                     if (isAutoRegistration) {
-                        REPORTER.debug("Class not found: " + className);
+                        REPORTER.trace("Class not found: " + className);
                     } else {
                         registrationFailure("Class not found: " + className, jarPath, e, isAutoRegistration);
                     }
@@ -927,7 +931,7 @@ public class SPLBranch implements SPL {
     }
 
     private List<ServiceMetadata> internalFindAllProviders(Class<? extends ServiceProvider> serviceType, Predicate<ServiceMetadata> capabilityPredicate, SPLBranch previous) {
-        REPORTER.debug("[finding] layer=\"" + name + "\", service=\"" + serviceType.getSimpleName() + "\"");
+        REPORTER.trace("[finding] layer=\"" + name + "\", service=\"" + serviceType.getSimpleName() + "\"");
         List<ServiceMetadata> found = new ArrayList<>();
 
         addAllToList(findProvidersInBranches(serviceType, capabilityPredicate, 0), found);
@@ -951,11 +955,11 @@ public class SPLBranch implements SPL {
                     if (!found.contains(provider)) {
                         if (capabilityPredicate == null) {
                             found.add(provider);
-                            reportFinding(provider, depth);
+                            reportFound(serviceType, provider);
                         } else {
                             if (capabilityPredicate.test(provider)) {
                                 found.add(provider);
-                                reportFinding(provider, depth);
+                                reportFound(serviceType, provider);
                             }
                         }
                     }
@@ -993,9 +997,19 @@ public class SPLBranch implements SPL {
     // Diagnostics
     //
 
-    protected void reportFinding(ServiceMetadata item, int depth) {
-        REPORTER.debug("[found  ] " + "layer=\"" + name + "\", provider=\"" + item.getType().getName() + "\"" +
-            (item.getJarPath() == null ? "" : ", jar=\"" + item.getJarPath() + "\""));
+    protected void reportFound(Class<? extends ServiceProvider> serviceType, ServiceMetadata provider) {
+        REPORTER.trace("Found " + serviceType.getSimpleName() + ": layer=\"" + name + "\", provider=\"" + provider.getType().getName() + "\"" +
+            (provider.getJarPath() == null ? "" : ", jar=\"" + provider.getJarPath() + "\""));
+    }
+
+    protected void reportResolved(Class<? extends ServiceProvider> serviceType, Predicate<ServiceMetadata> capabilityPredicate, ServiceMetadata provider) {
+        // TODO: A way of getting query from predicate, and report it
+        if (provider == null) {
+            REPORTER.trace("Unresolved " + serviceType.getSimpleName());
+        } else {
+            REPORTER.debug("Resolved " + serviceType.getSimpleName() + ": layer=\"" + name + "\", provider=\"" + provider.getType().getName() + "\"" +
+                (provider.getJarPath() == null ? "" : ", jar=\"" + provider.getJarPath() + "\""));
+        }
     }
 
     protected static void bootError(Throwable e, ServiceMessage message, Object... details) {

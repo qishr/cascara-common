@@ -1,4 +1,6 @@
 {
+    "workbench.colorTheme": "Cascara Retro Amber on Heavy Metal",
+
     "java.compile.nullAnalysis.mode": "automatic",
 
     "java.test.config":  {

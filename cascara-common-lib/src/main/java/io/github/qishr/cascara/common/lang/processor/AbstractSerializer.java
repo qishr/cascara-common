@@ -484,180 +484,212 @@ public abstract class AbstractSerializer<
     @SuppressWarnings("unchecked")
     @Nullable
     private <C> C deserialize(AstNode node, Type targetType, String fieldName, Annotation[] annotations) {
-        // If the node is null, or it's a scalar representing a null value, we return null immediately.
-        if (node == null || (node instanceof ScalarAstNode s && s.getPrimitive() == null)) {
-            return null;
-        }
-
-        Class<?> rawClass = ReflectionUtils.getRawClass(targetType);
-        TypeDescriptor<?> typeDescriptor = getTypeDescriptor(targetType);
-
-        // 1. Custom type serializers
-        if (typeDescriptor instanceof TypeSerializer<?> typeSerializer) {
-            return (C) typeSerializer.deserialize(node, targetType, getContext());
-        }
-
-        // 2. Scalar type descriptor with potentially non-scalar targetType
-        if (typeDescriptor instanceof ScalarDescriptor descriptor) {
-            if (node instanceof ScalarAstNode scalar) {
-                return (C) deserializeScalarWithDescriptor(scalar, targetType, descriptor);
+        trace(depth, "> deserialize targetType=" + targetType + ", field=" + fieldName);
+        depth++;
+        try {
+            // If the node is null, or it's a scalar representing a null value, we return null immediately.
+            if (node == null || (node instanceof ScalarAstNode s && s.getPrimitive() == null)) {
+                return null;
             }
-        }
 
-        // 3. Optional targetType
-        if (isOptionalType(rawClass)) {
-            return (C) wrapOptional(node, targetType, fieldName, annotations);
-        }
+            Class<?> rawClass = ReflectionUtils.getRawClass(targetType);
+            TypeDescriptor<?> typeDescriptor = getTypeDescriptor(targetType);
 
-        // 4. Array targetType
-        if (rawClass.isArray()) {
-            return (C) deserializeArray(node, targetType, fieldName, annotations);
-        }
+            // 1. Custom type serializers
+            if (typeDescriptor instanceof TypeSerializer<?> typeSerializer) {
+                trace(depth, "1");
+                return (C) typeSerializer.deserialize(node, targetType, getContext());
+            }
 
-        // 5. Map targetType
-        if (ReflectionUtils.canAssign(targetType, Map.class)) {
-            return (C) deserializeMap(node, targetType, fieldName, annotations);
-        }
-
-        // 6. Collection targetType
-        if (ReflectionUtils.canAssign(targetType, Collection.class)) {
-            return (C) deserializeCollection(node, targetType, fieldName, annotations);
-        }
-
-        // 7. Scalar node with scalar targetType
-        if (targetType instanceof Class<?> cls) {
-            if (PrimitiveType.of(cls).isScalar()) {
+            // 2. Scalar type descriptor with potentially non-scalar targetType
+            if (typeDescriptor instanceof ScalarDescriptor descriptor) {
                 if (node instanceof ScalarAstNode scalar) {
+                    trace(depth, "2");
+                    return (C) deserializeScalarWithDescriptor(scalar, targetType, descriptor);
+                }
+            }
+
+            // 3. Optional targetType
+            if (isOptionalType(rawClass)) {
+                trace(depth, "3");
+                return (C) wrapOptional(node, targetType, fieldName, annotations);
+            }
+
+            // 4. Array targetType
+            if (rawClass.isArray()) {
+                trace(depth, "4");
+                return (C) deserializeArray(node, targetType, fieldName, annotations);
+            }
+
+            // 5. Map targetType
+            if (ReflectionUtils.canAssign(targetType, Map.class)) {
+                trace(depth, "5");
+                return (C) deserializeMap(node, targetType, fieldName, annotations);
+            }
+
+            // 6. Collection targetType
+            if (ReflectionUtils.canAssign(targetType, Collection.class)) {
+                trace(depth, "6");
+                return (C) deserializeCollection(node, targetType, fieldName, annotations);
+            }
+
+            // 7. Scalar node with scalar targetType
+            if (targetType instanceof Class<?> cls) {
+                if (PrimitiveType.of(cls).isScalar()) {
+                    if (node instanceof ScalarAstNode scalar) {
+                        trace(depth, "7");
+                        return (C) deserializeScalar(scalar, targetType, fieldName, annotations);
+                    }
+
+                    trace(depth, "7 - error");
+                    // We reach here if targetType is scalar but the node is a collection.
+                    // This is not possible to resolve.
+                    if (fieldName == null) {
+                        throw new SerializerException(
+                            node,
+                            LangMessage.EXPECTED_SCALAR,
+                            fieldName,
+                            cls.getSimpleName()
+                        );
+                    } else {
+                        throw new SerializerException(
+                            node,
+                            LangMessage.EXPECTED_SCALAR_NAMED,
+                            fieldName,
+                            cls.getSimpleName()
+                        );
+                    }
+                }
+            }
+
+            // 8. Scalar node with non-scalar targetType and no type descriptor
+            if (node instanceof ScalarAstNode scalar) {
+                trace(depth, "8");
+                String text = scalar.asString();
+                Enum<?> enumValue = deserializeEnum(text, targetType);
+                if (enumValue != null) {
+                    return (C) enumValue;
+                }
+
+                // Without a TypeDescriptor to do the conversion, the only
+                // non-scalar targetType we can safely put a scalar value in is Object.
+                if (rawClass == Object.class) {
+                    trace(depth, "8.1");
                     return (C) deserializeScalar(scalar, targetType, fieldName, annotations);
                 }
 
-                // We reach here if targetType is scalar but the node is a collection.
-                // This is not possible to resolve.
+                trace(depth, "8 - error");
                 if (fieldName == null) {
                     throw new SerializerException(
                         node,
-                        LangMessage.EXPECTED_SCALAR,
+                        LangMessage.FAILED_DESERIALIZE_SCALAR_TO_NON_SCALAR,
                         fieldName,
-                        cls.getSimpleName()
+                        ReflectionUtils.getTypeName(targetType)
                     );
                 } else {
                     throw new SerializerException(
                         node,
-                        LangMessage.EXPECTED_SCALAR_NAMED,
+                        LangMessage.FAILED_DESERIALIZE_SCALAR_TO_NON_SCALAR_NAMED,
                         fieldName,
-                        cls.getSimpleName()
+                        ReflectionUtils.getTypeName(targetType)
                     );
                 }
             }
+
+            // 9. node is a map or collection, but the targetType didn't match at stage #4 or #5
+            //    targetType is just Object
+            if (targetType == Object.class) {
+                trace(depth, "9");
+                if (node instanceof MapAstNode mapNode) {
+                    trace(depth, "9.1");
+                    return (C) convertAstMapToStandardMap(mapNode);
+                }
+                if (node instanceof SequenceAstNode seqNode) {
+                    trace(depth, "9.2");
+                    return (C) convertAstSequenceToStandardCollection(seqNode);
+                }
+                if (node instanceof ScalarAstNode scalar) {
+                    trace(depth, "9.3");
+                    return (C) scalar.getPrimitive();
+                }
+                // It's only possible to reach here if the node
+                // was not scalar, map, or sequence. That means the node
+                // is not YAML or JSON and we don't know how to handle it.
+                throw new SerializerException(node, LangMessage.FAILED_TO_MAP_AST, node, targetType);
+            }
+
+            // Likely cause of arriving here is that the target type either:
+            //   - Is a POJO
+            //   - Is in a package that's not opened to cascara.common
+
+            if (!(node instanceof MapAstNode mapNode)) {
+                throw new SerializerException(node, LangMessage.EXPECTED_MAP_STRUCTURE, targetType);
+            }
+
+            trace(depth, "10 - instantiating");
+            C jvmInstance = newTypeInstance(mapNode, targetType);
+
+            trace(depth, "10 - instantiated");
+            return deserializeObject(mapNode, jvmInstance);
+        } finally {
+            depth--;
+            trace(depth, "< deserialize");
         }
-
-        // 8. Scalar node with non-scalar targetType and no type descriptor
-        if (node instanceof ScalarAstNode scalar) {
-            String text = scalar.asString();
-            Enum<?> enumValue = deserializeEnum(text, targetType);
-            if (enumValue != null) {
-                return (C) enumValue;
-            }
-
-            // Without a TypeDescriptor to do the conversion, the only
-            // non-scalar targetType we can safely put a scalar value in is Object.
-            if (rawClass == Object.class) {
-                return (C) deserializeScalar(scalar, targetType, fieldName, annotations);
-            }
-
-            if (fieldName == null) {
-                throw new SerializerException(
-                    node,
-                    LangMessage.FAILED_DESERIALIZE_SCALAR_TO_NON_SCALAR,
-                    fieldName,
-                    ReflectionUtils.getTypeName(targetType)
-                );
-            } else {
-                throw new SerializerException(
-                    node,
-                    LangMessage.FAILED_DESERIALIZE_SCALAR_TO_NON_SCALAR_NAMED,
-                    fieldName,
-                    ReflectionUtils.getTypeName(targetType)
-                );
-            }
-        }
-
-        // 10. node is a map or collection, but the targetType didn't match at stage #4 or #5
-        //     targetType is just Object
-        if (targetType == Object.class) {
-            if (node instanceof MapAstNode mapNode) {
-                return (C) convertAstMapToStandardMap(mapNode);
-            }
-            if (node instanceof SequenceAstNode seqNode) {
-                return (C) convertAstSequenceToStandardCollection(seqNode);
-            }
-            if (node instanceof ScalarAstNode scalar) {
-                return (C) scalar.getPrimitive();
-            }
-            // It's only possible to reach here if the node
-            // was not scalar, map, or sequence. That means the node
-            // is not YAML or JSON and we don't know how to handle it.
-            throw new SerializerException(node, LangMessage.FAILED_TO_MAP_AST, node, targetType);
-        }
-
-        // Likely cause of arriving here is that the target type either:
-        //   - Is a POJO
-        //   - Is in a package that's not opened to cascara.common
-
-        if (!(node instanceof MapAstNode mapNode)) {
-            throw new SerializerException(node, LangMessage.EXPECTED_MAP_STRUCTURE, targetType);
-        }
-
-        C jvmInstance = newTypeInstance(mapNode, targetType);
-        return deserializeObject(mapNode, jvmInstance);
     }
 
     @SuppressWarnings("unchecked")
     @NonNull
     private <C> C deserializeObject(AstNode node, C jvmInstance) {
-        Class<?> jvmType = jvmInstance.getClass();
-        Set<String> claimedKeys = new HashSet<>();
+        trace(depth, "> deserializeObject jvmInstance=" + jvmInstance);
+        depth++;
+        try {
+            Class<?> jvmType = jvmInstance.getClass();
+            Set<String> claimedKeys = new HashSet<>();
 
-        // 1. Check against the generic MapAstNode interface
-        if (!(node instanceof MapAstNode mapNode)) {
-            throw new SerializerException(node, LangMessage.EXPECTED_MAP_STRUCTURE, jvmInstance.getClass()); //jvmType.getName());
-        }
-
-        // 2. Process Declared Fields
-        for (Field field : getAllSerializableFields(jvmType)) {
-            // Try to make the field accessible. If this fails, continue to the next field.
-            try {
-                field.setAccessible(true);
-            } catch (InaccessibleObjectException e) {
-                warnInaccessible(jvmType, field, e);
-                continue;
+            // 1. Check against the generic MapAstNode interface
+            if (!(node instanceof MapAstNode mapNode)) {
+                throw new SerializerException(node, LangMessage.EXPECTED_MAP_STRUCTURE, jvmInstance.getClass()); //jvmType.getName());
             }
 
-            // Determine the key for this field
-            String keyName = ReflectionUtils.getEffectiveName(field);
+            // 2. Process Declared Fields
+            for (Field field : getAllSerializableFields(jvmType)) {
+                // Try to make the field accessible. If this fails, continue to the next field.
+                try {
+                    field.setAccessible(true);
+                } catch (InaccessibleObjectException e) {
+                    warnInaccessible(jvmType, field, e);
+                    continue;
+                }
 
-            claimedKeys.add(keyName);
+                // Determine the key for this field
+                String keyName = ReflectionUtils.getEffectiveName(field);
 
-            // Use the new generic 'get' method
-            AstNode valueNode = mapNode.get(keyName);
+                claimedKeys.add(keyName);
 
-            if (valueNode != null) {
-                // We pass field.getGenericType() so it knows this is a List, a String, etc.
-                Object convertedValue = deserialize(valueNode, field.getGenericType(), field.getName(), field.getAnnotations());
-                if (convertedValue != null) {
-                    try {
-                        field.set(jvmInstance, convertedValue);
-                    } catch (Exception e) {
-                        throw error(e, field.getName());
+                // Use the new generic 'get' method
+                AstNode valueNode = mapNode.get(keyName);
+
+                if (valueNode != null) {
+                    // We pass field.getGenericType() so it knows this is a List, a String, etc.
+                    Object convertedValue = deserialize(valueNode, field.getGenericType(), field.getName(), field.getAnnotations());
+                    if (convertedValue != null) {
+                        try {
+                            field.set(jvmInstance, convertedValue);
+                        } catch (Exception e) {
+                            throw error(e, field.getName());
+                        }
                     }
                 }
             }
+
+            // 3. Handle dynamic properties via @AnySetter
+            processAnySetter(jvmInstance, (M)node, claimedKeys, jvmType);
+
+            return jvmInstance;
+        } finally {
+            depth--;
+            trace(depth, "< deserializeObject");
         }
-
-        // 3. Handle dynamic properties via @AnySetter
-        processAnySetter(jvmInstance, (M)node, claimedKeys, jvmType);
-
-        return jvmInstance;
     }
 
     @SuppressWarnings("null")
@@ -877,7 +909,8 @@ public abstract class AbstractSerializer<
     private <C> C newTypeInstance(MapAstNode<?,?,?> node, Type jvmType) {
         Class<? extends C> targetClass = targetResolver.resolveTarget(node, jvmType, heuristicMatchEnabled);
         try {
-            return ReflectionUtils.createInstance(targetClass);
+            C instance = ReflectionUtils.createInstance(targetClass);
+            return instance;
         } catch (Exception e) {
             throw error(e, targetClass.getTypeName());
         }
@@ -1223,7 +1256,6 @@ public abstract class AbstractSerializer<
 
         // 3. PRIORITIZE EXACT MATCH: Use service provider layer for the exact class first
         TypeDescriptor<?> descriptor = providerFactory.createExactTypeDescriptor(jvmType);
-
         if (descriptor != null) {
             typeDescriptors.put(jvmType, descriptor);
             return descriptor;
@@ -1362,6 +1394,11 @@ public abstract class AbstractSerializer<
     protected void trace(String message, Object... details) {
         if (!reporter.reportsTrace()) return;
         report(Level.TRACE, message, details);
+    }
+
+    protected void trace(int depth, String message, Object... details) {
+        if (!reporter.reportsTrace()) return;
+        report(Level.TRACE, "  ".repeat(depth) + message, details);
     }
 
     protected void report(Level level, String message, Object... details) {

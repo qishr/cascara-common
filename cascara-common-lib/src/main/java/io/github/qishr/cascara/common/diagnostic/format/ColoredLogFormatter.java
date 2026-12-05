@@ -57,6 +57,22 @@ public class ColoredLogFormatter extends PlainLogFormatter {
         super();
     }
 
+    // @Override
+    // public String formatStackTrace(Level level, StackTraceElement[] stackTrace, Throwable cause) {
+    //     StringBuilder sb = new StringBuilder();
+    //     for (StackTraceElement frame : stackTrace) {
+    //         appendLevel(sb, level);
+    //         appendFrame(sb, frame);
+    //         sb.append("\n");
+    //     }
+    //     if (cause != null) {
+    //         appendLevel(sb, level);
+    //         sb.append("Caused by:\n");
+    //         sb.append(formatStackTrace(level, cause.getStackTrace(), null));
+    //     }
+    //     return sb.toString().stripTrailing();
+    // }
+
     @Override
     protected void formatLine(StringBuilder sb, Diagnostic diagnostic, String msgLine, int msgLineNumber) {
         int diagnosticLineNumber = diagnostic.getLine();
@@ -108,11 +124,12 @@ public class ColoredLogFormatter extends PlainLogFormatter {
                 sb.append("] ");
             }
 
-            if (config.includeSource()) {
-                sb.append("[");
-                sb.append(formatSource(diagnostic));
-                sb.append("] ");
-            }
+            appendSource(sb, diagnostic.getSource());
+            // if (config.includeSource()) {
+            //     sb.append("[");
+            //     sb.append(formatSource(diagnostic));
+            //     sb.append("] ");
+            // }
 
             if (config.includeProblemCodes() && diagnostic.getLevel().isProblem()) {
                 String msgCode = diagnostic.getMessage().getCode();
@@ -163,33 +180,20 @@ public class ColoredLogFormatter extends PlainLogFormatter {
     }
 
     @Override
-    public String formatStackTrace(Level level, StackTraceElement[] stackTrace, Throwable t) {
-        StringBuilder sb = new StringBuilder();
-        for (StackTraceElement frame : stackTrace) {
-            String msgLine = String.format(
-                "  at %s.%s(%s:%d)",
-                frame.getClassName(),
-                frame.getMethodName(),
-                frame.getFileName(),
-                frame.getLineNumber()
-            );
-            if (config.prefixEveryLine()) {
-                sb.append("[");
-                String ansiCode = levelColors[level.ordinal()];
-                if (ansiCode != null) {
-                    sb.append(ansiCode);
-                    sb.append(level.getLogPrefix());
-                    sb.append(Ansi16Color.RESET.foreground());
-                } else {
-                    sb.append(level.getLogPrefix());
-                }
-                sb.append("] ");
+    protected void appendLevel(StringBuilder sb, Level level) {
+        if (config.prefixEveryLine()) {
+            sb.append("[");
+            String ansiCode = levelColors[level.ordinal()];
+            if (ansiCode != null) {
+                sb.append(ansiCode);
+                sb.append(level.getLogPrefix());
+                sb.append(Ansi16Color.RESET.foreground());
             } else {
-                sb.append("        ");
+                sb.append(level.getLogPrefix());
             }
-            sb.append(msgLine);
-            sb.append("\n");
+            sb.append("] ");
+        } else {
+            sb.append("        ");
         }
-        return sb.toString().stripTrailing();
     }
 }

@@ -174,7 +174,7 @@ public class SPLRoot extends SPLBranch {
 
         long start = System.currentTimeMillis();
 
-        Set<DiscoveredModule> discovered = Discoverer.discoverModulesAndClasses(excludePackages);
+        Set<DiscoveredModule> discovered = ModuleDiscoverer.discoverModulesAndClasses(excludePackages);
 
         Set<String> modules = new HashSet<>();
         for (DiscoveredModule dm : discovered) {

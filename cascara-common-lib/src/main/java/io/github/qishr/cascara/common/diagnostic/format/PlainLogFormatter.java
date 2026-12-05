@@ -66,23 +66,56 @@ public class PlainLogFormatter implements LogFormatter {
 
     public String format(Diagnostic diagnostic) {
         StringBuilder sb = new StringBuilder();
-        String[] lines = diagnostic.getFormattedMessage().split("\n");
-        for (int i = 0; i < lines.length; i++) {
-            formatLine(sb, diagnostic, lines[i], i);
-        }
+
+        // String[] lines = diagnostic.getFormattedMessage().split("\n");
+        // for (int i = 0; i < lines.length; i++) {
+        //     formatLine(sb, diagnostic, lines[i], i);
+        // }
+
+        appendMessage(sb, diagnostic);
+
         if (config.includeStackTrace() && diagnostic.getStackTrace() != null && diagnostic.getStackTrace().length > 0) {
             sb.append(formatStackTrace(diagnostic.getLevel(), diagnostic.getStackTrace(), diagnostic.getCause()));
+            sb.append("\n");
         }
         return sb.toString();
     }
 
-    protected String formatSource(Diagnostic diagnostic) {
-        if (config.useSimpleClassName()) {
-            String s = diagnostic.getSource();
-            int dot = s.lastIndexOf('.');
-            return s.substring(dot + 1);
-        } else {
-            return diagnostic.getSource();
+    @Override
+    public String formatStackTrace(Level level, StackTraceElement[] stackTrace, Throwable cause) {
+        StringBuilder sb = new StringBuilder();
+        for (StackTraceElement frame : stackTrace) {
+            appendLevel(sb, level);
+            appendFrame(sb, frame);
+            sb.append("\n");
+        }
+        if (cause != null) {
+            appendLevel(sb, level);
+            sb.append("Caused by:\n");
+            appendLevel(sb, level);
+            sb.append(cause.getClass().getName());
+            sb.append(": ");
+            sb.append(cause.getLocalizedMessage());
+            sb.append("\n");
+            sb.append(formatStackTrace(level, cause.getStackTrace(), null));
+        }
+        return sb.toString().stripTrailing();
+    }
+
+    // protected String formatSource(Diagnostic diagnostic) {
+    //     if (config.useSimpleClassName()) {
+    //         String s = diagnostic.getSource();
+    //         int dot = s.lastIndexOf('.');
+    //         return s.substring(dot + 1);
+    //     } else {
+    //         return diagnostic.getSource();
+    //     }
+    // }
+
+    protected void appendMessage(StringBuilder sb, Diagnostic diagnostic) {
+        String[] lines = diagnostic.getFormattedMessage().split("\n");
+        for (int i = 0; i < lines.length; i++) {
+            formatLine(sb, diagnostic, lines[i], i);
         }
     }
 
@@ -123,11 +156,12 @@ public class PlainLogFormatter implements LogFormatter {
                 sb.append("] ");
             }
 
-            if (config.includeSource()) {
-                sb.append("[");
-                sb.append(formatSource(diagnostic));
-                sb.append("] ");
-            }
+            appendSource(sb, diagnostic.getSource());
+            // if (config.includeSource()) {
+            //     sb.append("[");
+            //     sb.append(formatSource(diagnostic));
+            //     sb.append("] ");
+            // }
 
             if (config.includeProblemCodes() && diagnostic.getLevel().isProblem()) {
                 String msgCode = diagnostic.getMessage().getCode();
@@ -166,27 +200,48 @@ public class PlainLogFormatter implements LogFormatter {
         sb.append('\n');
     }
 
-    @Override
-    public String formatStackTrace(Level level, StackTraceElement[] stackTrace, Throwable t) {
-        StringBuilder sb = new StringBuilder();
-        for (StackTraceElement frame : stackTrace) {
-            String msgLine = String.format(
+    protected void appendSource(StringBuilder sb, String source) {
+        if (config.includeSource()) {
+            sb.append("[");
+            // sb.append(formatSource(diagnostic));
+            if (config.useSimpleClassName()) {
+                String s = source;
+                int dot = s.lastIndexOf('.');
+                sb.append(s.substring(dot + 1));
+            } else {
+                sb.append(source);
+            }
+            sb.append("] ");
+        }
+    }
+
+    protected void appendLevel(StringBuilder sb, Level level) {
+        if (config.prefixEveryLine()) {
+            sb.append("[");
+            sb.append(level.getLogPrefix());
+            sb.append("] ");
+        } else {
+            sb.append("        ");
+        }
+    }
+
+    protected void appendFrame(StringBuilder sb, StackTraceElement frame) {
+        String msgLine;
+        if (frame.getFileName() == null) {
+            msgLine = String.format(
+                "  at %s.%s(Unknown Source)",
+                frame.getClassName(),
+                frame.getMethodName()
+            );
+        } else {
+            msgLine = String.format(
                 "  at %s.%s(%s:%d)",
                 frame.getClassName(),
                 frame.getMethodName(),
                 frame.getFileName(),
                 frame.getLineNumber()
             );
-            if (config.prefixEveryLine()) {
-                sb.append("[");
-                sb.append(level.getLogPrefix());
-                sb.append("] ");
-            } else {
-                sb.append("        ");
-            }
-            sb.append(msgLine);
-            sb.append("\n");
         }
-        return sb.toString().stripTrailing();
+        sb.append(msgLine);
     }
 }

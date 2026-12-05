@@ -71,6 +71,10 @@ public class Properties implements TabularData, Duplicable<Properties>, Iterable
         String asString();
     }
 
+    public static interface PropertyValue {
+        String asString();
+    }
+
     public Properties() {}
 
     public Properties(Class<? extends Property<?>> propertyClass) {
@@ -85,6 +89,10 @@ public class Properties implements TabularData, Duplicable<Properties>, Iterable
             }
         }
         return new Property<>();
+    }
+
+    public int size() {
+        return propertiesList.size();
     }
 
     public boolean containsKey(String k) {
@@ -123,13 +131,13 @@ public class Properties implements TabularData, Duplicable<Properties>, Iterable
         return null;
     }
 
-    public int size() {
-        return propertiesList.size();
-    }
-
     public Object getValue(String name) {
         return get(name);
     }
+
+    //
+    // Types Getters
+    //
 
     @Nullable
     public <T> T get(String name) {
@@ -156,15 +164,17 @@ public class Properties implements TabularData, Duplicable<Properties>, Iterable
 
     @Nullable
     public String getString(PropertyName name) {
-        Property<?> property = getProperty(name.asString());
-        if (property == null) {
-            return null;
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
         }
-        return property.asString();
+        return getString(name.asString());
     }
 
     @Nullable
     public String getString(String name) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
         Property<?> property = getProperty(name);
         if (property == null) {
             return null;
@@ -173,6 +183,9 @@ public class Properties implements TabularData, Duplicable<Properties>, Iterable
     }
 
     public String getString(String name, String defaultValue) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
         Property<?> property = getProperty(name);
         if (property == null) {
             return defaultValue;
@@ -180,7 +193,17 @@ public class Properties implements TabularData, Duplicable<Properties>, Iterable
         return property.asString();
     }
 
+    public int getInt(PropertyName name, int defaultValue) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
+        return getInt(name.asString(), defaultValue);
+    }
+
     public int getInt(String name, int defaultValue) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
         Property<?> property = getProperty(name);
         if (property == null) {
             return defaultValue;
@@ -188,7 +211,17 @@ public class Properties implements TabularData, Duplicable<Properties>, Iterable
         return property.asInteger(defaultValue);
     }
 
+    public long getLong(PropertyName name, long defaultValue) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
+        return getLong(name.asString(), defaultValue);
+    }
+
     public long getLong(String name, long defaultValue) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
         Property<?> property = getProperty(name);
         if (property == null) {
             return defaultValue;
@@ -196,12 +229,52 @@ public class Properties implements TabularData, Duplicable<Properties>, Iterable
         return property.asLong(defaultValue);
     }
 
+    public double getDouble(PropertyName name, double defaultValue) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
+        return getDouble(name.asString(), defaultValue);
+    }
+
     public double getDouble(String name, double defaultValue) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
         Property<?> property = getProperty(name);
         if (property == null) {
             return defaultValue;
         }
         return property.asDouble(defaultValue);
+    }
+
+    public boolean getBoolean(PropertyName name, boolean defaultValue) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
+        return getBoolean(name.asString(), defaultValue);
+    }
+
+    public boolean getBoolean(String name, boolean defaultValue) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
+        Property<?> property = getProperty(name);
+        if (property == null) {
+            return defaultValue;
+        }
+        return property.asBoolean(defaultValue);
+    }
+
+    //
+    // JSON Schema compatibility getters
+    //
+
+    /// For consistency with JSONSchema
+    public double getNumber(PropertyName name, double defaultValue) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
+        return getNumber(name.asString(), defaultValue);
     }
 
     /// For consistency with JSONSchema
@@ -210,17 +283,21 @@ public class Properties implements TabularData, Duplicable<Properties>, Iterable
     }
 
     /// For consistency with JSONSchema
+    public long getInteger(PropertyName name, long defaultValue) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
+        return getInteger(name.asString(), defaultValue);
+    }
+
+    /// For consistency with JSONSchema
     public long getInteger(String name, long defaultValue) {
         return getLong(name, defaultValue);
     }
 
-    public boolean getBoolean(String name, boolean defaultValue) {
-        Property<?> property = getProperty(name);
-        if (property == null) {
-            return defaultValue;
-        }
-        return property.asBoolean(defaultValue);
-    }
+    //
+    //
+    //
 
     public Properties set(PropertyName name, Object value) {
         if (name == null) {

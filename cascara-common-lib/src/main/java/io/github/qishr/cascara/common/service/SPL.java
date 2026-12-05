@@ -43,6 +43,7 @@ import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.annotation.Nullable;
 import io.github.qishr.cascara.common.property.Properties.PropertyName;
+import io.github.qishr.cascara.common.property.Properties.PropertyValue;
 import io.github.qishr.cascara.common.security.policy.SignaturePolicy;
 import io.github.qishr.cascara.common.service.internal.SPLRoot;
 import io.github.qishr.cascara.common.service.internal.SPLUtils;
@@ -50,36 +51,6 @@ import io.github.qishr.cascara.common.trackable.TrackableList;
 import io.github.qishr.cascara.common.util.TreeNode;
 
 public interface SPL extends TreeNode<SPL> {
-    // Property names used in service capabilities
-    public enum ProviderProperty implements PropertyName {
-        SERVICE_NAME("serviceName"),
-        JAR_PATH("jarPath"),
-        PROVIDER_NAME("providerName"),
-        MODULE_NAME("moduleName"),
-        MODULE_VERSION("moduleVersion"),
-        JVM_TYPE("jvmType"),
-        TITLE("title"),
-        CONTENT_TYPE("contentType"),
-        PLATFORM("platform");
-        @NonNull private final String string;
-        ProviderProperty(@NonNull String string) {
-            this.string = string;
-        }
-        @Nullable
-        public static ProviderProperty of(String string) {
-            for (ProviderProperty constant : values()) {
-                if (constant.name().equalsIgnoreCase(string)) {
-                    return constant;
-                }
-            }
-            return null;
-        }
-        @NonNull
-        public String asString() {
-            return string;
-        }
-    }
-
     /// Retrieves the root Service Provider Layer.
     @NonNull
     static SPL getRoot() {
@@ -191,4 +162,68 @@ public interface SPL extends TreeNode<SPL> {
 
     void registerClass(Class<?> clazz);
     void registerJar(Path jarPath);
+
+    //
+    //
+    //
+
+    // Property names used in service capabilities
+    public enum ProviderProperty implements PropertyName {
+        SERVICE_NAME("serviceName"),
+        JAR_PATH("jarPath"),
+        PROVIDER_NAME("providerName"),
+        MODULE_NAME("moduleName"),
+        MODULE_VERSION("moduleVersion"),
+        JVM_TYPE("jvmType"),
+        TITLE("title"),
+        CONTENT_TYPE("contentType"),
+        PLATFORM("platform");
+
+        @NonNull private final String string;
+        ProviderProperty(@NonNull String string) {
+            this.string = string;
+        }
+
+        @Nullable
+        public static ProviderProperty of(String string) {
+            for (ProviderProperty constant : values()) {
+                if (constant.name().equalsIgnoreCase(string)) {
+                    return constant;
+                }
+            }
+            return null;
+        }
+
+        @NonNull
+        public String asString() {
+            return string;
+        }
+    }
+
+    // Property names used in service capabilities
+    public enum Platform implements PropertyValue {
+        LINUX("linux"),
+        MACOS("macos"),
+        WINDOWS("windows");
+
+        @NonNull private final String string;
+        Platform(@NonNull String string) {
+            this.string = string;
+        }
+
+        @Nullable
+        public static Platform of(String string) {
+            for (Platform constant : values()) {
+                if (constant.name().equalsIgnoreCase(string)) {
+                    return constant;
+                }
+            }
+            return null;
+        }
+
+        @NonNull
+        public String asString() {
+            return string;
+        }
+    }
 }

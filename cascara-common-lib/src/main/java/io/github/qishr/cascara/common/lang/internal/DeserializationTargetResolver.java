@@ -48,6 +48,7 @@ import io.github.qishr.cascara.common.annotation.DataIgnore;
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.annotation.Nullable;
 import io.github.qishr.cascara.common.annotation.SubType;
+import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.lang.ast.MapAstNode;
 import io.github.qishr.cascara.common.lang.diagnostic.LangMessage;
 import io.github.qishr.cascara.common.lang.diagnostic.SerializerException;
@@ -56,6 +57,8 @@ import io.github.qishr.cascara.common.util.ClassHierarchy;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 
 public class DeserializationTargetResolver {
+    private static final Reporter REPORTER = Reporter.forClass(DeserializationTargetResolver.class);
+
     private static final TypeConfig config = TypeConfig.get();
 
     private Map<Class<?>,Set<Class<?>>> permittedSubclassesCache = new HashMap<>();
@@ -67,69 +70,78 @@ public class DeserializationTargetResolver {
     @SuppressWarnings("unchecked")
     @NonNull
     public <C> Class<? extends C> resolveTarget(MapAstNode<?,?,?> node, Type jvmType, boolean useHeuristicMatch) {
-        Class<C> rawClass = ReflectionUtils.getRawClass(jvmType);
-        Class<? extends C> targetClass = null;
-        Set<Class<?>> candidates = null;
-        String specifiedSubType = null;
+        // REPORTER.trace("resolveTarget: " + jvmType);
+        try {
+            Class<C> rawClass = ReflectionUtils.getRawClass(jvmType);
+            Class<? extends C> targetClass = null;
+            Set<Class<?>> candidates = null;
+            String specifiedSubType = null;
 
-        // 0. Overrides specified by AbstractTypeRegistry
-        if (rawClass.isInterface() || Modifier.isAbstract(rawClass.getModifiers())) {
-            String concreteName = config.getMapping(rawClass.getCanonicalName());
-            if (concreteName != null) {
-                // TODO: loadClassSafely in ClassHierarchy could be adapted to work better here
-                Class<?> concreteClass = null;
-                try {
-                    concreteClass = Class.forName(concreteName);
-                } catch (ClassNotFoundException ignored) {
+            // 0. Overrides specified by AbstractTypeRegistry
+            if (rawClass.isInterface() || Modifier.isAbstract(rawClass.getModifiers())) {
+                String concreteName = config.getMapping(rawClass.getCanonicalName());
+                if (concreteName != null) {
+                    // TODO: loadClassSafely in ClassHierarchy could be adapted to work better here
+                    Class<?> concreteClass = null;
+                    try {
+                        concreteClass = Class.forName(concreteName);
+                    } catch (ClassNotFoundException ignored) {
+                    }
+
+                    if (concreteClass != null && !Modifier.isAbstract(concreteClass.getModifiers())) {
+                        targetClass = (Class<C>) concreteClass;
+                    }
+                }
+            }
+
+            // 1. Check if the base class has an @AbstractType annotation
+            if (targetClass == null && node != null) {
+                PolymorphicType abstractTypeAnno = rawClass.getAnnotation(PolymorphicType.class);
+                if (abstractTypeAnno != null) {
+                    String typeFieldName = abstractTypeAnno.property();
+                    specifiedSubType = node.getString(typeFieldName);
+                }
+            }
+
+            // 2. Annotations on concrete subclasses of sealed class.
+            if (targetClass == null && specifiedSubType != null) {
+                if (rawClass.isSealed()) {
+                    candidates = getPermittedSubclasses(rawClass);
+                    targetClass = getSubclass(rawClass, specifiedSubType, candidates);
+                }
+            }
+
+            // TODO: This is slow, we need a configuration option to disable it
+            if (targetClass == null && (
+                ReflectionUtils.isAbstract(jvmType) ||
+                ReflectionUtils.isInterface(jvmType)
+            )) {
+                candidates = getAllSubclasses(rawClass);
+
+                // 3. Annotations on concrete subclasses of non-sealed subclasses.
+                if (specifiedSubType != null) {
+                    targetClass = getSubclass(rawClass, specifiedSubType, candidates);
                 }
 
-                if (concreteClass != null && !Modifier.isAbstract(concreteClass.getModifiers())) {
-                    targetClass = (Class<C>) concreteClass;
+                // 4. Polymorphic inference / discrimination / heuristics
+                if (targetClass == null && useHeuristicMatch) {
+                    targetClass = resolvePolymorphicTarget(node, rawClass, candidates);
                 }
             }
-        }
 
-        // 1. Check if the base class has an @AbstractType annotation
-        if (targetClass == null && node != null) {
-            PolymorphicType abstractTypeAnno = rawClass.getAnnotation(PolymorphicType.class);
-            if (abstractTypeAnno != null) {
-                String typeFieldName = abstractTypeAnno.property();
-                specifiedSubType = node.getString(typeFieldName);
-            }
-        }
-
-        // 2. Annotations on concrete subclasses of sealed class.
-        if (targetClass == null && specifiedSubType != null) {
-            if (rawClass.isSealed()) {
-                candidates = getPermittedSubclasses(rawClass);
-                targetClass = getSubclass(rawClass, specifiedSubType, candidates);
-            }
-        }
-
-        if (targetClass == null) {
-            candidates = getAllSubclasses(rawClass);
-
-            // 3. Annotations on concrete subclasses of non-sealed subclasses.
-            if (specifiedSubType != null) {
-                targetClass = getSubclass(rawClass, specifiedSubType, candidates);
+            // 5. If no subclass was found, return the base class
+            if (targetClass == null) {
+                targetClass = rawClass;
             }
 
-            // 4. Polymorphic inference / discrimination / heuristics
-            if (targetClass == null && useHeuristicMatch) {
-                targetClass = resolvePolymorphicTarget(node, rawClass, candidates);
+            if (Modifier.isAbstract(targetClass.getModifiers())) {
+                throw new SerializerException(LangMessage.AMBIGUOUS_POLYMORPHIC, rawClass);
             }
-        }
 
-        // 5. If no subclass was found, return the base class
-        if (targetClass == null) {
-            targetClass = rawClass;
+            return targetClass;
+        } finally {
+            // REPORTER.trace("resolveTarget finished");
         }
-
-        if (Modifier.isAbstract(targetClass.getModifiers())) {
-            throw new SerializerException(LangMessage.AMBIGUOUS_POLYMORPHIC, rawClass);
-        }
-
-        return targetClass;
     }
 
     @SuppressWarnings("unchecked")
@@ -188,7 +200,9 @@ public class DeserializationTargetResolver {
     private Set<Class<?>> getAllSubclasses(Class<?> baseClass) {
         synchronized (allSubclassesCache) {
             return allSubclassesCache.computeIfAbsent(baseClass, c -> {
+                REPORTER.trace("calling ClassHierarchy.getSubclasses");
                 List<String> subclassNames = ClassHierarchy.getSubclasses(baseClass.getName());
+                REPORTER.trace("called ClassHierarchy.getSubclasses");
                 Set<Class<?>> subclasses = new HashSet<>();
                 for (String fqcn : subclassNames) {
                     Class<?> candidate;
