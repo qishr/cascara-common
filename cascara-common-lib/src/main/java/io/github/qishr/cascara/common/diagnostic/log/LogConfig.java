@@ -32,62 +32,40 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-package io.github.qishr.cascara.common.diagnostic.report;
+package io.github.qishr.cascara.common.diagnostic.log;
 
 import java.io.InputStream;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
-import io.github.qishr.cascara.common.annotation.ConfigSetting;
 import io.github.qishr.cascara.common.annotation.ConfigExtends;
 import io.github.qishr.cascara.common.annotation.ConfigNamespace;
-import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
+import io.github.qishr.cascara.common.annotation.ConfigSetting;
+import io.github.qishr.cascara.common.annotation.Experimental;
+import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.util.Cascara;
 import io.github.qishr.cascara.common.util.Config;
 
+@Experimental
 @ConfigExtends(Cascara.class)
-@ConfigNamespace("cascara.report")
-public class ReporterConfig extends Config {
-    @ConfigSetting(name = "level")
-    private Map<String,Level> levels = Map.of();
+@ConfigNamespace("cascara.log")
+public class LogConfig extends Config {
+    @NonNull
+    @ConfigSetting()
+    private List<String> loggers = new ArrayList<>();
 
-    @ConfigSetting
-    private Level level = Level.INFO;
+    public LogConfig() {}
 
-    @ConfigSetting
-    private boolean allowApiOverride = true;
-
-    @ConfigSetting
-    private boolean consoleOutput = true;
-
-    private ReporterConfig() {
-        // No public constructor
+    public static LogConfig get() {
+        return get(LogConfig.class);
     }
 
-    public static ReporterConfig get() {
-        return get(ReporterConfig.class);
+    public static LogConfig get(InputStream is) {
+        return get(LogConfig.class, is);
     }
 
-    public static ReporterConfig get(InputStream is) {
-        return get(ReporterConfig.class, is);
-    }
-
-    public Level getLevel() {
-        return level;
-    }
-
-    public Level getLevel(String fqcn) {
-        return levels.get(fqcn);
-    }
-
-    public Map<String,Level> getLevels() {
-        return levels;
-    }
-
-    public boolean allowApiOverride() {
-        return allowApiOverride;
-    }
-
-    public boolean isConsoleOutputEnabled() {
-        return consoleOutput;
+    @NonNull
+    public List<String> getLoggers() {
+        return loggers;
     }
 }

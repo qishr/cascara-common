@@ -147,10 +147,16 @@ public abstract class Config {
     }
 
     public List<Setting> getAllSettings() {
+        if (settings == null) {
+            return List.of();
+        }
         return settings.asList().stream().map(e -> (Setting)e).toList();
     }
 
     public List<Setting> getAppliedSettings() {
+        if (appliedSettings == null) {
+            return List.of();
+        }
         return appliedSettings.asList().stream().map(e -> (Setting)e).toList();
     }
 

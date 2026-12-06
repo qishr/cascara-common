@@ -48,6 +48,7 @@ import io.github.qishr.cascara.common.diagnostic.format.LogFormatConfig;
 import io.github.qishr.cascara.common.diagnostic.internal.DiagnosticBuilder;
 import io.github.qishr.cascara.common.diagnostic.log.ConsoleLogger;
 import io.github.qishr.cascara.common.diagnostic.log.LineLogger;
+import io.github.qishr.cascara.common.diagnostic.log.LogConfig;
 import io.github.qishr.cascara.common.diagnostic.log.Logger;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.exception.LocatableException;
@@ -60,7 +61,8 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
 
     protected static final ZoneId UTC = ZoneId.of("UTC");
 
-    protected static ReporterConfig globalConfig;
+    protected static ReportConfig reportConfig;
+    protected static LogConfig logConfig;
 
     /// The simple name of the class that made the report
     protected String source;
@@ -77,7 +79,8 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
     protected Level level = Level.INFO;
 
     protected AbstractReporter() {
-        globalConfig = ReporterConfig.get();
+        reportConfig = ReportConfig.get();
+        logConfig = LogConfig.get();
 
         // TODO: Lazy getters for these...
         writers[Level.ERROR.ordinal()] = new ReportWriter(this, Level.ERROR);
@@ -92,7 +95,7 @@ public abstract class AbstractReporter<T extends AbstractReporter<?>> implements
     protected boolean isConsoleOutputEnabled() { return false; }
 
     protected static void assertApiOverrideEnabled() {
-        if (!globalConfig.allowApiOverride()) {
+        if (!reportConfig.allowApiOverride()) {
             throw new UnsupportedOperationException("API override disabled");
         }
     }

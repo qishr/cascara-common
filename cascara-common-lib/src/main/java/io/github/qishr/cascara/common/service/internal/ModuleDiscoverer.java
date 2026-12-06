@@ -94,9 +94,7 @@ public class ModuleDiscoverer {
                         classes.add(className);
                     }
                 });
-            } catch (IOException e) {
-                throw new UncheckedIOException("Failed to read classes for module " + name, e);
-            }
+            } catch (Throwable ignored) {}
         });
 
         return classes;

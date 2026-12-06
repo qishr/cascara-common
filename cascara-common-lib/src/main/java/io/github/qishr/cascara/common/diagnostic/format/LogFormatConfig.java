@@ -41,11 +41,11 @@ import io.github.qishr.cascara.common.annotation.ConfigNamespace;
 import io.github.qishr.cascara.common.annotation.ConfigSetting;
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
-import io.github.qishr.cascara.common.util.Cascara;
+import io.github.qishr.cascara.common.diagnostic.log.LogConfig;
 import io.github.qishr.cascara.common.util.Config;
 
 @Experimental
-@ConfigExtends(Cascara.class)
+@ConfigExtends(LogConfig.class)
 @ConfigNamespace("cascara.log.format")
 public class LogFormatConfig extends Config {
     @ConfigSetting()

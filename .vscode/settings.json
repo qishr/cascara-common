@@ -1,6 +1,4 @@
 {
-    "workbench.colorTheme": "Cascara Retro Amber on Heavy Metal",
-
     "java.compile.nullAnalysis.mode": "automatic",
 
     "java.test.config":  {
@@ -43,5 +41,7 @@
     "java.import.gradle.wrapper.enabled": true,
     "java.configuration.updateBuildConfiguration": "automatic",
     "java.gradle.buildServer.enabled": "off",
-    "java.debug.settings.onBuildFailureProceed": true
+    "java.debug.settings.onBuildFailureProceed": true,
+
+    "workbench.colorTheme": "Amber-ish on Orange",
 }

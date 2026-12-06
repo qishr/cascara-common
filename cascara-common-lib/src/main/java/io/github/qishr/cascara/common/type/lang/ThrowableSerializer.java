@@ -60,7 +60,7 @@ public class ThrowableSerializer extends AbstractTypeDescriptor<Throwable> imple
     private final StackTraceElementSerializer stackTraceSerializer = new StackTraceElementSerializer();
 
     public ThrowableSerializer() {
-        super(Throwable.class, PrimitiveType.STRING);
+        super(Throwable.class, PrimitiveType.OBJECT);
     }
 
     @Override

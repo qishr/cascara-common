@@ -62,6 +62,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import io.github.qishr.cascara.common.annotation.AnyGetter;
 import io.github.qishr.cascara.common.annotation.AnySetter;
 import io.github.qishr.cascara.common.annotation.DataIgnore;
+import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.annotation.FormatPresentation;
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.annotation.Nullable;
@@ -149,6 +150,15 @@ public abstract class AbstractSerializer<
     protected abstract T self();
 
     protected abstract K serializeKey(Object key);
+
+    // TODO: Add to interface or remove
+    // @Override
+    @Experimental
+    @NonNull
+    public T setAllowConcurrentUse(boolean b) {
+        allowConcurrentUse = b;
+        return self();
+    }
 
     @Override
     @NonNull
@@ -905,10 +915,24 @@ public abstract class AbstractSerializer<
     // Deserialization Helpers
     //
 
+    @SuppressWarnings("unchecked")
     @NonNull
     private <C> C newTypeInstance(MapAstNode<?,?,?> node, Type jvmType) {
         Class<? extends C> targetClass = targetResolver.resolveTarget(node, jvmType, heuristicMatchEnabled);
         try {
+
+            if (targetClass == ArrayList.class) {
+                return (C) new ArrayList<>();
+            } else if (targetClass == HashSet.class) {
+                return (C) new HashSet<>();
+            } else if (targetClass == HashMap.class) {
+                return (C) new HashMap<>();
+            } else if (targetClass == ConcurrentHashMap.class) {
+                return (C) new ConcurrentHashMap<>();
+            }
+
+            // TODO: This potentially uses unsafe instantiation.
+            // There should perhaps be an option to disable that globally.
             C instance = ReflectionUtils.createInstance(targetClass);
             return instance;
         } catch (Exception e) {

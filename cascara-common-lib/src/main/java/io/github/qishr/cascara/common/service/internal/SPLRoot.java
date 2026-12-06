@@ -47,7 +47,7 @@ import java.util.Set;
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.diagnostic.format.LogFormatConfig;
-import io.github.qishr.cascara.common.diagnostic.report.ReporterConfig;
+import io.github.qishr.cascara.common.diagnostic.report.ReportConfig;
 import io.github.qishr.cascara.common.i18n.I18nConfig;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableUnsupportedOperationException;
 import io.github.qishr.cascara.common.security.exception.SignatureException;
@@ -285,7 +285,7 @@ public class SPLRoot extends SPLBranch {
             }
 
             writer.write("Reporter Config:" + NL);
-            for (Setting s : ReporterConfig.get().getAppliedSettings()) {
+            for (Setting s : ReportConfig.get().getAppliedSettings()) {
                 writer.write("  " + s + NL);
             }
 

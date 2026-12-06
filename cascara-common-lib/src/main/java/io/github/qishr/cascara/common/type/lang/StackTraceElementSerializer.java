@@ -50,7 +50,7 @@ import io.github.qishr.cascara.common.type.TypeSerializer;
 public class StackTraceElementSerializer extends AbstractTypeDescriptor<StackTraceElement> implements TypeSerializer<StackTraceElement> {
 
     public StackTraceElementSerializer() {
-        super(StackTraceElement.class, PrimitiveType.STRING);
+        super(StackTraceElement.class, PrimitiveType.OBJECT);
     }
 
     @Override

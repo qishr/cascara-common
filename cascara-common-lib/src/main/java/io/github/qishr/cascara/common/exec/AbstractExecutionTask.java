@@ -45,7 +45,7 @@ import java.util.stream.Stream;
 
 import io.github.qishr.cascara.common.diagnostic.format.LogFormatConfig;
 import io.github.qishr.cascara.common.diagnostic.report.GlobalReporter;
-import io.github.qishr.cascara.common.diagnostic.report.ReporterConfig;
+import io.github.qishr.cascara.common.diagnostic.report.ReportConfig;
 import io.github.qishr.cascara.common.exec.ipc.IpcClient;
 import io.github.qishr.cascara.common.exec.ipc.IpcConfig;
 import io.github.qishr.cascara.common.exec.ipc.IpcException;
@@ -119,7 +119,7 @@ public abstract class AbstractExecutionTask<I, O> {
         O response = null;
 
         try {
-            if (ReporterConfig.get().allowApiOverride()) {
+            if (ReportConfig.get().allowApiOverride()) {
                 GlobalReporter.get().setConsoleOutputEnabled(false);
             }
             LogFormatConfig.get().setIncludeStackTrace(true);

@@ -41,7 +41,6 @@ import io.github.qishr.cascara.common.lang.util.LanguageConfig;
 import io.github.qishr.cascara.common.lang.util.QuoteStyle;
 
 public class GenericAstNodeFactory implements AstNodeFactory<AstNode,GenericAstScalar,GenericAstSequence,GenericAstMap,GenericAstMapEntry,AstNode> {
-
     @Override
     public GenericAstScalar createScalarNode(Object jvmValue) {
         return new GenericAstScalar(jvmValue);

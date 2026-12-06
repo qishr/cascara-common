@@ -53,7 +53,7 @@ public class LocalReporter extends AbstractReporter<LocalReporter> implements Di
     /// Consumes ERROR, WARN, and INFO diagnostics.
     protected Consumer<Diagnostic> problemConsumer;
 
-    private boolean consoleOutputEnabled = ReporterConfig.get().isConsoleOutputEnabled();
+    private boolean consoleOutputEnabled = ReportConfig.get().isConsoleOutputEnabled();
 
     public LocalReporter() {
         consoleLogger = new ConsoleLogger().setFormatConfig(formatConfig);

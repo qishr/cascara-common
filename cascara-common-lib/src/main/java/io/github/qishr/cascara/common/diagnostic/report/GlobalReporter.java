@@ -50,6 +50,7 @@ import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.diagnostic.internal.DiagnosticBuilder;
 import io.github.qishr.cascara.common.diagnostic.log.ConsoleLogger;
 import io.github.qishr.cascara.common.diagnostic.log.LineLogger;
+import io.github.qishr.cascara.common.diagnostic.log.Logger;
 import io.github.qishr.cascara.common.exec.ipc.IpcClient;
 import io.github.qishr.cascara.common.exec.ipc.IpcConfig;
 import io.github.qishr.cascara.common.exec.ipc.IpcException;
@@ -58,6 +59,7 @@ import io.github.qishr.cascara.common.type.cascara.LocalizableMessageDescriptor;
 import io.github.qishr.cascara.common.type.lang.StackTraceElementSerializer;
 import io.github.qishr.cascara.common.type.time.InstantDescriptor;
 import io.github.qishr.cascara.common.type.time.ZonedDateTimeDescriptor;
+import io.github.qishr.cascara.common.util.ReflectionUtils;
 
 public class GlobalReporter extends ClassReporter implements DiagnosticReporter {
     public static final String SERIALIZATION_FORMAT = "application/json";
@@ -227,7 +229,68 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
         globalInstance.log(diagnostic);
     }
 
-    public static void configureSerializer() {
+    //
+    // Non-public methods
+    //
+
+    private GlobalReporter init() {
+        globalInstance = this;
+
+        configureLoggers();
+
+        configureSerializer();
+
+        // TODO: support full JlsName
+
+        consoleOutputEnabled = reportConfig.isConsoleOutputEnabled();
+
+        setLevelInternal(reportConfig.getLevel());
+
+        // These levels include settings from system properties and properties files
+        for (Entry<String,Level> property : reportConfig.getLevels().entrySet()) {
+            String fqcn = property.getKey();
+            Level level = property.getValue();
+            if (level != null) {
+                setLevelInternal(fqcn, level);
+            }
+        }
+
+        registerShutdownHook();
+
+        return this;
+    }
+
+    private void configureLoggers() {
+        consoleLogger = new ConsoleLogger();
+        consoleLogger.setFormatConfig(formatConfig);
+
+        lineLogger = new LineLogger();
+        lineLogger.setFormatConfig(formatConfig);
+
+        for (String loggerFqcn : logConfig.getLoggers()) {
+            Logger logger = loadLogger(loggerFqcn);
+            if (logger != null) {
+                addLogger(logger);
+            }
+        }
+    }
+
+    private Logger loadLogger(String fqcn) {
+        try {
+            Class<Logger> loggerClass = (Class<Logger>) Class.forName(fqcn);
+            Logger logger = ReflectionUtils.createInstance(loggerClass);
+            return logger;
+        } catch (ClassNotFoundException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        } catch (InstantiationException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    private static void configureSerializer() {
         try {
             Serializer<?> serializer = IpcConfig.createSerializer();
             // Prevent the serializer from using SPL to find TypeDescriptor and
@@ -251,41 +314,6 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
         }
     }
 
-    //
-    //
-    //
-
-    private GlobalReporter init() {
-        globalInstance = this;
-
-        consoleLogger = new ConsoleLogger();
-        consoleLogger.setFormatConfig(formatConfig);
-
-        lineLogger = new LineLogger();
-        lineLogger.setFormatConfig(formatConfig);
-
-        configureSerializer();
-
-        // TODO: support full JlsName
-
-        consoleOutputEnabled = globalConfig.isConsoleOutputEnabled();
-
-        setLevelInternal(globalConfig.getLevel());
-
-        // These levels include settings from system properties and properties files
-        for (Entry<String,Level> property : globalConfig.getLevels().entrySet()) {
-            String fqcn = property.getKey();
-            Level level = property.getValue();
-            if (level != null) {
-                setLevelInternal(fqcn, level);
-            }
-        }
-
-        registerShutdownHook();
-
-        return this;
-    }
-
     private static ClassReporter forSourceInternal(String fqcn) {
         ClassReporter reporter = globalInstance.classInstances.get(fqcn);
         if (reporter == null) {
@@ -293,7 +321,7 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
             reporter = new ClassReporter(fqcn);
             root.classInstances.put(fqcn, reporter);
 
-            Level level = globalConfig.getLevel(fqcn);
+            Level level = reportConfig.getLevel(fqcn);
             if (level != null) {
                 reporter.level = level;
             }

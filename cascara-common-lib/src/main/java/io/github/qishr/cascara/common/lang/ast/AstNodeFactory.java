@@ -32,11 +32,11 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-
 package io.github.qishr.cascara.common.lang.ast;
 
 import io.github.qishr.cascara.common.lang.util.LanguageConfig;
 import io.github.qishr.cascara.common.lang.util.QuoteStyle;
+import io.github.qishr.cascara.common.service.ServiceProvider;
 
 public interface AstNodeFactory<
     N extends AstNode,
@@ -45,7 +45,7 @@ public interface AstNodeFactory<
     M extends MapAstNode<?,?,E>,
     E extends MapEntryAstNode<?,?>,
     K
-> {
+> extends ServiceProvider {
     S createScalarNode(Object jvmValue);
     S createScalarNode(Object jvmValue, QuoteStyle quoteStyle);
     S createScalarNode(Object jvmValue, QuoteStyle quoteStyle, LanguageConfig<?> config);
