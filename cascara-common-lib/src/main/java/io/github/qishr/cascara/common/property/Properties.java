@@ -32,11 +32,12 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-
 package io.github.qishr.cascara.common.property;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -47,6 +48,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.nio.charset.StandardCharsets;
 
+import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.annotation.Nullable;
 import io.github.qishr.cascara.common.diagnostic.message.FileMessage;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
@@ -54,6 +56,8 @@ import io.github.qishr.cascara.common.exception.UnexpectedNullValueException;
 import io.github.qishr.cascara.common.exception.UnexpectedNullReturnException;
 import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableIOException;
+import io.github.qishr.cascara.common.i18n.exception.LocalizableRuntimeException;
+import io.github.qishr.cascara.common.lang.diagnostic.LangMessage;
 import io.github.qishr.cascara.common.util.Duplicable;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 import io.github.qishr.cascara.common.util.TabularData;
@@ -136,8 +140,57 @@ public class Properties implements TabularData, Duplicable<Properties>, Iterable
     }
 
     //
-    // Types Getters
+    // Typed Getters
     //
+
+    public <C> C get(Class<C> enumClass, PropertyName name) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
+        return get(enumClass, name.asString());
+    }
+
+    @Experimental
+    @SuppressWarnings("unchecked")
+    public <C> C get(Class<C> valueEnum, String name) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
+        if (valueEnum == null) {
+            throw new UnexpectedNullValueException("valueEnum");
+        }
+        if (!valueEnum.isEnum()) {
+            throw new LocalizableRuntimeException(LangMessage.NOT_ENUM, valueEnum.getName());
+        }
+        if (!ReflectionUtils.canAssign(valueEnum, PropertyValue.class)) {
+            throw new LocalizableRuntimeException(GenericMessage.NOT_PROPERTY_VALUE, valueEnum.getName());
+        }
+
+        String stringValue = getString(name);
+        if (stringValue == null) {
+            return null;
+        }
+
+        try {
+            Method method = valueEnum.getMethod("of", String.class);
+            Object result = method.invoke(null, stringValue);
+            if (result instanceof PropertyValue value) {
+                return (C) value;
+            }
+            return null;
+        } catch (NoSuchMethodException | SecurityException e) {
+            throw new LocalizableRuntimeException(
+                GenericMessage.SECURITY_EXCEPTION,
+                e.getLocalizedMessage()
+            );
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            throw new LocalizableRuntimeException(
+                GenericMessage.METHOD_EXEC_FAILED,
+                valueEnum.getSimpleName() + ".of(String)",
+                e.getLocalizedMessage()
+            );
+        }
+    }
 
     @Nullable
     public <T> T get(String name) {

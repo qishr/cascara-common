@@ -86,6 +86,7 @@ import io.github.qishr.cascara.common.util.ContentType;
 import io.github.qishr.cascara.common.util.JarFile;
 import io.github.qishr.cascara.common.util.JarManifest;
 import io.github.qishr.cascara.common.util.ModulePath;
+import io.github.qishr.cascara.common.util.OperatingSystem;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
 
@@ -732,6 +733,18 @@ public class SPLBranch implements SPL {
                         return;
                     }
                 }
+
+                Properties providerProperties = getProviderProperties(instance, jarPath);
+
+                try {
+                    OperatingSystem requiredOS = providerProperties.get(OperatingSystem.class, ProviderProperty.OPERATING_SYSTEM);
+                    if (requiredOS != null && requiredOS != OperatingSystem.get()) {
+                        REPORTER.trace("  Not auto-registering %s", instance.getClass().getName());
+                        return;
+                    }
+                    // TODO: Should expcetion be ignored or error?
+                } catch (Exception ignored) {}
+
                 REPORTER.trace("  Registering %s", instance.getClass().getName());
 
                 // Experimental:
@@ -759,7 +772,6 @@ public class SPLBranch implements SPL {
                 Priority annotation = providerClass.getAnnotation(Priority.class);
                 int priority =  annotation != null ? annotation.value() : 0; // Default priority is 0
 
-                Properties providerProperties = getProviderProperties(instance, jarPath);
                 ServiceMetadata provider = new ServiceMetadata(this, providerClass, providerProperties, contentType, isSingleton, priority);
 
                 orderedProviders.add(provider);
@@ -781,11 +793,6 @@ public class SPLBranch implements SPL {
                 if (contentType == null) {
                     REPORTER.debug("  Registered " + providerClass.getName());
                 } else {
-                    // if (contentType.getMimeTypes().contains(GlobalReporter.SERIALIZATION_FORMAT)) {
-                    //     if (instance instanceof Serializer<?> serializer) {
-                    //         GlobalReporter.initSerializer(serializer);
-                    //     }
-                    // }
                     REPORTER.debug("  Registered " + providerClass.getName() + " with content types:");
                     for (String type : contentType.getMimeTypes()) {
                         REPORTER.debug("    " + type);

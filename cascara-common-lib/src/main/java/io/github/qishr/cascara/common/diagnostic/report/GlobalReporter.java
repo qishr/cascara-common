@@ -268,6 +268,9 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
         lineLogger.setFormatConfig(formatConfig);
 
         for (String loggerFqcn : logConfig.getLoggers()) {
+            if (loggerFqcn.isBlank()) {
+                continue;
+            }
             Logger logger = loadLogger(loggerFqcn);
             if (logger != null) {
                 addLogger(logger);
@@ -281,6 +284,7 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
             Logger logger = ReflectionUtils.createInstance(loggerClass);
             return logger;
         } catch (ClassNotFoundException e) {
+            System.err.println("CLass not found: " + fqcn);
             // TODO Auto-generated catch block
             e.printStackTrace();
         } catch (InstantiationException e) {

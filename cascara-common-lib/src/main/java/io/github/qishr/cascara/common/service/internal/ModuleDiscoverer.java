@@ -35,8 +35,6 @@
 package io.github.qishr.cascara.common.service.internal;
 
 import java.io.File;
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.lang.module.ModuleFinder;
 import java.lang.module.ModuleReader;
 import java.lang.module.ModuleReference;
@@ -100,6 +98,7 @@ public class ModuleDiscoverer {
         return classes;
     }
 
+    @SuppressWarnings("null")
     private static Path resolveModulePath(Module module) {
         return ModuleFinder.ofSystem()
             .find(module.getName())

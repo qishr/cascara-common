@@ -99,7 +99,9 @@ public enum GenericMessage implements LocalizableMessage {
     // Detailed
     METHOD_EXEC_FAILED("ERROR-501", "Failed to execute '{0}' method: {1}"),
     CLASS_CAST_FAILED("ERROR-502", "Class '{0}' cannot be cast to {1}"),
-    CLASS_NOT_SERIALIZABLE("ERROR-503", "Class '{0}' is not serializable");
+    CLASS_NOT_SERIALIZABLE("ERROR-503", "Class '{0}' is not serializable"),
+
+    NOT_PROPERTY_VALUE("ERROR-401", "{0} is not an property value enum");
 
     private final String code;
     private final String format;
