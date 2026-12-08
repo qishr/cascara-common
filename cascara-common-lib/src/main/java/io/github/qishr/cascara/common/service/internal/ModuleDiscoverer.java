@@ -60,7 +60,7 @@ public class ModuleDiscoverer {
         // 1. Discover modules already loaded in the boot layer (e.g., from a jlink runtime image)
         for (Module module : ModuleLayer.boot().modules()) {
             String name = module.getName();
-            Path jarPath = resolveModulePath(module);
+            Path jarPath = resolveJarPath(module);
             Set<String> classes = findModuleClasses(module);
             modules.add(new DiscoveredModule(name, classes, jarPath));
         }
@@ -99,7 +99,7 @@ public class ModuleDiscoverer {
     }
 
     @SuppressWarnings("null")
-    private static Path resolveModulePath(Module module) {
+    private static Path resolveJarPath(Module module) {
         return ModuleFinder.ofSystem()
             .find(module.getName())
             .flatMap(ModuleReference::location)

@@ -280,16 +280,14 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
 
     private Logger loadLogger(String fqcn) {
         try {
+            @SuppressWarnings("unchecked")
             Class<Logger> loggerClass = (Class<Logger>) Class.forName(fqcn);
             Logger logger = ReflectionUtils.createInstance(loggerClass);
             return logger;
         } catch (ClassNotFoundException e) {
-            System.err.println("CLass not found: " + fqcn);
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            System.err.println("Logger class not found: " + fqcn);
         } catch (InstantiationException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            System.err.println("Logger instantiation error: " + e.getCause().getLocalizedMessage());
         }
         return null;
     }

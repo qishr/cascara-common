@@ -1,35 +1,5 @@
 {
     "java.compile.nullAnalysis.mode": "automatic",
-
-    "java.test.config":  {
-        "vmArgs": [
-            "--add-reads", "cascara.common=org.junit.jupiter.api",
-
-            // This is needed for each package, so the @ syntax below reads the arguments for each package in.
-            // "--add-opens=cascara.common/io.github.qishr.cascara.common.diagnostic=ALL-UNNAMED,org.junit.platform.commons",
-            "@${workspaceFolder}/.vscode/add-opens.txt",
-
-            "--add-opens", "java.base/java.lang=cascara.common",
-            "--add-opens", "java.base/java.lang=cascara.test.common.junit",
-            "--add-opens", "java.base/java.lang=integration.test",
-        ],
-        "modulePaths": [
-            "${workspaceFolder}/integration-test/build/modulepath",
-        ],
-        "classPaths": [
-            "${workspaceFolder}/cascara-common-lib/build/classes/java/main",
-            "${workspaceFolder}/cascara-common-lib/build/resources/main",
-            "${workspaceFolder}/cascara-common-lib/build/classes/java/test",
-            "${workspaceFolder}/cascara-common-lib/build/resources/test",
-            "${workspaceFolder}/cascara-test-common-junit/build/classes/java/test",
-            "${workspaceFolder}/cascara-test-common-junit/build/resources/test",
-            "${workspaceFolder}/integration-test/build/classes/java/test",
-            "${workspaceFolder}/integration-test/build/resources/test",
-        ],
-    },
-
-    // "java.test.defaultConfig": "gradle",
-
     "java.compile.nullAnalysis.nullable": [
         "io.github.qishr.cascara.common.annotation.Nullable",
     ],
@@ -38,10 +8,81 @@
     ],
     // TODO: NonNullByDefault
 
-    "java.import.gradle.wrapper.enabled": true,
     "java.configuration.updateBuildConfiguration": "automatic",
-    "java.gradle.buildServer.enabled": "off",
     "java.debug.settings.onBuildFailureProceed": true,
+    "java.gradle.buildServer.enabled": "off",
+    "java.import.gradle.wrapper.enabled": true,
+
+    // NOTE:
+    // Before running tests from the VS Code test runner, run:
+    //   ./gradlew assemble
+
+    "java.test.config": [
+        {
+            "name": "test",
+            "vmArgs": [
+                "--add-reads", "cascara.common=cascara.test.common.junit",
+                "--add-reads", "cascara.common=org.junit.jupiter.api",
+                "--add-reads", "cascara.common=org.junit.platform.commons",
+                "--add-reads", "cascara.common=ALL-UNNAMED",
+
+                // This is needed for each package, so the @ syntax below reads the arguments for each package in.
+                // "--add-opens=cascara.common/io.github.qishr.cascara.common.diagnostic=ALL-UNNAMED,org.junit.platform.commons",
+                "@${workspaceFolder}/.vscode/add-opens.txt",
+
+                "--add-opens", "java.base/java.lang=ALL-UNNAMED",
+                "--add-opens", "java.base/java.lang=cascara.common",
+                "--add-opens", "java.base/java.util=ALL-UNNAMED",
+                "--add-opens", "java.base/java.util=cascara.common",
+
+                "--add-exports", "org.junit.platform.commons/org.junit.platform.commons.util=ALL-UNNAMED",
+                "--add-exports", "org.junit.platform.commons/org.junit.platform.commons.logging=ALL-UNNAMED",
+            ],
+            "modulePaths": [
+                "${workspaceFolder}/integration-test/build/modulepath",
+            ],
+            "classPaths": [
+                "${workspaceFolder}/cascara-common-lib/build/classes/java/main",
+                "${workspaceFolder}/cascara-common-lib/build/resources/main",
+                "${workspaceFolder}/cascara-common-lib/build/classes/java/test",
+                "${workspaceFolder}/cascara-common-lib/build/resources/test",
+                "${workspaceFolder}/cascara-test-common-junit/build/classes/java/test",
+                "${workspaceFolder}/cascara-test-common-junit/build/resources/test",
+                "${workspaceFolder}/integration-test/build/classes/java/test",
+                "${workspaceFolder}/integration-test/build/resources/test",
+            ]
+        },
+    ],
+    "java.test.defaultConfig": "test",
+
+
+    // "java.test.config":  {
+    //     "vmArgs": [
+    //         "--add-reads", "cascara.common=org.junit.jupiter.api",
+
+    //         // This is needed for each package, so the @ syntax below reads the arguments for each package in.
+    //         // "--add-opens=cascara.common/io.github.qishr.cascara.common.diagnostic=ALL-UNNAMED,org.junit.platform.commons",
+    //         "@${workspaceFolder}/.vscode/add-opens.txt",
+
+    //         "--add-opens", "java.base/java.lang=cascara.common",
+    //         "--add-opens", "java.base/java.lang=cascara.test.common.junit",
+    //         "--add-opens", "java.base/java.lang=integration.test",
+    //     ],
+    //     "modulePaths": [
+    //         "${workspaceFolder}/integration-test/build/modulepath",
+    //     ],
+    //     "classPaths": [
+    //         "${workspaceFolder}/cascara-common-lib/build/classes/java/main",
+    //         "${workspaceFolder}/cascara-common-lib/build/resources/main",
+    //         "${workspaceFolder}/cascara-common-lib/build/classes/java/test",
+    //         "${workspaceFolder}/cascara-common-lib/build/resources/test",
+    //         "${workspaceFolder}/cascara-test-common-junit/build/classes/java/test",
+    //         "${workspaceFolder}/cascara-test-common-junit/build/resources/test",
+    //         "${workspaceFolder}/integration-test/build/classes/java/test",
+    //         "${workspaceFolder}/integration-test/build/resources/test",
+    //     ],
+    // },
+
 
     "workbench.colorTheme": "Amber-ish on Orange",
 }

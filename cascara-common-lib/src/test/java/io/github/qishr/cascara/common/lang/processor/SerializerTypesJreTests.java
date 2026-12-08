@@ -298,7 +298,9 @@ public class SerializerTypesJreTests extends SerializerTestBase {
 
     @Test
     void test_util_typeDescriptors() {
-        Serializer<?> serializer = newSerializer();
+        Serializer<?> serializer = newSerializer()
+            .setHeuristicMatchEnabled(true); // Needed for Enumeration
+
         JavaUtilTypeDescriptorTest types = new JavaUtilTypeDescriptorTest();
         types.p_abstractQueue = new PriorityQueue<>();
         types.p_abstractQueue.add("item");

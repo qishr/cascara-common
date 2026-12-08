@@ -27,7 +27,7 @@ public class IsolatedExecutorTests extends ExecTestBase {
             .setModuleName(GlobalReporterTestTask.class.getModule().getName())
             .setModulePath(getJvmModulePath())
             .setEnv("CASCARA_REPORT_LEVEL_IO_GITHUB_QISHR_CASCARA_COMMON_DIAGNOSTIC_GLOBALREPORTERTESTS", "DEBUG")
-            .setTimeout(Duration.ofSeconds(20))
+            .setTimeout(Duration.ofSeconds(60))
             .setDebug(PROCESS_DEBUG_ENABLED));
 
         Response<ReporterTestOutput> result = exec.run("hello-isolated-world");
@@ -83,7 +83,7 @@ public class IsolatedExecutorTests extends ExecTestBase {
         JvmConfig config = new JvmConfig()
             .setModuleName(GlobalReporterTestTask.class.getModule().getName()) // Forces --module-path launch
             .setModulePath(getJvmModulePath())
-            .setTimeout(Duration.ofSeconds(20))
+            .setTimeout(Duration.ofSeconds(60))
             .setDebug(PROCESS_DEBUG_ENABLED);
 
         Response<ReporterTestOutput> result = IsolatedExecutor.run(

@@ -42,8 +42,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import io.github.qishr.cascara.common.annotation.PolymorphicType;
+import io.github.qishr.cascara.common.annotation.SchemaID;
 import io.github.qishr.cascara.common.annotation.DataIgnore;
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.annotation.Nullable;
@@ -56,16 +58,67 @@ import io.github.qishr.cascara.common.type.TypeConfig;
 import io.github.qishr.cascara.common.util.ClassHierarchy;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 
-public class DeserializationTargetResolver {
-    private static final Reporter REPORTER = Reporter.forClass(DeserializationTargetResolver.class);
+public class TypeResolver {
+    private static final Reporter REPORTER = Reporter.forClass(TypeResolver.class);
 
-    private static final TypeConfig config = TypeConfig.get();
+    private TypeConfig typeConfig = TypeConfig.get();
+
+    private final Map<Class<?>,Boolean> ignoredTypes = new ConcurrentHashMap<>();
 
     private Map<Class<?>,Set<Class<?>>> permittedSubclassesCache = new HashMap<>();
     private Map<Class<?>,Set<Class<?>>> allSubclassesCache = new HashMap<>();
     private Map<String,Class<?>> specificSubclassCache = new HashMap<>();
 
-    public DeserializationTargetResolver() {}
+    public TypeResolver() {}
+
+    @NonNull
+    public TypeResolver setTypeConfig(TypeConfig typeConfig) {
+        if (typeConfig == null) {
+            this.typeConfig = TypeConfig.get();
+        } else {
+            this.typeConfig = typeConfig;
+        }
+        return this;
+    }
+
+    /// Retrieves all declared fields for a class and all its superclasses (excluding Object).
+    @NonNull
+    public List<Field> getAllSerializableFields(Class<?> jvmType) {
+        return ReflectionUtils.getFields(jvmType, field -> {
+
+            if (field.isAnnotationPresent(SchemaID.class)) {
+                return true;
+            }
+
+            // Skip static or transient fields
+            int fieldModifiers = field.getModifiers();
+            if (Modifier.isStatic(fieldModifiers) || Modifier.isTransient(fieldModifiers)) {
+                return false;
+            }
+
+            if (field.isAnnotationPresent(DataIgnore.class)) {
+                return false;
+            }
+
+            if (isExcludeByConfig(jvmType)) {
+                return false;
+            }
+
+            return true;
+        });
+    }
+
+    private boolean isExcludeByConfig(Class<?> jvmType) {
+        return ignoredTypes.computeIfAbsent(jvmType, type -> {
+            String name = type.getName();
+            for (String prefix : typeConfig.getIgnore()) {
+                if (name.startsWith(prefix)) {
+                    return true;
+                }
+            }
+            return false;
+        });
+    }
 
     @SuppressWarnings("unchecked")
     @NonNull
@@ -77,9 +130,9 @@ public class DeserializationTargetResolver {
             Set<Class<?>> candidates = null;
             String specifiedSubType = null;
 
-            // 0. Overrides specified by AbstractTypeRegistry
+            // 1. Overrides specified by TypeConfig
             if (rawClass.isInterface() || Modifier.isAbstract(rawClass.getModifiers())) {
-                String concreteName = config.getMapping(rawClass.getCanonicalName());
+                String concreteName = typeConfig.getMapping(rawClass.getCanonicalName());
                 if (concreteName != null) {
                     // TODO: loadClassSafely in ClassHierarchy could be adapted to work better here
                     Class<?> concreteClass = null;
@@ -94,7 +147,7 @@ public class DeserializationTargetResolver {
                 }
             }
 
-            // 1. Check if the base class has an @AbstractType annotation
+            // 2. Check if the base class has an @AbstractType annotation
             if (targetClass == null && node != null) {
                 PolymorphicType abstractTypeAnno = rawClass.getAnnotation(PolymorphicType.class);
                 if (abstractTypeAnno != null) {
@@ -103,33 +156,31 @@ public class DeserializationTargetResolver {
                 }
             }
 
-            // 2. Annotations on concrete subclasses of sealed class.
+            // 3. @SubType annotations on concrete subclasses
             if (targetClass == null && specifiedSubType != null) {
                 if (rawClass.isSealed()) {
                     candidates = getPermittedSubclasses(rawClass);
                     targetClass = getSubclass(rawClass, specifiedSubType, candidates);
-                }
-            }
+                } else {
+                    // For subclasses of sealed classes, we need to use `ClassHierarchy`
 
-            // TODO: This is slow, we need a configuration option to disable it
-            if (targetClass == null && (
-                ReflectionUtils.isAbstract(jvmType) ||
-                ReflectionUtils.isInterface(jvmType)
-            )) {
-                candidates = getAllSubclasses(rawClass);
+                    // `candidates` is *never* set before this
+                    candidates = getAllSubclasses(rawClass);
 
-                // 3. Annotations on concrete subclasses of non-sealed subclasses.
-                if (specifiedSubType != null) {
                     targetClass = getSubclass(rawClass, specifiedSubType, candidates);
                 }
-
-                // 4. Polymorphic inference / discrimination / heuristics
-                if (targetClass == null && useHeuristicMatch) {
-                    targetClass = resolvePolymorphicTarget(node, rawClass, candidates);
-                }
             }
 
-            // 5. If no subclass was found, return the base class
+            // 4. Polymorphic inference / discrimination / heuristics
+            if (targetClass == null && useHeuristicMatch) {
+                // `candidates` *may* have been set before this
+                if (candidates == null) {
+                    candidates = getAllSubclasses(rawClass);
+                }
+                targetClass = resolvePolymorphicTarget(node, rawClass, candidates);
+            }
+
+            // 5. If no subclass was found, return the supplied class
             if (targetClass == null) {
                 targetClass = rawClass;
             }
@@ -200,9 +251,12 @@ public class DeserializationTargetResolver {
     private Set<Class<?>> getAllSubclasses(Class<?> baseClass) {
         synchronized (allSubclassesCache) {
             return allSubclassesCache.computeIfAbsent(baseClass, c -> {
-                REPORTER.trace("calling ClassHierarchy.getSubclasses");
+
+                // This is slow, so these trace reports will let us see how slow it is
+                REPORTER.trace("ClassHierarchy.getSubclasses for " + baseClass.getName());
                 List<String> subclassNames = ClassHierarchy.getSubclasses(baseClass.getName());
-                REPORTER.trace("called ClassHierarchy.getSubclasses");
+                REPORTER.trace("lassHierarchy.getSubclasses found " + subclassNames.size());
+
                 Set<Class<?>> subclasses = new HashSet<>();
                 for (String fqcn : subclassNames) {
                     Class<?> candidate;
@@ -239,7 +293,7 @@ public class DeserializationTargetResolver {
     }
 
     @NonNull
-    private static Set<String> getSerializableFieldNames(Class<?> jvmClass) {
+    private Set<String> getSerializableFieldNames(Class<?> jvmClass) {
         List<Field> fields = getAllSerializableFields(jvmClass);
         Set<String> names = new HashSet<>();
         for (Field f : fields) {
@@ -248,11 +302,11 @@ public class DeserializationTargetResolver {
         return names;
     }
 
-    /// Retrieves all declared fields for a class and all its superclasses (excluding Object).
-    @NonNull
-    private static List<Field> getAllSerializableFields(Class<?> jvmType) {
-        return ReflectionUtils.getFields(jvmType, f -> !f.isAnnotationPresent(DataIgnore.class));
-    }
+    // /// Retrieves all declared fields for a class and all its superclasses (excluding Object).
+    // @NonNull
+    // private static List<Field> getAllSerializableFields(Class<?> jvmType) {
+    //     return ReflectionUtils.getFields(jvmType, f -> !f.isAnnotationPresent(DataIgnore.class));
+    // }
 
     private static int intersectionSize(Set<String> a, Set<String> b) {
         int count = 0;

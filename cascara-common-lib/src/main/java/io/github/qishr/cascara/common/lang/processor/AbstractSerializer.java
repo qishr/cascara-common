@@ -40,7 +40,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InaccessibleObjectException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
 import java.lang.reflect.Type;
 import java.lang.reflect.WildcardType;
 import java.util.ArrayList;
@@ -48,7 +47,6 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -61,7 +59,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import io.github.qishr.cascara.common.annotation.AnyGetter;
 import io.github.qishr.cascara.common.annotation.AnySetter;
-import io.github.qishr.cascara.common.annotation.DataIgnore;
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.annotation.FormatPresentation;
 import io.github.qishr.cascara.common.annotation.NonNull;
@@ -82,7 +79,7 @@ import io.github.qishr.cascara.common.lang.ast.ScalarAstNode;
 import io.github.qishr.cascara.common.lang.ast.SequenceAstNode;
 import io.github.qishr.cascara.common.lang.diagnostic.LangMessage;
 import io.github.qishr.cascara.common.lang.diagnostic.SerializerException;
-import io.github.qishr.cascara.common.lang.internal.DeserializationTargetResolver;
+import io.github.qishr.cascara.common.lang.internal.TypeResolver;
 import io.github.qishr.cascara.common.lang.util.LanguageConfig;
 import io.github.qishr.cascara.common.lang.util.QuoteStyle;
 import io.github.qishr.cascara.common.property.Properties;
@@ -111,29 +108,29 @@ public abstract class AbstractSerializer<
     private Properties properties;
     private final String contentType;
 
+    //
+    private final TypeResolver targetResolver = new TypeResolver();
+    private final Map<Class<?>,TypeDescriptor<?>> typeDescriptors = new HashMap<>();
+    private final Set<String> classesWithNoTypeDescriptors = new HashSet<>();
+    private final AstNodeFactory<N,S,L,M,E,K> astFactory;
+    private final AstConverter<?> astConverter;
+
     // Config
-    protected Reporter reporter = new NoOpReporter();
-    protected int depthLimit = 500;
-    private LanguageConfig<?> config;
-    private boolean providerFactoryEnabled = true;
-    private boolean heuristicMatchEnabled = true;
     private TypeConfig typeConfig = TypeConfig.get();
+    private LanguageConfig<?> config;
+    private ServiceProviderFactory providerFactory;
+    private boolean providerFactoryEnabled = true;
+    private boolean heuristicMatchEnabled = false;
+    private boolean allowConcurrentUse = false;
+    protected int depthLimit = 500;
+    protected Reporter reporter = new NoOpReporter();
 
     // State
     private Context context;
-    protected int depth = 0;
     private Set<String> previousWarnings = new HashSet<>();
-    private boolean allowConcurrentUse;
     private long initialThreadId = -1;
     private String initialThreadName;
-
-    private final DeserializationTargetResolver targetResolver = new DeserializationTargetResolver();
-    private final Map<Class<?>,TypeDescriptor<?>> typeDescriptors = new HashMap<>();
-    private final Set<String> classesWithNoTypeDescriptors = new HashSet<>();
-    private ServiceProviderFactory providerFactory;
-    private final AstNodeFactory<N,S,L,M,E,K> astFactory;
-    private final AstConverter<?> astConverter;
-    private final Map<Class<?>,Boolean> ignoredTypes = new ConcurrentHashMap<>();
+    protected int depth = 0;
 
     protected AbstractSerializer(String contentType, AstNodeFactory<N,S,L,M,E,K> astFactory, LanguageConfig<?> config) {
         this(contentType, astFactory, null, config);
@@ -162,15 +159,15 @@ public abstract class AbstractSerializer<
 
     @Override
     @NonNull
-    public T setProviderFactoryEnabled(boolean b) {
-        providerFactoryEnabled = b;
+    public T setHeuristicMatchEnabled(boolean b) {
+        heuristicMatchEnabled = b;
         return self();
     }
 
     @Override
     @NonNull
-    public T setHeuristicMatchEnabled(boolean b) {
-        heuristicMatchEnabled = b;
+    public T setProviderFactoryEnabled(boolean b) {
+        providerFactoryEnabled = b;
         return self();
     }
 
@@ -182,6 +179,7 @@ public abstract class AbstractSerializer<
         } else {
             this.typeConfig = typeConfig;
         }
+        targetResolver.setTypeConfig(typeConfig);
         return self();
     }
 
@@ -302,7 +300,7 @@ public abstract class AbstractSerializer<
             throw new SerializerException(LangMessage.AST_FACTORY_FAIL_MAP);
         }
 
-        for (Field field : getAllSerializableFields(jvmType)) {
+        for (Field field : targetResolver.getAllSerializableFields(jvmType)) {
             String fieldName = ReflectionUtils.getEffectiveName(field);
             Object value;
 
@@ -650,7 +648,7 @@ public abstract class AbstractSerializer<
     @SuppressWarnings("unchecked")
     @NonNull
     private <C> C deserializeObject(AstNode node, C jvmInstance) {
-        trace(depth, "> deserializeObject jvmInstance=" + jvmInstance);
+        trace(depth, "> deserializeObject jvmInstance=" + jvmInstance.getClass());
         depth++;
         try {
             Class<?> jvmType = jvmInstance.getClass();
@@ -662,7 +660,7 @@ public abstract class AbstractSerializer<
             }
 
             // 2. Process Declared Fields
-            for (Field field : getAllSerializableFields(jvmType)) {
+            for (Field field : targetResolver.getAllSerializableFields(jvmType)) {
                 // Try to make the field accessible. If this fails, continue to the next field.
                 try {
                     field.setAccessible(true);
@@ -1140,48 +1138,7 @@ public abstract class AbstractSerializer<
         return !jvmInstance.getClass().isEnum() && PrimitiveType.of(jvmInstance).isScalar();
     }
 
-    //
-    // Common Helpers
-    //
 
-    /// Retrieves all declared fields for a class and all its superclasses (excluding Object).
-    @NonNull
-    private List<Field> getAllSerializableFields(Class<?> jvmType) {
-        return ReflectionUtils.getFields(jvmType, field -> {
-
-            if (field.isAnnotationPresent(SchemaID.class)) {
-                return true;
-            }
-
-            // Skip static or transient fields
-            int fieldModifiers = field.getModifiers();
-            if (Modifier.isStatic(fieldModifiers) || Modifier.isTransient(fieldModifiers)) {
-                return false;
-            }
-
-            if (field.isAnnotationPresent(DataIgnore.class)) {
-                return false;
-            }
-
-            if (isExcludeByConfig(jvmType)) {
-                return false;
-            }
-
-            return true;
-        });
-    }
-
-    private boolean isExcludeByConfig(Class<?> jvmType) {
-        return ignoredTypes.computeIfAbsent(jvmType, type -> {
-            String name = type.getName();
-            for (String prefix : typeConfig.getIgnore()) {
-                if (name.startsWith(prefix)) {
-                    return true;
-                }
-            }
-            return false;
-        });
-    }
 
     //
     // Type Descriptors and Presentation

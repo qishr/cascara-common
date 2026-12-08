@@ -53,6 +53,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.type.TypeConfig;
+import io.github.qishr.cascara.common.util.internal.Profiling;
 
 @Experimental
 public final class Classes {
@@ -80,24 +81,30 @@ public final class Classes {
             synchronized (LOCK) {
                 set = CLASSES_REF.get();
                 if (set == null) {
-                    Set<String> newSet = new ConcurrentSkipListSet<>();
-
-                    Path vrp = Cascara.get().getModulePath();
-                    modulePath = new ModulePath(null, null, EXCLUDED, vrp);
-                    classPath = new ClassPath(null, EXCLUDED, vrp);
-
-                    scanSystemModules(newSet);
-                    scanClassPath(newSet);
-                    scanModulePath(newSet);
-
-                    CLASSES_REF.set(newSet);
-                    set = newSet;
+                    set = loadClasses();
                     timestamp = Instant.now();
                     modulePath = new ModulePath();
                 }
             }
         }
         return set;
+    }
+
+    private static Set<String> loadClasses() {
+        Profiling.reportBegin("Classes.loadClasses");
+        Set<String> newSet = new ConcurrentSkipListSet<>();
+
+        Path vrp = Cascara.get().getModulePath();
+        modulePath = new ModulePath(null, null, EXCLUDED, vrp);
+        classPath = new ClassPath(null, EXCLUDED, vrp);
+
+        scanSystemModules(newSet);
+        scanClassPath(newSet);
+        scanModulePath(newSet);
+
+        CLASSES_REF.set(newSet);
+        Profiling.reportEnd("Classes.loadClasses");
+        return newSet;
     }
 
     @SuppressWarnings("null")
@@ -206,6 +213,8 @@ public final class Classes {
         }
 
         private static void discover() {
+            Profiling.reportBegin("Classes.Annotated.discover");
+
             Map<String,Set<String>> map = new HashMap<>();
             Set<String> candidates = Classes.getAll();
             for (String className : candidates) {
@@ -233,6 +242,7 @@ public final class Classes {
             }
             annoToClasses = map;
             timestamp = Instant.now();
+            Profiling.reportEnd("Classes.Annotated.discover");
         }
     }
 

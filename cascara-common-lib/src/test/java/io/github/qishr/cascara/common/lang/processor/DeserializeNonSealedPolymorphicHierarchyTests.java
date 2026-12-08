@@ -44,6 +44,7 @@ import org.junit.jupiter.api.Test;
 import io.github.qishr.cascara.common.lang.generic.GenericAstMap;
 import io.github.qishr.cascara.common.lang.generic.GenericAstScalar;
 
+// polymorphic deserialization
 public class DeserializeNonSealedPolymorphicHierarchyTests extends SerializerTestBase {
 
     public static class ContainerTestClass {
@@ -65,10 +66,11 @@ public class DeserializeNonSealedPolymorphicHierarchyTests extends SerializerTes
         public TestClass1() {}
     }
 
-    // polymorphic deserialization
     @Test
-    void test_subclassDeserialization() {
-        Serializer<?> serializer = newSerializer();
+    void test_subclassDeserialization_0() {
+        Serializer<?> serializer = newSerializer()
+            .setHeuristicMatchEnabled(true);
+
         GenericAstMap map0 = new GenericAstMap()
             .put("v", new GenericAstMap()
                 .put("field0",
@@ -76,20 +78,25 @@ public class DeserializeNonSealedPolymorphicHierarchyTests extends SerializerTes
                 )
             );
 
-        GenericAstMap map1 = new GenericAstMap()
-            .put("v", new GenericAstMap()
-                .put("field1",
-                    new GenericAstScalar("bar")
-                )
-            );
-
-
         ContainerTestClass c0 = serializer.fromAst(map0, ContainerTestClass.class);
         assertNotNull(c0);
         assertNotNull(c0.v);
         assertInstanceOf(TestClass0.class, c0.v);
         TestClass0 tc0 = (TestClass0) c0.v;
         assertEquals("foo", tc0.field0);
+    }
+
+    @Test
+    void test_subclassDeserialization_1() {
+        Serializer<?> serializer = newSerializer()
+            .setHeuristicMatchEnabled(true);
+
+        GenericAstMap map1 = new GenericAstMap()
+            .put("v", new GenericAstMap()
+                .put("field1",
+                    new GenericAstScalar("bar")
+                )
+            );
 
         ContainerTestClass c1 = serializer.fromAst(map1, ContainerTestClass.class);
         assertNotNull(c1);

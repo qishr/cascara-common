@@ -55,6 +55,7 @@ import java.util.stream.Stream;
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.util.internal.AbstractClassFinder;
+import io.github.qishr.cascara.common.util.internal.Profiling;
 
 public final class ModulePath extends AbstractClassFinder {
     private static final String PATHS = System.getProperty("jdk.module.path");
@@ -226,37 +227,39 @@ public final class ModulePath extends AbstractClassFinder {
     }
 
     private void loadModulePath(Set<String> modulePaths) {
+        Profiling.reportBegin("ModulePath.loadModulePath");
+
         classToModule = new HashMap<>();
 
         if (modulePaths == null || modulePaths.isEmpty()) {
             reporter.warn(GenericMessage.WARN, "No module path");
-            return;
-        }
+        } else {
+            reporter.info(GenericMessage.INFO, "Scanning module path");
 
-        reporter.info(GenericMessage.INFO, "Scanning module path");
+            int size = modulePaths.size();
+            int n = 0;
+            for (String modulePathString : modulePaths) {
+                n++;
+                reporter.info(GenericMessage.INFO, n + " of " + size + ": " + modulePathString);
+                if (modulePathString.isBlank()) continue;
 
-        int size = modulePaths.size();
-        int n = 0;
-        for (String modulePathString : modulePaths) {
-            n++;
-            reporter.info(GenericMessage.INFO, n + " of " + size + ": " + modulePathString);
-            if (modulePathString.isBlank()) continue;
+                // Parse path using virtual file system if provided, otherwise default OS file system
+                Path path = getPath(modulePathString);
 
-            // Parse path using virtual file system if provided, otherwise default OS file system
-            Path path = getPath(modulePathString);
+                if (!Files.exists(path)) {
+                    reporter.warn(GenericMessage.WARN, "Non-existant module path: " + path);
+                    continue;
+                }
 
-            if (!Files.exists(path)) {
-                reporter.warn(GenericMessage.WARN, "Non-existant module path: " + path);
-                continue;
+                String moduleName = "";
+                if (Files.isDirectory(path)) {
+                    moduleName = scanDirectory(path, moduleName);
+                } else if (path.toString().toLowerCase().endsWith(DOT_JAR)) {
+                    moduleName = scanJar(path, moduleName);
+                }
             }
-
-            String moduleName = "";
-            if (Files.isDirectory(path)) {
-                moduleName = scanDirectory(path, moduleName);
-            } else if (path.toString().toLowerCase().endsWith(DOT_JAR)) {
-                moduleName = scanJar(path, moduleName);
-            }
         }
+        Profiling.reportEnd("ModulePath.loadModulePath");
     }
 
     public static class DiscoveredModule {

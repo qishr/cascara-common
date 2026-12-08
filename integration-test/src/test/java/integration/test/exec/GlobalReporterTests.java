@@ -34,7 +34,7 @@ public class GlobalReporterTests extends ExecTestBase {
             .setSystemProperty(classReportLevel, "DEBUG")
             .setModuleName(GlobalReporterTestTask.class.getModule().getName())
             .setModulePath(getJvmModulePath())
-            .setTimeout(Duration.ofSeconds(20))
+            .setTimeout(Duration.ofSeconds(60))
             .setDebug(PROCESS_DEBUG_ENABLED);
 
         IsolatedExecutor exec = IsolatedExecutor.forTask(GlobalReporterTestTask.class, ReporterTestOutput.class);

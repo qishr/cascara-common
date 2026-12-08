@@ -67,7 +67,9 @@ public class DeserializeAbstractClassDistinctSubclassTests extends SerializerTes
 
     @Test
     void test_subclassDeserializationOfField() {
-        Serializer<?> serializer = newSerializer();
+        Serializer<?> serializer = newSerializer()
+            .setHeuristicMatchEnabled(true);
+
         GenericAstMap map0 = new GenericAstMap()
             .put("v", new GenericAstMap()
                 .put("field0",
@@ -100,7 +102,9 @@ public class DeserializeAbstractClassDistinctSubclassTests extends SerializerTes
 
     @Test
     void test_subclassDeserializationOfClass() {
-        Serializer<?> serializer = newSerializer();
+        Serializer<?> serializer = newSerializer()
+            .setHeuristicMatchEnabled(true);
+
         GenericAstMap map0 = new GenericAstMap()
             .put("field0",
                 new GenericAstScalar("foo")

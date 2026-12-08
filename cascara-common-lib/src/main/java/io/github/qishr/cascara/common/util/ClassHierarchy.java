@@ -53,6 +53,7 @@ import java.util.Set;
 
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.annotation.NonNull;
+import io.github.qishr.cascara.common.util.internal.Profiling;
 
 import java.util.Collections;
 
@@ -84,17 +85,23 @@ public class ClassHierarchy {
             synchronized (LOCK) {
                 map = HIERARCHY_REF.get();
                 if (map == null) {
-                    Map<String, Set<String>> newMap = new ConcurrentHashMap<>();
-                    scanSystemPackages(newMap);
-                    scanClassPath(newMap);
-                    scanModulePath(newMap);
-                    HIERARCHY_REF.set(newMap);
-                    map = newMap;
+                    map = scanHierarchy();
                     timestamp = Instant.now();
                 }
             }
         }
         return map;
+    }
+
+    private static Map<String, Set<String>> scanHierarchy() {
+        Profiling.reportBegin("ClassHierarchy.scanHierarchy");
+        Map<String, Set<String>> newMap = new ConcurrentHashMap<>();
+        scanSystemPackages(newMap);
+        scanClassPath(newMap);
+        scanModulePath(newMap);
+        HIERARCHY_REF.set(newMap);
+        Profiling.reportEnd("ClassHierarchy.scanHierarchy");
+        return newMap;
     }
 
     @SuppressWarnings("null")

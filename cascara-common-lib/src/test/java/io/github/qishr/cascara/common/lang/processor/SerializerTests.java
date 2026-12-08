@@ -58,6 +58,23 @@ import io.github.qishr.cascara.common.type.TypeReference;
 
 public class SerializerTests extends SerializerTestBase {
 
+    public static class SimpleNestedObjects {
+        public  Map<String,List<Double>> contributes = new HashMap<>();
+        public  String s;
+    }
+
+    public static sealed class Contribution {
+    }
+
+    public static final class ThemeContribution extends Contribution {
+        public String name;
+    }
+
+    public static class PackageJsonFile {
+        public  Map<String,List<Contribution>> contributes = new HashMap<>();
+        public  String s;
+    }
+
     @Test
     void test_simpleTypeReference() {
         Serializer<?> serializer = newSerializer();
@@ -72,11 +89,6 @@ public class SerializerTests extends SerializerTestBase {
         List<String> list = serializer.fromAst(swq, new TypeReference<List<String>>() {});
 
         assertNotNull(list);
-    }
-
-    public static class SimpleNestedObjects {
-        public  Map<String,List<Double>> contributes = new HashMap<>();
-        public  String s;
     }
 
     @Test
@@ -100,21 +112,11 @@ public class SerializerTests extends SerializerTestBase {
         assertEquals(0.1, themes.getFirst());
     }
 
-    public static sealed class Contribution {
-    }
-
-    public static final class ThemeContribution extends Contribution {
-        public String name;
-    }
-
-    public static class PackageJsonFile {
-        public  Map<String,List<Contribution>> contributes = new HashMap<>();
-        public  String s;
-    }
-
     @Test
     void test_fromAst_nestedGenerics2() {
-        Serializer<?> serializer = newSerializer();
+        Serializer<?> serializer = newSerializer()
+            .setHeuristicMatchEnabled(true);
+
         GenericAstMap map = new GenericAstMap()
             .put("contributes", new GenericAstMap()
                 .put("themes", new GenericAstSequence()

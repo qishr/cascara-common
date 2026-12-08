@@ -66,6 +66,9 @@ public class Cascara extends Config {
     @ConfigSetting(name = "home")
     private String physicalHome;
 
+    @ConfigSetting
+    private boolean profile;
+
     @ConfigSetting(name = "properties")
     private String cascaraPropertiesPath;
 
@@ -160,6 +163,10 @@ public class Cascara extends Config {
     public static Cascara get() {
         initialized.compareAndSet(false, true);
         return get(Cascara.class);
+    }
+
+    public boolean isProfilingEnabled() {
+        return profile;
     }
 
     public Path getPath(String pathString) {
