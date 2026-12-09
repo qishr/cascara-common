@@ -32,12 +32,12 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-
 package io.github.qishr.cascara.common.util;
 
 import java.util.Collection;
 import java.util.List;
 
+import io.github.qishr.cascara.common.service.SPL;
 import io.github.qishr.cascara.common.service.ServiceProvider;
 
 public interface ContentTypeResolver extends ServiceProvider {
@@ -45,4 +45,8 @@ public interface ContentTypeResolver extends ServiceProvider {
     List<ContentType> getAll();
     void add(ContentType contentType);
     void addAll(Collection<? extends ContentType> contentTypes);
+
+    static ContentTypeResolver get() {
+        return SPL.load(ContentTypeResolver.class);
+    }
 }

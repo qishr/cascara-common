@@ -51,9 +51,9 @@ import io.github.qishr.cascara.common.lang.ast.AstNode;
 import io.github.qishr.cascara.common.lang.ast.MapAstNode;
 import io.github.qishr.cascara.common.lang.ast.ScalarAstNode;
 import io.github.qishr.cascara.common.lang.ast.SequenceAstNode;
-import io.github.qishr.cascara.common.lang.generic.GenericAstMap;
-import io.github.qishr.cascara.common.lang.generic.GenericAstScalar;
-import io.github.qishr.cascara.common.lang.generic.GenericAstSequence;
+import io.github.qishr.cascara.common.lang.ast.generic.GenericAstMap;
+import io.github.qishr.cascara.common.lang.ast.generic.GenericAstScalar;
+import io.github.qishr.cascara.common.lang.ast.generic.GenericAstSequence;
 import io.github.qishr.cascara.common.type.TypeReference;
 
 public class SerializerTests extends SerializerTestBase {

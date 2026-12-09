@@ -32,24 +32,22 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
+package io.github.qishr.cascara.common.lang.ast.generic;
 
-package io.github.qishr.cascara.common.lang.generic;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import io.github.qishr.cascara.common.annotation.Nullable;
-import io.github.qishr.cascara.common.lang.ast.*;
-import io.github.qishr.cascara.common.lang.token.Token;
+import java.util.Set;
 
-public abstract class GenericAstNode implements AstNode {
-    @Override
-    public int getStartLine() { return 0; }
-    @Override
-    public int getStartColumn() { return 0; }
-    @Override
-    public int getEndLine() { return 0; }
-    @Override
-    public int getEndColumn() { return 0; }
+import org.junit.jupiter.api.Test;
 
-    @Nullable
-    @Override
-    public Token getToken() { return null; }
+public class GenericAstMapTests {
+    @Test
+    void test() {
+        GenericAstMap map = new GenericAstMap();
+        GenericAstScalar key = new GenericAstScalar("key");
+        GenericAstScalar value = new GenericAstScalar("value");
+        map.put(key, value);
+        Set<GenericAstMapEntry> set = map.entrySet();
+        assertNotNull(set);
+    }
 }

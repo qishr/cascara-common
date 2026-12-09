@@ -52,7 +52,7 @@ module cascara.common {
     exports io.github.qishr.cascara.common.exec.ipc;
     exports io.github.qishr.cascara.common.i18n;
     exports io.github.qishr.cascara.common.i18n.exception;
-    exports io.github.qishr.cascara.common.lang.generic;
+    exports io.github.qishr.cascara.common.lang.ast.generic;
     exports io.github.qishr.cascara.common.lang.ast;
     exports io.github.qishr.cascara.common.lang.streaming;
     exports io.github.qishr.cascara.common.lang.diagnostic;

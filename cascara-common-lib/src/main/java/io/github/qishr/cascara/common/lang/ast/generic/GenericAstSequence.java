@@ -32,9 +32,10 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-package io.github.qishr.cascara.common.lang.generic;
+package io.github.qishr.cascara.common.lang.ast.generic;
 
 import io.github.qishr.cascara.common.lang.ast.*;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;

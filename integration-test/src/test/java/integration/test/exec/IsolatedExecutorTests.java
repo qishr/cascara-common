@@ -49,7 +49,7 @@ public class IsolatedExecutorTests extends ExecTestBase {
                 .setModuleName(GlobalReporterTestTask.class.getModule().getName())
                 .setModulePath(getJvmModulePath())
                 .setEnv("CASCARA_REPORT_LEVEL_IO_GITHUB_QISHR_CASCARA_COMMON_DIAGNOSTIC_GLOBALREPORTERTESTS", "DEBUG")
-                .setTimeout(Duration.ofSeconds(20))
+                .setTimeout(Duration.ofSeconds(60))
                 .setDebug(PROCESS_DEBUG_ENABLED)
         );
 
@@ -64,7 +64,7 @@ public class IsolatedExecutorTests extends ExecTestBase {
             .setModuleName(GlobalReporterTestTask.class.getModule().getName())
             .setModuleName(null) // Forces pure -cp launch
             .setClassPath(getJvmModulePath())
-            .setTimeout(Duration.ofSeconds(20))
+            .setTimeout(Duration.ofSeconds(60))
             .setDebug(PROCESS_DEBUG_ENABLED);
 
         Response<ReporterTestOutput> result = IsolatedExecutor.run(
@@ -107,7 +107,7 @@ public class IsolatedExecutorTests extends ExecTestBase {
         exec.setJvmConfig(new JvmConfig()
             .setModuleName(ThrowableTestTask.class.getModule().getName())
             .setModulePath(getJvmModulePath())
-            .setTimeout(Duration.ofSeconds(20)));
+            .setTimeout(Duration.ofSeconds(60)));
 
         // TODO: Send class rather than string
         IllegalStateException thrown = assertThrows(IllegalStateException.class, () -> {

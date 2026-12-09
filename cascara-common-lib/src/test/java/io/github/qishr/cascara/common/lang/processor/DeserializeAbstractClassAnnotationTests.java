@@ -41,8 +41,8 @@ import org.junit.jupiter.api.Test;
 
 import io.github.qishr.cascara.common.annotation.PolymorphicType;
 import io.github.qishr.cascara.common.annotation.SubType;
-import io.github.qishr.cascara.common.lang.generic.GenericAstMap;
-import io.github.qishr.cascara.common.lang.generic.GenericAstScalar;
+import io.github.qishr.cascara.common.lang.ast.generic.GenericAstMap;
+import io.github.qishr.cascara.common.lang.ast.generic.GenericAstScalar;
 
 public class DeserializeAbstractClassAnnotationTests extends SerializerTestBase {
 

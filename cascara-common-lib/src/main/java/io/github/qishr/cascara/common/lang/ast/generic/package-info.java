@@ -32,61 +32,6 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-package io.github.qishr.cascara.common.lang.generic;
 
-import io.github.qishr.cascara.common.lang.ast.*;
-import java.util.Collections;
-import java.util.List;
-
-public final class GenericAstMapEntry extends GenericAstNode implements MapEntryAstNode<AstNode,AstNode> {
-
-    private final AstNode key;
-    private AstNode value;
-
-    public GenericAstMapEntry(AstNode key, AstNode value) {
-        this.key = key;
-        this.value = value;
-    }
-
-    public GenericAstMapEntry(String key, AstNode value) {
-        this.key = new GenericAstScalar(key);
-        this.value = value;
-    }
-
-    public GenericAstMapEntry(String key, String value) {
-        this.key = new GenericAstScalar(key);
-        this.value = new GenericAstScalar(value);
-    }
-
-    @Override
-    public AstNode getKey() {
-        return key;
-    }
-
-    @Override
-    public AstNode getValue() {
-        return value;
-    }
-
-    @Override
-    public GenericAstMapEntry setRaw(AstNode value) {
-        this.value = value;
-        return this;
-    }
-
-    @Override
-    public List<AstNode> getChildren() {
-        return List.of(key, value);
-    }
-
-    @Override
-    public List<CommentAstNode> getComments() {
-        return Collections.emptyList();
-    }
-
-    @Override
-    public GenericAstMapEntry setValue(AstNode value) {
-        this.value = value;
-        return this;
-    }
-}
+/// A language-agnostic implementation of the AST API
+package io.github.qishr.cascara.common.lang.ast.generic;

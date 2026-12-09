@@ -41,8 +41,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.qishr.cascara.common.lang.generic.GenericAstMap;
-import io.github.qishr.cascara.common.lang.generic.GenericAstScalar;
+import io.github.qishr.cascara.common.lang.ast.generic.GenericAstMap;
+import io.github.qishr.cascara.common.lang.ast.generic.GenericAstScalar;
 
 public class DeserializeAbstractClassDistinctSubclassTests extends SerializerTestBase {
 

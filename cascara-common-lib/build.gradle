@@ -55,7 +55,7 @@ def addCascaraCommonTestOpens = { Test task ->
         'text',
         'diagnostic',
         'i18n',
-        'lang.generic',
+        'lang.ast.generic',
         'lang.processor',
         'property',
         'trackable',

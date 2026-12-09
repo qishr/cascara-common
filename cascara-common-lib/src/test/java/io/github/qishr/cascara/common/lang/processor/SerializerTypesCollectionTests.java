@@ -9,8 +9,8 @@ import java.util.SequencedCollection;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import io.github.qishr.cascara.common.lang.generic.GenericAstScalar;
-import io.github.qishr.cascara.common.lang.generic.GenericAstSequence;
+import io.github.qishr.cascara.common.lang.ast.generic.GenericAstScalar;
+import io.github.qishr.cascara.common.lang.ast.generic.GenericAstSequence;
 import io.github.qishr.cascara.common.type.TypeReference;
 
 /// Testing of Serialier with JRE Collection types that map to JSON Schema arrays

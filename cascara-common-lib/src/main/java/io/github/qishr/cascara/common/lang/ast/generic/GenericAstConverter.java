@@ -33,9 +33,10 @@
 // version.
 
 
-package io.github.qishr.cascara.common.lang.generic;
+package io.github.qishr.cascara.common.lang.ast.generic;
 
 import io.github.qishr.cascara.common.lang.diagnostic.LangMessage;
+import io.github.qishr.cascara.common.lang.ast.generic.GenericAstConverter;
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.annotation.Nullable;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;

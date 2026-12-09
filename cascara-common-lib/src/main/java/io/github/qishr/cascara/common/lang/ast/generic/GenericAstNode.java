@@ -33,23 +33,23 @@
 // version.
 
 
-package io.github.qishr.cascara.common.lang.generic;
+package io.github.qishr.cascara.common.lang.ast.generic;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import io.github.qishr.cascara.common.annotation.Nullable;
+import io.github.qishr.cascara.common.lang.ast.*;
+import io.github.qishr.cascara.common.lang.token.Token;
 
-import org.junit.jupiter.api.Test;
+public abstract class GenericAstNode implements AstNode {
+    @Override
+    public int getStartLine() { return 0; }
+    @Override
+    public int getStartColumn() { return 0; }
+    @Override
+    public int getEndLine() { return 0; }
+    @Override
+    public int getEndColumn() { return 0; }
 
-public class GenericAstSequenceTests {
-    @Test
-    public void test1() {
-        GenericAstSequence seq = new GenericAstSequence()
-            .add(new GenericAstScalar("one"))
-            .add(new GenericAstScalar("two"))
-            .add(new GenericAstScalar("three"));
-
-        assertEquals(3, seq.size());
-        assertEquals("one", seq.getString(0));
-        assertEquals("two", seq.getString(1));
-        assertEquals("three", seq.getString(2));
-    }
+    @Nullable
+    @Override
+    public Token getToken() { return null; }
 }

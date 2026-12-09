@@ -33,5 +33,41 @@
 // version.
 
 
-/// A language-agnostic implementation of the AST API
-package io.github.qishr.cascara.common.lang.generic;
+package io.github.qishr.cascara.common.lang.ast.generic;
+
+import io.github.qishr.cascara.common.lang.ast.AstNode;
+import io.github.qishr.cascara.common.lang.ast.AstNodeFactory;
+import io.github.qishr.cascara.common.lang.util.LanguageConfig;
+import io.github.qishr.cascara.common.lang.util.QuoteStyle;
+
+public class GenericAstNodeFactory implements AstNodeFactory<AstNode,GenericAstScalar,GenericAstSequence,GenericAstMap,GenericAstMapEntry,AstNode> {
+    @Override
+    public GenericAstScalar createScalarNode(Object jvmValue) {
+        return new GenericAstScalar(jvmValue);
+    }
+
+    @Override
+    public GenericAstScalar createScalarNode(Object jvmValue, QuoteStyle quoteStyle) {
+        return new GenericAstScalar(jvmValue, quoteStyle);
+    }
+
+	@Override
+	public GenericAstScalar createScalarNode(Object jvmValue, QuoteStyle quoteStyle, LanguageConfig<?> config) {
+        return new GenericAstScalar(jvmValue, quoteStyle);
+	}
+
+    @Override
+    public GenericAstScalar createKey(Object key) {
+        return new GenericAstScalar(key);
+    }
+
+    @Override
+    public GenericAstSequence createSequenceNode() {
+        return new GenericAstSequence();
+    }
+
+    @Override
+    public GenericAstMap createMapNode() {
+        return new GenericAstMap();
+    }
+}

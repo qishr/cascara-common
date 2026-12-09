@@ -33,7 +33,7 @@
 // version.
 
 
-package io.github.qishr.cascara.common.lang.generic;
+package io.github.qishr.cascara.common.lang.ast.generic;
 
 import io.github.qishr.cascara.common.annotation.Nullable;
 import io.github.qishr.cascara.common.exception.UnimplementedMethodException;

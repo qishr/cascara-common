@@ -32,22 +32,24 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-package io.github.qishr.cascara.common.lang.generic;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+package io.github.qishr.cascara.common.lang.ast.generic;
 
-import java.util.Set;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-public class GenericAstMapTests {
+public class GenericAstSequenceTests {
     @Test
-    void test() {
-        GenericAstMap map = new GenericAstMap();
-        GenericAstScalar key = new GenericAstScalar("key");
-        GenericAstScalar value = new GenericAstScalar("value");
-        map.put(key, value);
-        Set<GenericAstMapEntry> set = map.entrySet();
-        assertNotNull(set);
+    public void test1() {
+        GenericAstSequence seq = new GenericAstSequence()
+            .add(new GenericAstScalar("one"))
+            .add(new GenericAstScalar("two"))
+            .add(new GenericAstScalar("three"));
+
+        assertEquals(3, seq.size());
+        assertEquals("one", seq.getString(0));
+        assertEquals("two", seq.getString(1));
+        assertEquals("three", seq.getString(2));
     }
 }
