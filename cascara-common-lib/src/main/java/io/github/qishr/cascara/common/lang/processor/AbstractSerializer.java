@@ -157,6 +157,7 @@ public abstract class AbstractSerializer<
         return self();
     }
 
+    @Experimental
     @Override
     @NonNull
     public T setHeuristicMatchEnabled(boolean b) {

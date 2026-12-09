@@ -131,6 +131,7 @@ public interface Serializer<N extends AstNode> extends Processor {
     @NonNull
     Serializer<N> setProviderFactoryEnabled(boolean b);
 
+    @Experimental
     @NonNull
     Serializer<N> setHeuristicMatchEnabled(boolean b);
 
