@@ -9,6 +9,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.jar.JarEntry;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -20,6 +21,7 @@ import io.github.qishr.cascara.common.util.Classes;
 import io.github.qishr.cascara.common.util.JarFile;
 
 public class SignedCascaraModuleTests {
+    @Disabled("This will fail on CI where modules are not signed")
     @Test
     @Tag("requires-jpms")
     void verifyCascaraCommonJar() throws Exception {
