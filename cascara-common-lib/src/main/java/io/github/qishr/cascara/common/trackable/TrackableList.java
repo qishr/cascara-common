@@ -47,11 +47,11 @@ public class TrackableList<E> extends AbstractTrackable implements List<E>, Rand
     private final ArrayList<E> backing = new ArrayList<>();
     private final ArrayList<ListTracker<E>> arrayListeners = new ArrayList<>();
 
-    public void addArrayListener(ListTracker<E> l) {
+    public void addTracker(ListTracker<E> l) {
         if (!arrayListeners.contains(l)) arrayListeners.add(l);
     }
 
-    public void removeArrayListener(ListTracker<E> l) {
+    public void removeTracker(ListTracker<E> l) {
         arrayListeners.remove(l);
     }
 

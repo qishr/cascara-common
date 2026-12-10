@@ -93,7 +93,7 @@ class ModuleRegistrationTests extends ExecTestBase {
         SPL layer = spl.create("testLayer00");
 
         List<ListChangeTracker<ServiceMetadata>> changes = new ArrayList<>();
-        spl.getVisibleProviders().addArrayListener((array, change) -> {
+        spl.getVisibleProviders().addTracker((array, change) -> {
             changes.add(change);
         });
 
@@ -136,13 +136,12 @@ class ModuleRegistrationTests extends ExecTestBase {
         SPL layer = spl.create("testLayer01");
 
         List<ListChangeTracker<ServiceMetadata>> changes = new ArrayList<>();
-        spl.getVisibleProviders().addArrayListener((array, change) -> {
+        spl.getVisibleProviders().addTracker((array, change) -> {
             changes.add(change);
         });
 
         SyntheticJar testJar = SyntheticJar.forUseIn(ModuleRegistrationTests.class)
             .setPath(Cascara.get().getModulePath().resolve("provider-a.jar"))
-            .setMinCascaraVersion("0.10.0")
             .addSources("code/providera/module-info.txt", "code/providera/ProviderA.txt")
             .addDependencies(getDependencies())
             .sign()
@@ -178,7 +177,7 @@ class ModuleRegistrationTests extends ExecTestBase {
 
         // Track reactive changes
         List<ListChangeTracker<ServiceMetadata>> changes = new ArrayList<>();
-        spl.getVisibleProviders().addArrayListener((array, change) -> {
+        spl.getVisibleProviders().addTracker((array, change) -> {
             changes.add(change);
         });
 
