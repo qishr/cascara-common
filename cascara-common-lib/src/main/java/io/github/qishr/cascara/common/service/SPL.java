@@ -115,6 +115,8 @@ public interface SPL extends TreeNode<SPL> {
 
     void remove(String name);
 
+    void remove();
+
     //
     // Find provider metadata from all layers starting at this one
     //

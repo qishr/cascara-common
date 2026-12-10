@@ -116,10 +116,12 @@ public class SplClassRegistrationSecurityTests extends ExecTestBase {
                     .build();
 
             SPL.setSignaturePolicy(policy);
-            SPL layer = spl.create("testLayer");
+            SPL layer = spl.create("testLayer02");
 
             // Should succeed without exception
             assertDoesNotThrow(() -> layer.registerClass(providerClass));
+
+            layer.remove();
         }
     }
 

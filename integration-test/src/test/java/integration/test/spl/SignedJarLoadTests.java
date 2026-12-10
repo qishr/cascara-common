@@ -37,7 +37,7 @@ public class SignedJarLoadTests extends ExecTestBase {
         assertEquals("ProviderA", providerMetadata.getProperties().getString(ProviderProperty.PROVIDER_NAME));
 
         // Remove the layer
-        spl.remove(layerName);
+        layer.remove();
     }
 
 }

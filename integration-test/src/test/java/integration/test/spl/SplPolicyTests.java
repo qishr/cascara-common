@@ -40,11 +40,11 @@ public class SplPolicyTests extends ExecTestBase {
 
         System.setProperty(SP_CASCARA_SPL_VERIFY, "false");
         SPL.setSignaturePolicy(policy);
-        SPL layer = spl.create("testLayer");
+        SPL layer = spl.create("testLayer03");
         try {
             assertDoesNotThrow(() -> layer.registerJar(jarPath));
         } finally {
-            spl.remove("testLayer");
+            layer.remove();
         }
     }
 }

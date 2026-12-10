@@ -43,6 +43,7 @@ public enum ServiceMessage implements LocalizableMessage {
 
     FAILED_TO_REGISTER_MODULE("SPL-201", "Failed to register {0} module: {1}"),
     NOT_A_SERVICE_PROVIDER("SPL-202", "{0} is not a ServiceProvider"),
+    CANNOT_REMOVE_ROOT("SPL-203", "Cannot remove root layer"),
 
     NOARGS_CONSTRUCTOR_REQUIRED("SPL-301", "Class {0} has no no-args constructor"),
     FAILED_TO_INSTANTIATE_CLASS("SPL-302", "Failed to instantiate class: {0}"),

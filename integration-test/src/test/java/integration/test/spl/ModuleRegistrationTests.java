@@ -90,7 +90,7 @@ class ModuleRegistrationTests extends ExecTestBase {
     @Tag("requires-jpms")
     void test_jarLoadingAndUnloading() throws IOException {
         // Create a layer
-        SPL layer = spl.create("testLayer");
+        SPL layer = spl.create("testLayer00");
 
         List<ListChangeTracker<ServiceMetadata>> changes = new ArrayList<>();
         spl.getVisibleProviders().addArrayListener((array, change) -> {
@@ -118,7 +118,7 @@ class ModuleRegistrationTests extends ExecTestBase {
         assertNull(changes.getFirst().getOldValue());
 
         // Remove the layer
-        spl.remove("testLayer");
+        layer.remove();
 
         // Ensure the provider is unregistered
         providers = spl.findAllProviders(TestService.class);
@@ -133,7 +133,7 @@ class ModuleRegistrationTests extends ExecTestBase {
     @Tag("requires-jpms")
     void test_classRegistrationThenJarRegistration() throws IOException {
         // Create a layer
-        SPL layer = spl.create("testLayer");
+        SPL layer = spl.create("testLayer01");
 
         List<ListChangeTracker<ServiceMetadata>> changes = new ArrayList<>();
         spl.getVisibleProviders().addArrayListener((array, change) -> {
@@ -161,7 +161,7 @@ class ModuleRegistrationTests extends ExecTestBase {
         assertNull(changes.getFirst().getOldValue());
 
         // Remove the layer
-        spl.remove("testLayer");
+        layer.remove();
 
         // Ensure the provider is unregistered
         providers = spl.findAllProviders(TestService.class);
@@ -211,7 +211,7 @@ class ModuleRegistrationTests extends ExecTestBase {
         assertNull(changes.getFirst().getOldValue());
 
         // Unload the layer
-        spl.remove("singletonLayer");
+        layer.remove();
 
         // Singleton should be gone
         providers = spl.findAllProviders(DemoSingleton.class);

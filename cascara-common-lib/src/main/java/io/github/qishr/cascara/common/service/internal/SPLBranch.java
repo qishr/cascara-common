@@ -394,6 +394,14 @@ public class SPLBranch implements SPL {
         ClassHierarchy.invalidate();
     }
 
+    @Override
+    public void remove() {
+        if (this.parent == null) {
+            throw new ServiceException(ServiceMessage.CANNOT_REMOVE_ROOT);
+        }
+        this.parent.remove(name);
+    }
+
     //
     // Provider Registration in Specific Layer
     //
@@ -488,6 +496,7 @@ public class SPLBranch implements SPL {
         if (name == null) {
             throw new UnexpectedNullValueException("name");
         }
+        // TODO: Ensure name is unique, thread safety
         SPLBranch layer = new SPLBranch();
         layer.parent = this;
         layer.isPublic = isPublic;
