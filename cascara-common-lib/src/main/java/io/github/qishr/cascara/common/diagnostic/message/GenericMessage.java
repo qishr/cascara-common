@@ -43,22 +43,25 @@ public enum GenericMessage implements LocalizableMessage {
     // Warnings
     WARN("WARN-101", "{0}"),
 
+
     // Errors
     ERROR("ERROR-101", "{0}"),
-    UNIMPLEMENTED_METHOD("ERROR-102", "Unimplemented method: {0}.{1}"),
-    UNEXPECTED_NULL_VALUE("ERROR-103","Unexpected null value \"{1}\" in {0}"),
-    UNEXPECTED_NULL_RETURN("ERROR-104", "Unexpected null return value from {0}.{1}"),
-    MANIFEST_NOT_FOUND("ERROR-105", "Manifest not found for {0}"),
-    MANIFEST_READ("ERROR-106", "Failed to read manifest for {0}"),
-    MANIFEST_PARSE("ERROR-107", "Failed to parse manifest for {0}"),
-    RESOURCE_INACCESSIBLE("ERROR-108", "Resource '{0}' cannot be loaded. Module " +
+    LOGGER_NOT_FOUND("ERROR-102", "Logger class not found: {0}"),
+    LOGGER_INIT_FAIL("ERROR-103", "Logger initialization failed: {0}"),
+    UNIMPLEMENTED_METHOD("ERROR-112", "Unimplemented method: {0}.{1}"),
+    UNEXPECTED_NULL_VALUE("ERROR-113","Unexpected null value \"{1}\" in {0}"),
+    UNEXPECTED_NULL_RETURN("ERROR-114", "Unexpected null return value from {0}.{1}"),
+    MANIFEST_NOT_FOUND("ERROR-115", "Manifest not found for {0}"),
+    MANIFEST_READ("ERROR-116", "Failed to read manifest for {0}"),
+    MANIFEST_PARSE("ERROR-117", "Failed to parse manifest for {0}"),
+    RESOURCE_INACCESSIBLE("ERROR-118", "Resource '{0}' cannot be loaded. Module " +
         "'{1}' does not open package '{2}' to module '{3}'. " +
         "To fix this, add 'opens {4} to {5};' to the module-info.java of '{6}'"),
-    STREAM_READ_ERROR("ERROR-109", "Failed to read from stream"),
-    CONFIG_LOAD_FAILED("ERROR-110", "Failed to load config: {0}"),
-    CONFIG_FS_ALREADY_SET("ERROR-111", "Config filesystem is already set"),
-    CASCARA_CONFIG_ALREADY_INIT("ERROR-112", "Cascara config already initialized"),
-    NO_RESOURCE_PROVIDER("ERROR-113", "No resource provider for \"{0}\" URI scheme"),
+    STREAM_READ_ERROR("ERROR-119", "Failed to read from stream"),
+    CONFIG_LOAD_FAILED("ERROR-120", "Failed to load config: {0}"),
+    CONFIG_FS_ALREADY_SET("ERROR-121", "Config filesystem is already set"),
+    CASCARA_CONFIG_ALREADY_INIT("ERROR-122", "Cascara config already initialized"),
+    NO_RESOURCE_PROVIDER("ERROR-123", "No resource provider for \"{0}\" URI scheme"),
 
     // IO Errors
     IO_ERROR("ERROR-201", "IO error: {0}"),

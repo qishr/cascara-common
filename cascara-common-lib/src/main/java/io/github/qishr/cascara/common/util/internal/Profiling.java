@@ -15,13 +15,13 @@ public class Profiling {
 
     public static void reportBegin(String name) {
         if (enabled) {
-            System.out.println("[PROF ] [" + Instant.now() + "] [begun] name=" + name);
+            System.out.println("[PROF ] [" + Instant.now() + "] begun " + name);
         }
     }
 
     public static void reportEnd(String name) {
         if (enabled) {
-            System.out.println("[PROF ] [" + Instant.now() + "] [ended] name=" + name);
+            System.out.println("[PROF ] [" + Instant.now() + "] ended " + name);
         }
     }
 }

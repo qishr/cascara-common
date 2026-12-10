@@ -67,14 +67,13 @@ public class PlainLogFormatter implements LogFormatter {
     public String format(Diagnostic diagnostic) {
         StringBuilder sb = new StringBuilder();
 
-        // String[] lines = diagnostic.getFormattedMessage().split("\n");
-        // for (int i = 0; i < lines.length; i++) {
-        //     formatLine(sb, diagnostic, lines[i], i);
-        // }
-
         appendMessage(sb, diagnostic);
 
-        if (config.includeStackTrace() && diagnostic.getStackTrace() != null && diagnostic.getStackTrace().length > 0) {
+        if (config.includeStackTrace() &&
+            config.getStackTraceLevel().includes(diagnostic.getLevel()) &&
+            diagnostic.getStackTrace() != null &&
+            diagnostic.getStackTrace().length > 0)
+        {
             sb.append(formatStackTrace(diagnostic.getLevel(), diagnostic.getStackTrace(), diagnostic.getCause()));
             sb.append("\n");
         }
@@ -101,16 +100,6 @@ public class PlainLogFormatter implements LogFormatter {
         }
         return sb.toString().stripTrailing();
     }
-
-    // protected String formatSource(Diagnostic diagnostic) {
-    //     if (config.useSimpleClassName()) {
-    //         String s = diagnostic.getSource();
-    //         int dot = s.lastIndexOf('.');
-    //         return s.substring(dot + 1);
-    //     } else {
-    //         return diagnostic.getSource();
-    //     }
-    // }
 
     protected void appendMessage(StringBuilder sb, Diagnostic diagnostic) {
         String[] lines = diagnostic.getFormattedMessage().split("\n");
@@ -157,11 +146,6 @@ public class PlainLogFormatter implements LogFormatter {
             }
 
             appendSource(sb, diagnostic.getSource());
-            // if (config.includeSource()) {
-            //     sb.append("[");
-            //     sb.append(formatSource(diagnostic));
-            //     sb.append("] ");
-            // }
 
             if (config.includeProblemCodes() && diagnostic.getLevel().isProblem()) {
                 String msgCode = diagnostic.getMessage().getCode();

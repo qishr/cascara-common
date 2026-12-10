@@ -51,6 +51,7 @@ import io.github.qishr.cascara.common.diagnostic.internal.DiagnosticBuilder;
 import io.github.qishr.cascara.common.diagnostic.log.ConsoleLogger;
 import io.github.qishr.cascara.common.diagnostic.log.LineLogger;
 import io.github.qishr.cascara.common.diagnostic.log.Logger;
+import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.exec.ipc.IpcClient;
 import io.github.qishr.cascara.common.exec.ipc.IpcConfig;
 import io.github.qishr.cascara.common.exec.ipc.IpcException;
@@ -235,10 +236,7 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
 
     private GlobalReporter init() {
         globalInstance = this;
-
-        configureLoggers();
-
-        configureSerializer();
+        source = GlobalReporter.class.getName();
 
         // TODO: support full JlsName
 
@@ -255,7 +253,11 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
             }
         }
 
+        configureSerializer();
+
         registerShutdownHook();
+
+        configureLoggers();
 
         return this;
     }
@@ -285,9 +287,9 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
             Logger logger = ReflectionUtils.createInstance(loggerClass);
             return logger;
         } catch (ClassNotFoundException e) {
-            System.err.println("Logger class not found: " + fqcn);
+            warn(GenericMessage.LOGGER_NOT_FOUND, fqcn);
         } catch (InstantiationException e) {
-            System.err.println("Logger instantiation error: " + e.getCause().getLocalizedMessage());
+            error(e.getCause(), GenericMessage.LOGGER_INIT_FAIL, e.getCause().getLocalizedMessage());
         }
         return null;
     }
