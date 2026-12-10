@@ -13,7 +13,7 @@ import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
 public class DiscovererTests {
     @Test
     void test_discovererDiscoversUriDescriptor() {
-        Set<DiscoveredModule> discovered = ModuleDiscoverer.discoverModulesAndClasses(Set.of());
+        Set<DiscoveredModule> discovered = ModuleDiscoverer.discoverModulesAndClasses();
         boolean found = false;
         for (DiscoveredModule dm : discovered) {
             // System.out.println(dm);

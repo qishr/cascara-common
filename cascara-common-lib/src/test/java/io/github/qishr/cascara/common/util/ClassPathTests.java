@@ -21,7 +21,7 @@ public class ClassPathTests {
             "java.awt.", "javax.swing."
         );
 
-        ClassPath cp = new ClassPath(null, excluded, null);
+        ClassPath cp = new ClassPath(null, excluded);
 
         // TODO: add containsClass to ClassPath
         Set<String> allClasses = cp.getClasses();

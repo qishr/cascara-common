@@ -35,6 +35,8 @@
 
 package io.github.qishr.cascara.common.text;
 
+import java.io.File;
+import java.nio.file.Path;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -229,6 +231,17 @@ public class StringUtils {
             list.add(items[i].trim());
         }
         return list;
+    }
+
+    public static Set<Path> parsePathSet(String paths) {
+        Set<Path> pathSet = new HashSet<>();
+        if (paths != null && !paths.isBlank()) {
+            String[] pathStrings = paths.split(File.pathSeparator, -1);
+            for (String pathString : pathStrings) {
+                pathSet.add(Path.of(pathString).toAbsolutePath());
+            }
+        }
+        return pathSet;
     }
 
     public static List<Number> parseNumberList(String numbers) {

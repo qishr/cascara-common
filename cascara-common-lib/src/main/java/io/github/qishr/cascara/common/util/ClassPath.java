@@ -34,20 +34,19 @@
 
 package io.github.qishr.cascara.common.util;
 
-import java.io.File;
 import java.io.IOException;
 import java.lang.module.ModuleDescriptor;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import io.github.qishr.cascara.common.text.StringUtils;
 import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
 import io.github.qishr.cascara.common.util.internal.AbstractClassFinder;
 import io.github.qishr.cascara.common.util.internal.Profiling;
@@ -55,29 +54,32 @@ import io.github.qishr.cascara.common.util.internal.Profiling;
 public final class ClassPath extends AbstractClassFinder {
     private static final String PATHS = System.getProperty("java.class.path");
 
+    /// Constructs a new `ClassPath` using the class path argument supplied to the JVM.
     public ClassPath() {
-        this(System.getProperty("java.class.path"));
+        this(StringUtils.parsePathSet(PATHS));
     }
 
+    /// Constructs a new `ClassPath` using the supplied class path string.
+    /// @param classPath A string containing elements of the class path.
+    ///    The elements of a class path can be directories, JAR files, or ZIP archives to search for class files.
+    ///    On Windows, semicolons (;) separate path elements in this list; on other platforms it is a colon (:).
     public ClassPath(String classPath) {
-        this(classPath, null);
+        this(StringUtils.parsePathSet(classPath));
     }
 
-    public ClassPath(String classPath, Path virtualReferencePath) {
-        this(pathSet(classPath), null, virtualReferencePath);
+    /// Constructs a new `ClassPath` using the supplied set of paths.
+    /// @param classPaths A set of paths specifying class path elements.
+    ///    The elements of this set can be directories, JAR files, or ZIP archives to search for class files.
+    public ClassPath(Set<Path> classPaths) {
+        this(classPaths, null);
     }
 
-    public ClassPath(Set<String> classPaths, Path virtualReferencePath) {
-        this(classPaths, null, virtualReferencePath);
-    }
-
-    public ClassPath(Set<String> classPaths, Set<String> excluded) {
-        this(classPaths, excluded, null);
-    }
-
-    public ClassPath(Set<String> classPaths, Set<String> excluded, Path virtualReferencePath) {
-        this.excluded = excluded;
-        this.virtualReferencePath = virtualReferencePath;
+    /// Constructs a new `ClassPath` using the supplied set of paths.
+    /// @param classPaths A set of paths specifying class path elements.
+    ///    The elements of this set can be directories, JAR files, or ZIP archives to search for class files.
+    /// @param exclude A set of fully qualified class names to exclude.
+    public ClassPath(Set<Path> classPaths, Set<String> exclude) {
+        this.excluded = exclude;
         loadClassPath(classPaths);
     }
 
@@ -130,7 +132,7 @@ public final class ClassPath extends AbstractClassFinder {
     // Private Methods
     //
 
-    private void loadClassPath(Set<String> classPaths) {
+    private void loadClassPath(Set<Path> classPaths) {
         Profiling.reportBegin("ClassPath.loadClassPath");
 
         classToModule = new HashMap<>();
@@ -138,20 +140,14 @@ public final class ClassPath extends AbstractClassFinder {
         if (classPaths == null || classPaths.isEmpty()) {
             classPaths = new HashSet<>();
             if (PATHS != null) {
-                Collections.addAll(classPaths, PATHS.split(File.pathSeparator, -1));
+                classPaths.addAll(StringUtils.parsePathSet(PATHS));
             }
         }
 
-        for (String pathString : classPaths) {
-            if (pathString.isBlank()) continue;
-
-            // Parse path using virtual file system if provided, otherwise default OS file system
-            Path path = getPath(pathString);
-
+        for (Path path : classPaths) {
             if (!Files.exists(path)) {
                 continue;
             }
-
             String moduleName = "";
             if (Files.isDirectory(path)) {
                 moduleName = scanDirectory(path, moduleName);
@@ -182,12 +178,6 @@ public final class ClassPath extends AbstractClassFinder {
                 Set<String> discovered = new HashSet<>();
                 for (Path classFile : classFiles.toList()) {
                     if (classFile.toString().endsWith(DOT_CLASS)) {
-                        // String relativePath = directory.toUri().relativize(classFile.toUri()).getPath();
-                        // String className = relativePath.replace(File.separatorChar, '.').replace(DOT_CLASS, "");
-                        // if (!className.equals("module-info")) {
-                        //     // TODO: Scan class file. Without doing that we miss nested classes.
-                        //     discovered.add(className);
-                        // }
                         moduleName = scanClassFile(directory, classFile, classLoader, moduleName, discovered);
                     }
                 }

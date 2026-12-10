@@ -43,7 +43,6 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -67,7 +66,6 @@ public abstract class AbstractClassFinder {
     protected abstract String scanDirectoryUrl(Path directory, URL[] urls, String moduleName);
 
     protected Set<String> classNames = new HashSet<>();
-    protected Path virtualReferencePath;
     protected Set<String> excluded;
     protected Map<String, DiscoveredModule> discoveredModules = new HashMap<>();
     protected Map<String, String> classToModule = new HashMap<>();
@@ -84,16 +82,6 @@ public abstract class AbstractClassFinder {
 
     public Set<DiscoveredModule> getDiscoveredModules() {
         return new HashSet<DiscoveredModule>(discoveredModules.values());
-    }
-
-    protected static Set<String> pathSet(String classPath) {
-        if (classPath == null || classPath.isBlank()) {
-            return Set.of();
-        }
-        String[] pathArray = classPath.split(File.pathSeparator, -1);
-        Set<String> classPaths = new HashSet<>();
-        Collections.addAll(classPaths, pathArray);
-        return classPaths;
     }
 
     @Nullable
@@ -149,6 +137,16 @@ public abstract class AbstractClassFinder {
         try {
             relativePath = directory.toUri().relativize(file.toUri()).getPath();
             className = relativePath.replace(File.separatorChar, '.').replace(DOT_CLASS, "");
+
+
+            // TODO: Remove this
+            // System.out.println();
+            // System.out.println("Debug: directoryt   : " + directory);
+            // System.out.println("Debug: class file   : " + file);
+            // System.out.println("Debug: relativePath : " + relativePath);
+            // System.out.println("Debug: className    : " + className);
+
+
             if (className.equals(MODULE_INFO)) {
                 ModuleDescriptor descriptor;
                 try (InputStream is = Files.newInputStream(file)) {
@@ -157,6 +155,16 @@ public abstract class AbstractClassFinder {
                 moduleName = descriptor.name();
                 addModuleDescriptor(moduleName, descriptor);
             } else {
+
+                // TODO:
+                // - A class should be skipped silently if it is in a subdirectory of a classpath
+                //   element, but that subdirectory is not an actual classpath, for example:
+                //     cascara-ui-demo/build/classes/java/main
+                //   when running from gradle where:
+                //     cascara-ui-demo/bin/main
+                //   is the correct location
+                // - module-info in such a case should not upadte `moduleName`
+
                 Class<?> clazz = classLoader.loadClass(className);
                 discovered.add(clazz.getName());
                 for (Class<?> declaredClass : clazz.getDeclaredClasses()) {
@@ -167,6 +175,10 @@ public abstract class AbstractClassFinder {
             }
         } catch (IllegalAccessError e) {
             error(e);
+        } catch (ClassNotFoundException e) {
+            // TODO: Don't report
+            // error(e);
+            // e.printStackTrace();
         } catch (java.lang.NoClassDefFoundError ignored) {
             // Don't report
         } catch (Exception e) {
@@ -206,14 +218,14 @@ public abstract class AbstractClassFinder {
     }
 
     /// Parse path using virtual file system if provided, otherwise default OS file system
-    protected Path getPath(String pathString) {
+    protected static Path getPath(String pathString, Path virtualReferencePath) {
         if (virtualReferencePath != null) {
             Path virtualPath = virtualReferencePath.getFileSystem().getPath(pathString);
             if (Files.exists(virtualPath)) {
                 return virtualPath;
             }
         }
-        return Path.of(pathString);
+        return Path.of(pathString).toAbsolutePath();
     }
 
     protected boolean isExcluded(String classOrPkgName) {
@@ -229,9 +241,10 @@ public abstract class AbstractClassFinder {
     }
 
     protected void error(Throwable t) {
-        reporter.error(t, GenericMessage.ERROR, t.getMessage());
-        if (reporter instanceof NoOpReporter) {
+        if (reporter == null || reporter instanceof NoOpReporter) {
             System.err.println("AbstractClassFinder: " + t.getClass().getSimpleName() + ": " + t.getLocalizedMessage());
+        } else {
+            reporter.error(t, GenericMessage.ERROR, t.getMessage());
         }
     }
 }

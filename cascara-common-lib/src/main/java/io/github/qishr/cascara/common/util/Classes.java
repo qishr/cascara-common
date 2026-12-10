@@ -94,9 +94,8 @@ public final class Classes {
         Profiling.reportBegin("Classes.loadClasses");
         Set<String> newSet = new ConcurrentSkipListSet<>();
 
-        Path vrp = Cascara.get().getModulePath();
-        modulePath = new ModulePath(null, null, EXCLUDED, vrp);
-        classPath = new ClassPath(null, EXCLUDED, vrp);
+        modulePath = new ModulePath(null, EXCLUDED);
+        classPath = new ClassPath(null, EXCLUDED);
 
         scanSystemModules(newSet);
         scanClassPath(newSet);

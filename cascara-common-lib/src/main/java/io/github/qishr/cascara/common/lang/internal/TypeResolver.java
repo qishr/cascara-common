@@ -255,7 +255,7 @@ public class TypeResolver {
                 // This is slow, so these trace reports will let us see how slow it is
                 REPORTER.trace("ClassHierarchy.getSubclasses for " + baseClass.getName());
                 List<String> subclassNames = ClassHierarchy.getSubclasses(baseClass.getName());
-                REPORTER.trace("lassHierarchy.getSubclasses found " + subclassNames.size());
+                REPORTER.trace("ClassHierarchy.getSubclasses found " + subclassNames.size());
 
                 Set<Class<?>> subclasses = new HashSet<>();
                 for (String fqcn : subclassNames) {

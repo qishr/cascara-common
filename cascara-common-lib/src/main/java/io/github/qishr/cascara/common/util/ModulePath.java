@@ -43,7 +43,6 @@ import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -54,55 +53,55 @@ import java.util.stream.Stream;
 
 import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
+import io.github.qishr.cascara.common.text.StringUtils;
 import io.github.qishr.cascara.common.util.internal.AbstractClassFinder;
 import io.github.qishr.cascara.common.util.internal.Profiling;
 
 public final class ModulePath extends AbstractClassFinder {
     private static final String PATHS = System.getProperty("jdk.module.path");
 
-    public ModulePath(Reporter reporter) {
-        this(reporter, null, null, null);
-        loadPatchedModules();
-    }
-
+    /// Constructs a new `ModulePath` with the module path argument supplied to the JVM.
     public ModulePath() {
-        this(null, null, null, null);
+        this(StringUtils.parsePathSet(PATHS), null, null);
         loadPatchedModules();
     }
 
-    public ModulePath(Path virtualReferencePath) {
-        this(null, null, null, virtualReferencePath);
-        loadPatchedModules();
-    }
-
+    /// Constructs a new `ModulePath` using the supplied module path string.
+    /// @param modulePath A string containing elements of the module path.
+    ///    The elements of a module path can be a file path to a module or a directory containing modules.
+    ///    Each module is either a modular JAR or an exploded-module directory.
+    ///    On Windows, semicolons (;) separate path elements in this list; on other platforms it is a colon (:).
     public ModulePath(String modulePath) {
-        this(null, pathSet(modulePath), null, null);
+        this(StringUtils.parsePathSet(modulePath), null, null);
     }
 
-    public ModulePath(String modulePath, Path virtualReferencePath) {
-        this(null, pathSet(modulePath), null, virtualReferencePath);
+    /// Constructs a new `ModulePath` using the supplied set of paths.
+    /// @param modulePath A set of paths specifying the location of modules.
+    ///    The elements of this set can be a file path to a module or a directory containing modules.
+    ///    Each module is either a modular JAR or an exploded-module directory.
+    public ModulePath(Set<Path> modulePaths) {
+        this(modulePaths, null, null);
     }
 
-    public ModulePath(Set<String> modulePaths, Path virtualReferencePath) {
-        this(null, modulePaths, null, virtualReferencePath);
+    /// Constructs a new `ModulePath` using the supplied set of paths.
+    /// Classes in the `excluded` set are excluded from any set of classes produced by this instance.
+    /// @param modulePath A set of paths specifying the location of modules.
+    ///    The elements of this set can be a file path to a module or a directory containing modules.
+    ///    Each module is either a modular JAR or an exploded-module directory.
+    /// @param exclude A set of fully qualified class names to exclude.
+    public ModulePath(Set<Path> modulePaths, Set<String> exclude) {
+        this(modulePaths, exclude, null);
     }
 
-    public ModulePath(Set<String> modulePaths, Set<String> excluded, Path virtualReferencePath) {
-        this(null, modulePaths, excluded, virtualReferencePath);
-    }
-
-    public ModulePath(Reporter reporter, Set<String> modulePaths, Set<String> excluded, Path virtualReferencePath) {
+    ModulePath(Set<Path> modulePaths, Set<String> exclude, Reporter reporter) {
         if (reporter != null) {
             this.reporter = reporter;
         }
         if (modulePaths == null || modulePaths.isEmpty()) {
             modulePaths = new HashSet<>();
-            if (PATHS != null) {
-                Collections.addAll(modulePaths, PATHS.split(File.pathSeparator, -1));
-            }
+            modulePaths.addAll(StringUtils.parsePathSet(PATHS));
         }
-        this.excluded = excluded;
-        this.virtualReferencePath = virtualReferencePath;
+        this.excluded = exclude;
         loadModulePath(modulePaths);
     }
 
@@ -119,7 +118,6 @@ public final class ModulePath extends AbstractClassFinder {
     }
 
     public Set<String> getModuleNames() {
-        // return moduleNames;
         return discoveredModules.keySet()
             .stream()
             .filter(s -> !s.equals("UNNAMED"))
@@ -226,7 +224,7 @@ public final class ModulePath extends AbstractClassFinder {
         register(discovered, targetModuleName, null);
     }
 
-    private void loadModulePath(Set<String> modulePaths) {
+    private void loadModulePath(Set<Path> modulePaths) {
         Profiling.reportBegin("ModulePath.loadModulePath");
 
         classToModule = new HashMap<>();
@@ -238,13 +236,9 @@ public final class ModulePath extends AbstractClassFinder {
 
             int size = modulePaths.size();
             int n = 0;
-            for (String modulePathString : modulePaths) {
+            for (Path path : modulePaths) {
                 n++;
-                reporter.info(GenericMessage.INFO, n + " of " + size + ": " + modulePathString);
-                if (modulePathString.isBlank()) continue;
-
-                // Parse path using virtual file system if provided, otherwise default OS file system
-                Path path = getPath(modulePathString);
+                reporter.info(GenericMessage.INFO, n + " of " + size + ": " + path);
 
                 if (!Files.exists(path)) {
                     reporter.warn(GenericMessage.WARN, "Non-existant module path: " + path);

@@ -39,43 +39,57 @@ import java.lang.module.ModuleFinder;
 import java.lang.module.ModuleReader;
 import java.lang.module.ModuleReference;
 import java.nio.file.Path;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
-import io.github.qishr.cascara.common.util.Cascara;
+import io.github.qishr.cascara.common.text.StringUtils;
+import io.github.qishr.cascara.common.type.TypeConfig;
 import io.github.qishr.cascara.common.util.ClassPath;
 import io.github.qishr.cascara.common.util.ModulePath;
 import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
 
 public class ModuleDiscoverer {
 
-    public static Set<DiscoveredModule> discoverModulesAndClasses(Set<String> excludePackages) {
+    public static Set<DiscoveredModule> discoverModulesAndClasses() {
+
+        Set<String> excludePackages = TypeConfig.get().getIgnore();
+
         Set<DiscoveredModule> modules = new LinkedHashSet<>();
 
-        ModulePath modulePath = new ModulePath(null, excludePackages, Cascara.get().getModulePath());
+        ModulePath modulePath = new ModulePath(null, excludePackages);
         modules.addAll(modulePath.getDiscoveredModules());
 
         // 1. Discover modules already loaded in the boot layer (e.g., from a jlink runtime image)
         for (Module module : ModuleLayer.boot().modules()) {
             String name = module.getName();
+            if (isJreModule(name)) {
+                continue;
+            }
+
             Path jarPath = resolveJarPath(module);
-            Set<String> classes = findModuleClasses(module);
+
+            Set<String> classes = findModuleClasses(module).stream().filter(n -> isExcluded(excludePackages, n)).collect(Collectors.toSet());
             modules.add(new DiscoveredModule(name, classes, jarPath));
         }
 
         // 2. Discover non-modular classpath entries if java.class.path is present
-        Set<String> modulePathSet = pathSet(System.getProperty("jdk.module.path"));
-        Set<String> classPathSet = pathSet(System.getProperty("java.class.path"));
+        Set<Path> modulePathSet = StringUtils.parsePathSet(System.getProperty("jdk.module.path"));
+        Set<Path> classPathSet = StringUtils.parsePathSet(System.getProperty("java.class.path"));
         classPathSet.removeAll(modulePathSet);
 
         if (!classPathSet.isEmpty()) {
-            ClassPath classPath = new ClassPath(classPathSet, excludePackages, Cascara.get().getModulePath());
+            ClassPath classPath = new ClassPath(classPathSet, excludePackages);
             modules.addAll(classPath.getDiscoveredModules());
         }
 
         return modules;
+    }
+
+    private static boolean isJreModule(String name) {
+        return name.startsWith("java.") ||
+               name.startsWith("jdk.");
     }
 
     private static Set<String> findModuleClasses(Module module) {
@@ -96,6 +110,18 @@ public class ModuleDiscoverer {
         });
 
         return classes;
+    }
+
+    protected static boolean isExcluded(Set<String> excludePrefixes, String classOrPkgName) {
+        String name = classOrPkgName + ".";
+        if (excludePrefixes != null) {
+            for (String prefix : excludePrefixes) {
+                if (name.startsWith(prefix)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     @SuppressWarnings("null")
@@ -128,11 +154,14 @@ public class ModuleDiscoverer {
             .orElse(null);
     }
 
-    private static Set<String> pathSet(String paths) {
-        Set<String> pathSet = new HashSet<>();
-        if (paths != null) {
-            Collections.addAll(pathSet, paths.split(File.pathSeparator, -1));
-        }
-        return pathSet;
-    }
+    // private static Set<Path> pathSet(String paths) {
+    //     Set<Path> pathSet = new HashSet<>();
+    //     if (paths != null) {
+    //         String[] pathStrings = paths.split(File.pathSeparator, -1);
+    //         for (String pathString : pathStrings) {
+    //             pathSet.add(Path.of(pathString).toAbsolutePath());
+    //         }
+    //     }
+    //     return pathSet;
+    // }
 }

@@ -50,7 +50,7 @@ public class ModulePathTests extends VfsTestBase {
                 "java.awt.", "javax.swing."
             );
 
-            ModulePath mp = new ModulePath(null, null, excluded, null);
+            ModulePath mp = new ModulePath(null, excluded);
 
             for (String ex : excluded) {
                 assertFalse(mp.containsClass(ex), ex + " should have been excluded");

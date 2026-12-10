@@ -164,17 +164,10 @@ public class SPLRoot extends SPLBranch {
 
     private void discoverClasses() {
         REPORTER.debug("Discovering provider candidates");
-        Set<String> excludePackages = new HashSet<>();
-        excludePackages.add("net.bytebuddy");
-        excludePackages.add("org.mockito");
-        excludePackages.add("org.junit");
-        excludePackages.add("org.objenesis");
-        excludePackages.add("org.opentest4j");
-        excludePackages.add("worker.org.gradle");
 
         long start = System.currentTimeMillis();
 
-        Set<DiscoveredModule> discovered = ModuleDiscoverer.discoverModulesAndClasses(excludePackages);
+        Set<DiscoveredModule> discovered = ModuleDiscoverer.discoverModulesAndClasses();
 
         Set<String> modules = new HashSet<>();
         for (DiscoveredModule dm : discovered) {

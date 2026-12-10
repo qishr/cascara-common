@@ -106,7 +106,7 @@ public class SPLBranch implements SPL {
     protected ModuleLayer moduleLayer;
     protected SPLBranch parent;
 
-    protected List<Path> jarPaths = new ArrayList<>();
+    protected Set<Path> jarPaths = new HashSet<>();
     protected Map<String,SPLBranch> namedChildren = new HashMap<>();
 
     protected List<ServiceMetadata> orderedProviders = new ArrayList<>();
@@ -408,21 +408,16 @@ public class SPLBranch implements SPL {
 
     @Override
     public void registerClass(Class<?> type) {
-        if (type == null)
-        {
+        if (type == null) {
             throw new UnexpectedNullValueException("type");
         }
         if (!ServiceProvider.class.isAssignableFrom(type)) {
             throw new ServiceException(ServiceMessage.NOT_A_SERVICE_PROVIDER, type.getName());
         }
-
-        boolean verify = config.isVerifyEnabled();
-
-        if (verify) {
+        if (config.isVerifyEnabled()) {
             verifySignature(type);
         }
-
-        registerClassInternal(type, false);
+        registerClassInternal(type);
         SPLUtils.recomputeAllVisibleProviders(rootLayer);
     }
 
@@ -453,12 +448,11 @@ public class SPLBranch implements SPL {
             REPORTER.debug("Discovering providers in \"%s\"", jarPath);
 
             jarPaths.add(jarPath);
-            String paths = String.join(":", getJarPathStrings());
 
-            modulePath = new ModulePath(paths, jarPath);
+            modulePath = new ModulePath(jarPaths);
 
             // 1. Create a finder for modules in this layer
-            Path[] jarPathsArray = getJarPaths();
+            Path[] jarPathsArray = jarPaths.toArray(new Path[]{});
             ModuleFinder finder = ModuleFinder.of(jarPathsArray);
 
             // 2. Resolve the module(s) found against the current boot layer
@@ -466,7 +460,7 @@ public class SPLBranch implements SPL {
                     .map(m -> m.descriptor().name())
                     .collect(Collectors.toSet());
 
-            ModuleLayer parent = ModuleLayer.boot();
+            ModuleLayer parent = ModuleLayer.boot(); // TODO: Should this not be the parent SPL's module layer?
             Configuration cf = parent.configuration().resolve(finder, ModuleFinder.of(), roots);
 
             // 3. (re-)create the layer.
@@ -713,12 +707,12 @@ public class SPLBranch implements SPL {
         return clazz.isAnnotationPresent(NoAutoRegistration.class);
     }
 
-    private void registerClassInternal(Class<?> providerClass, boolean isAutoRegistration) {
+    private void registerClassInternal(Class<?> providerClass) {
         String providerFqcn = providerClass.getName();
         if (!isRegistered(providerFqcn)) {
             ServiceProvider instance = (ServiceProvider) SPLUtils.instantiate(providerClass);
             Path jarPath = modulePath != null ? modulePath.getPathForModule(providerClass.getModule().getName()) : null;
-            registerProvider(instance, jarPath, isAutoRegistration);
+            registerProvider(instance, jarPath, false);
             if (SPLRoot.isBooting) {
                 rootLayer.bootProviders.add(providerFqcn);
             }
@@ -799,14 +793,14 @@ public class SPLBranch implements SPL {
                     providers.add(provider);
                 }
 
-                if (contentType == null) {
+                // if (contentType == null) {
                     REPORTER.debug("  Registered " + providerClass.getName());
-                } else {
-                    REPORTER.debug("  Registered " + providerClass.getName() + " with content types:");
-                    for (String type : contentType.getMimeTypes()) {
-                        REPORTER.debug("    " + type);
-                    }
-                }
+                // } else {
+                //     REPORTER.debug("  Registered " + providerClass.getName() + " with content types:");
+                //     for (String type : contentType.getMimeTypes()) {
+                //         REPORTER.debug("    " + type);
+                //     }
+                // }
 
                 declaredProviders.add(provider);
             }
@@ -915,18 +909,6 @@ public class SPLBranch implements SPL {
         } else {
             REPORTER.error(t, GenericMessage.ERROR, logMessage);
         }
-    }
-
-    private Path[] getJarPaths() {
-        return jarPaths.toArray(new Path[]{});
-    }
-
-    private String[] getJarPathStrings() {
-        String[] strings = new String[jarPaths.size()];
-        for (int i = 0; i < jarPaths.size(); i++) {
-            strings[i] = jarPaths.get(i).toString();
-        }
-        return strings;
     }
 
     //

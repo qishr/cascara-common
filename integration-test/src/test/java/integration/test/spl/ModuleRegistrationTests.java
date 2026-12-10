@@ -48,23 +48,23 @@ import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import io.github.qishr.cascara.common.diagnostic.report.Reporter;
-import io.github.qishr.cascara.common.type.PrimitiveType;
-import io.github.qishr.cascara.common.type.ScalarDescriptor;
-import io.github.qishr.cascara.common.lang.util.SourceBuffer;
-import io.github.qishr.cascara.common.service.ServiceMetadata;
-import io.github.qishr.cascara.common.service.ServiceProviderFactory;
-import io.github.qishr.cascara.common.service.SPL.ProviderProperty;
-import io.github.qishr.cascara.common.service.SPL;
-import io.github.qishr.cascara.common.trackable.tracker.ListChangeTracker;
-import io.github.qishr.cascara.common.util.Cascara;
-import io.github.qishr.cascara.test.common.jar.SyntheticJar;
 import integration.test.exec.ExecTestBase;
 import integration.test.fixtures.DemoSingleton;
 import integration.test.fixtures.TestService;
+import io.github.qishr.cascara.common.annotation.NoAutoRegistration;
+import io.github.qishr.cascara.common.lang.util.SourceBuffer;
+import io.github.qishr.cascara.common.service.SPL;
+import io.github.qishr.cascara.common.service.SPL.ProviderProperty;
+import io.github.qishr.cascara.common.service.ServiceMetadata;
+import io.github.qishr.cascara.common.service.ServiceProvider;
+import io.github.qishr.cascara.common.service.ServiceProviderFactory;
+import io.github.qishr.cascara.common.trackable.tracker.ListChangeTracker;
+import io.github.qishr.cascara.common.type.PrimitiveType;
+import io.github.qishr.cascara.common.type.ScalarDescriptor;
+import io.github.qishr.cascara.common.util.Cascara;
+import io.github.qishr.cascara.test.common.jar.SyntheticJar;
 
 class ModuleRegistrationTests extends ExecTestBase {
-    private static final Reporter REPORTER = Reporter.forClass(ModuleRegistrationTests.class);
 
     @Test
     void loadsPreferredProviderFromVirtualHome() throws IOException {
@@ -93,12 +93,12 @@ class ModuleRegistrationTests extends ExecTestBase {
         SPL layer = spl.create("testLayer00");
 
         List<ListChangeTracker<ServiceMetadata>> changes = new ArrayList<>();
-        spl.getVisibleProviders().addTracker((array, change) -> {
+        spl.getVisibleProviders().addTracker((list, change) -> {
             changes.add(change);
         });
 
         SyntheticJar testJar = SyntheticJar.forUseIn(ModuleRegistrationTests.class)
-            .setPath(Cascara.get().getModulePath().resolve("provider-a.jar"))
+            .setPath(Cascara.get().getModulePath().resolve("provider-a-00.jar"))
             .setMinCascaraVersion("0.10.0")
             .addSources("code/providera/module-info.txt", "code/providera/ProviderA.txt")
             .addDependencies(getDependencies())
@@ -129,19 +129,30 @@ class ModuleRegistrationTests extends ExecTestBase {
         assertNull(changes.getLast().getNewValue());
     }
 
+    public static interface DummyService extends ServiceProvider{
+        // Nothing to see here
+    }
+
+    @NoAutoRegistration
+    public static class DummyProvider implements DummyService {
+        // Nothing to see here
+    }
+
     @Test
     @Tag("requires-jpms")
     void test_classRegistrationThenJarRegistration() throws IOException {
         // Create a layer
         SPL layer = spl.create("testLayer01");
+        List<ServiceMetadata> providers;
 
-        List<ListChangeTracker<ServiceMetadata>> changes = new ArrayList<>();
-        spl.getVisibleProviders().addTracker((array, change) -> {
-            changes.add(change);
-        });
+        layer.registerClass(DummyProvider.class);
+
+        // Verify that DummyProvider is in the layer
+        providers = spl.findAllProviders(DummyService.class);
+        assertEquals(1, providers.size());
 
         SyntheticJar testJar = SyntheticJar.forUseIn(ModuleRegistrationTests.class)
-            .setPath(Cascara.get().getModulePath().resolve("provider-a.jar"))
+            .setPath(Cascara.get().getModulePath().resolve("provider-a-01.jar"))
             .addSources("code/providera/module-info.txt", "code/providera/ProviderA.txt")
             .addDependencies(getDependencies())
             .sign()
@@ -149,26 +160,16 @@ class ModuleRegistrationTests extends ExecTestBase {
 
         layer.registerJar(testJar.getPath());
 
-        // Verify the provider is registered
-        List<ServiceMetadata> providers = spl.findAllProviders(TestService.class);
+        // Verify that DummyProvider is *still* in the layer
+        providers = spl.findAllProviders(DummyService.class);
         assertEquals(1, providers.size());
-        ServiceMetadata providerMetadata = providers.getFirst();
-        assertEquals("ProviderA", providerMetadata.getProperties().getString(ProviderProperty.PROVIDER_NAME));
-
-        // Verify the change was tracked
-        assertEquals(1, changes.size());
-        assertNull(changes.getFirst().getOldValue());
 
         // Remove the layer
         layer.remove();
 
-        // Ensure the provider is unregistered
-        providers = spl.findAllProviders(TestService.class);
+        // Verify that DummyProvider is unregistered
+        providers = spl.findAllProviders(DummyService.class);
         assertEquals(0, providers.size());
-
-        // Verify the change was tracked
-        assertEquals(2, changes.size());
-        assertNull(changes.getLast().getNewValue());
     }
 
     @Test
