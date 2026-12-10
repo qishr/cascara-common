@@ -99,6 +99,13 @@ public class Properties implements TabularData, Duplicable<Properties>, Iterable
         return propertiesList.size();
     }
 
+    public boolean containsKey(PropertyName name) {
+        if (name == null) {
+            throw new UnexpectedNullValueException("name");
+        }
+        return null != getProperty(name.asString());
+    }
+
     public boolean containsKey(String k) {
         return null != getProperty(k);
     }

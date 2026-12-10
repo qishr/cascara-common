@@ -84,6 +84,7 @@ import io.github.qishr.cascara.common.lang.util.LanguageConfig;
 import io.github.qishr.cascara.common.lang.util.QuoteStyle;
 import io.github.qishr.cascara.common.property.Properties;
 import io.github.qishr.cascara.common.service.ServiceProviderFactory;
+import io.github.qishr.cascara.common.service.SPL.ProviderProperty;
 import io.github.qishr.cascara.common.type.PresentationDescriptor;
 import io.github.qishr.cascara.common.type.PrimitiveType;
 import io.github.qishr.cascara.common.type.ScalarDescriptor;
@@ -1325,7 +1326,7 @@ public abstract class AbstractSerializer<
     public Properties getServiceProperties() {
         if (properties == null) {
             properties = new Properties();
-            properties.set("contentType", contentType);
+            properties.set(ProviderProperty.CONTENT_TYPE, contentType);
         }
         return properties;
     }

@@ -45,6 +45,7 @@ import io.github.qishr.cascara.common.util.ContentType;
 
 public class CapabilityQueries {
 
+    // TODO: Make this take PropertyName rather than String for key
     /// Matches if a property has a specific exact value (matches JSON Schema types like String, Boolean, Number)
     public static Predicate<ServiceMetadata> hasExactValue(String key, Object expectedValue) {
         return meta -> {

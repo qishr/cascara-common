@@ -46,6 +46,7 @@ import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableRuntimeException;
 import io.github.qishr.cascara.common.property.Properties;
+import io.github.qishr.cascara.common.service.SPL.ProviderProperty;
 
 @Experimental
 public class SourceInputStreamBuffer implements SourceBuffer {
@@ -103,7 +104,7 @@ public class SourceInputStreamBuffer implements SourceBuffer {
     public Properties getServiceProperties() {
         if (properties == null) {
             properties = new Properties();
-            properties.set("contentType", contentType);
+            properties.set(ProviderProperty.CONTENT_TYPE, contentType);
         }
         return properties;
     }

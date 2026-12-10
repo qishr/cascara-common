@@ -40,13 +40,12 @@ import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.service.AbstractServiceProviderFactory;
 import io.github.qishr.cascara.common.service.CapabilityQueries;
 import io.github.qishr.cascara.common.service.ServiceException;
+import io.github.qishr.cascara.common.service.SPL.ProviderProperty;
 import io.github.qishr.cascara.common.service.SPL;
 import io.github.qishr.cascara.common.util.ContentType;
 
 @Beta
 public class ProcessorFactory extends AbstractServiceProviderFactory {
-    public static final String CONTENT_TYPE = "contentType";
-
     private static ProcessorFactory systemProcessorFactory;
 
     @Experimental
@@ -68,7 +67,7 @@ public class ProcessorFactory extends AbstractServiceProviderFactory {
     public Tokenizer<?> createTokenizer(String contentType) throws ServiceException {
         return createServiceProvider(
             Tokenizer.class,
-            CapabilityQueries.hasExactValue(CONTENT_TYPE, contentType)
+            CapabilityQueries.hasExactValue(ProviderProperty.CONTENT_TYPE.asString(), contentType)
         );
     }
 
@@ -82,7 +81,7 @@ public class ProcessorFactory extends AbstractServiceProviderFactory {
     public AstParser<?,?,?> createAstParser(String contentType) throws ServiceException {
         return createServiceProvider(
             AstParser.class,
-            CapabilityQueries.hasExactValue(CONTENT_TYPE, contentType)
+            CapabilityQueries.hasExactValue(ProviderProperty.CONTENT_TYPE.asString(), contentType)
         );
     }
 
@@ -96,7 +95,7 @@ public class ProcessorFactory extends AbstractServiceProviderFactory {
     public PullParser<?> createPullParser(String contentType) throws ServiceException {
         return createServiceProvider(
             PullParser.class,
-            CapabilityQueries.hasExactValue(CONTENT_TYPE, contentType)
+            CapabilityQueries.hasExactValue(ProviderProperty.CONTENT_TYPE.asString(), contentType)
         );
     }
 
@@ -110,7 +109,7 @@ public class ProcessorFactory extends AbstractServiceProviderFactory {
     public PushParser<?,?> createPushParser(String contentType) throws ServiceException {
         return createServiceProvider(
             PushParser.class,
-            CapabilityQueries.hasExactValue(CONTENT_TYPE, contentType)
+            CapabilityQueries.hasExactValue(ProviderProperty.CONTENT_TYPE.asString(), contentType)
         );
     }
 
@@ -124,7 +123,7 @@ public class ProcessorFactory extends AbstractServiceProviderFactory {
     public Serializer<?> createSerializer(String contentType) throws ServiceException {
         return createServiceProvider(
             Serializer.class,
-            CapabilityQueries.hasExactValue(CONTENT_TYPE, contentType)
+            CapabilityQueries.hasExactValue(ProviderProperty.CONTENT_TYPE.asString(), contentType)
         );
     }
 

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import integration.test.exec.ExecTestBase;
 import integration.test.fixtures.TestService;
 import io.github.qishr.cascara.common.service.SPL;
+import io.github.qishr.cascara.common.service.SPL.ProviderProperty;
 import io.github.qishr.cascara.common.service.ServiceMetadata;
 import io.github.qishr.cascara.test.common.jar.SyntheticJar;
 
@@ -33,7 +34,7 @@ public class SignedJarLoadTests extends ExecTestBase {
         List<ServiceMetadata> providers = spl.findAllProviders(TestService.class);
         assertEquals(1, providers.size());
         ServiceMetadata providerMetadata = providers.getFirst();
-        assertEquals("ProviderA", providerMetadata.getProperties().getString("providerName"));
+        assertEquals("ProviderA", providerMetadata.getProperties().getString(ProviderProperty.PROVIDER_NAME));
 
         // Remove the layer
         spl.remove(layerName);

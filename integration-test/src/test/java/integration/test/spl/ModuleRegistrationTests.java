@@ -54,6 +54,7 @@ import io.github.qishr.cascara.common.type.ScalarDescriptor;
 import io.github.qishr.cascara.common.lang.util.SourceBuffer;
 import io.github.qishr.cascara.common.service.ServiceMetadata;
 import io.github.qishr.cascara.common.service.ServiceProviderFactory;
+import io.github.qishr.cascara.common.service.SPL.ProviderProperty;
 import io.github.qishr.cascara.common.service.SPL;
 import io.github.qishr.cascara.common.trackable.tracker.ListChangeTracker;
 import io.github.qishr.cascara.common.util.Cascara;
@@ -87,7 +88,7 @@ class ModuleRegistrationTests extends ExecTestBase {
 
     @Test
     @Tag("requires-jpms")
-    void test_loadingAndUnloading() throws IOException {
+    void test_jarLoadingAndUnloading() throws IOException {
         // Create a layer
         SPL layer = spl.create("testLayer");
 
@@ -95,8 +96,6 @@ class ModuleRegistrationTests extends ExecTestBase {
         spl.getVisibleProviders().addArrayListener((array, change) -> {
             changes.add(change);
         });
-
-        REPORTER.debug("Test registering JAR");
 
         SyntheticJar testJar = SyntheticJar.forUseIn(ModuleRegistrationTests.class)
             .setPath(Cascara.get().getModulePath().resolve("provider-a.jar"))
@@ -108,12 +107,54 @@ class ModuleRegistrationTests extends ExecTestBase {
 
         layer.registerJar(testJar.getPath());
 
+        // Verify the provider is registered
+        List<ServiceMetadata> providers = spl.findAllProviders(TestService.class);
+        assertEquals(1, providers.size());
+        ServiceMetadata providerMetadata = providers.getFirst();
+        assertEquals("ProviderA", providerMetadata.getProperties().getString(ProviderProperty.PROVIDER_NAME));
+
+        // Verify the change was tracked
+        assertEquals(1, changes.size());
+        assertNull(changes.getFirst().getOldValue());
+
+        // Remove the layer
+        spl.remove("testLayer");
+
+        // Ensure the provider is unregistered
+        providers = spl.findAllProviders(TestService.class);
+        assertEquals(0, providers.size());
+
+        // Verify the change was tracked
+        assertEquals(2, changes.size());
+        assertNull(changes.getLast().getNewValue());
+    }
+
+    @Test
+    @Tag("requires-jpms")
+    void test_classRegistrationThenJarRegistration() throws IOException {
+        // Create a layer
+        SPL layer = spl.create("testLayer");
+
+        List<ListChangeTracker<ServiceMetadata>> changes = new ArrayList<>();
+        spl.getVisibleProviders().addArrayListener((array, change) -> {
+            changes.add(change);
+        });
+
+        SyntheticJar testJar = SyntheticJar.forUseIn(ModuleRegistrationTests.class)
+            .setPath(Cascara.get().getModulePath().resolve("provider-a.jar"))
+            .setMinCascaraVersion("0.10.0")
+            .addSources("code/providera/module-info.txt", "code/providera/ProviderA.txt")
+            .addDependencies(getDependencies())
+            .sign()
+            .packageJar();
+
+        layer.registerJar(testJar.getPath());
 
         // Verify the provider is registered
         List<ServiceMetadata> providers = spl.findAllProviders(TestService.class);
         assertEquals(1, providers.size());
         ServiceMetadata providerMetadata = providers.getFirst();
-        assertEquals("ProviderA", providerMetadata.getProperties().getString("providerName"));
+        assertEquals("ProviderA", providerMetadata.getProperties().getString(ProviderProperty.PROVIDER_NAME));
 
         // Verify the change was tracked
         assertEquals(1, changes.size());
