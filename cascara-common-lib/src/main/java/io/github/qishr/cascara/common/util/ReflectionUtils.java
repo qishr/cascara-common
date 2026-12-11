@@ -366,6 +366,10 @@ public class ReflectionUtils {
         return canAssign(jvmType, Map.class);
     }
 
+    public static boolean isEnum(Type jvmType) {
+        return canAssign(jvmType, Enum.class);
+    }
+
     @SuppressWarnings("null")
     @NonNull
     public static String getEffectiveName(Field field) {
