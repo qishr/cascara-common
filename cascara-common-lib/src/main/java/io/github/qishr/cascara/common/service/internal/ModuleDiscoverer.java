@@ -34,12 +34,10 @@
 
 package io.github.qishr.cascara.common.service.internal;
 
-import java.io.File;
 import java.lang.module.ModuleFinder;
 import java.lang.module.ModuleReader;
 import java.lang.module.ModuleReference;
 import java.nio.file.Path;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -53,9 +51,7 @@ import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
 public class ModuleDiscoverer {
 
     public static Set<DiscoveredModule> discoverModulesAndClasses() {
-
         Set<String> excludePackages = TypeConfig.get().getIgnore();
-
         Set<DiscoveredModule> modules = new LinkedHashSet<>();
 
         ModulePath modulePath = new ModulePath(null, excludePackages);

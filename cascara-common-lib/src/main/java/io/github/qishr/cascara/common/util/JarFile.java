@@ -52,6 +52,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
@@ -84,7 +85,8 @@ public class JarFile extends ZipFile {
     private boolean isMultiRelease;
     private boolean signaturesChecked;
 
-    private String moduleName = null;
+    // private String moduleName = null;
+    private Optional<String> moduleName = null;
     private Properties mavenProperties;
     private Set<String> packageNames = null;
     private Set<String> classNames = null;
@@ -232,15 +234,16 @@ public class JarFile extends ZipFile {
     @Nullable
     public String getModuleName() {
         if (moduleName == null) {
+            // moduleName = getJpmsModuleName();
             moduleName = getJpmsModuleName();
-        }
-        if (moduleName == null) {
-            String automaticModuleName = manifest.getString("Automatic-Module-Name");
-            if (automaticModuleName != null && !automaticModuleName.isBlank()) {
-                moduleName = automaticModuleName;
+            if (moduleName.isEmpty()) {
+                String automaticModuleName = manifest.getString("Automatic-Module-Name");
+                if (automaticModuleName != null && !automaticModuleName.isBlank()) {
+                    moduleName = Optional.of(automaticModuleName);
+                }
             }
         }
-        return moduleName;
+        return moduleName.orElse(null);
     }
 
     public Set<String> getPackages() {
@@ -341,14 +344,14 @@ public class JarFile extends ZipFile {
         }
     }
 
-    private String getJpmsModuleName() {
+    private Optional<String> getJpmsModuleName() {
         // TODO: super.getInputStream doesn't verify, regular getInputStream does.
         // What is supposed to happen here?
         try (InputStream is = super.getInputStream("module-info.class")) {
             ModuleDescriptor descriptor = ModuleDescriptor.read(is);
-            return descriptor.name();
+            return Optional.of(descriptor.name());
         } catch (IOException | InvalidModuleDescriptorException e) {
-            return null;
+            return Optional.empty();
         }
     }
 
@@ -366,6 +369,8 @@ public class JarFile extends ZipFile {
         return "";
     }
 
+    /// Discovers top top-level classes of class files.
+    /// Does not look at nested classes.
     private void discoverClasses() {
         String classRoot = getClassRoot();
         List<ZipEntry> allFiles = getEntries(classRoot);

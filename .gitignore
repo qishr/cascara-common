@@ -9,7 +9,7 @@ bin
 .vscode/bookmarks.json
 
 # Profiling
-*.jfr;
+*.jfr
 *.hprof
 
 # Compiled class file

@@ -89,8 +89,8 @@ public abstract class AbstractClassFinder {
         try{
             // TODO: Try-with
             JarFile jar = JarFile.open(path);
-            String jarModuleName = jar.getModuleName();
             Set<String> jarClassNames = jar.getClassNames();
+            String jarModuleName = jar.getModuleName();
             if (jarClassNames == null) {
                 reporter.warn(GenericMessage.WARN, "No classes found in JAR " + path);
                 return null;
