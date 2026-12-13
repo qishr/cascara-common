@@ -32,7 +32,6 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-
 package io.github.qishr.cascara.common.util;
 
 import java.io.ByteArrayInputStream;
@@ -296,6 +295,25 @@ public class JarFile extends ZipFile {
         return isMultiRelease;
     }
 
+    // /// Returns Iterator instance
+    // @Override
+    // // public Iterator<? extends ZipEntry> iterator() {
+    // public Iterator<JarEntry> iterator() {
+    //     synchronized (this) {
+    //         assertOpen();
+    //         // ZipInputStream zipInputStream;
+    //         try {
+    //             // TODO: Should this be done here or in the iterator constructor?
+    //             zipInputStream = new ZipInputStream(Files.newInputStream(archivePath));
+    //         } catch (IOException e) {
+    //             // TODO Auto-generated catch block
+    //             e.printStackTrace();
+    //             return null; // TODO: Should not return null
+    //         }
+    //         return new ZipEntryIterator<ZipEntry>(zipInputStream, size());
+    //     }
+    // }
+
 
     // TODO:
     // - static Runtime.Version runtimeVersion()
@@ -345,6 +363,9 @@ public class JarFile extends ZipFile {
     }
 
     private Optional<String> getJpmsModuleName() {
+        if (moduleName != null) {
+            return moduleName;
+        }
         // TODO: super.getInputStream doesn't verify, regular getInputStream does.
         // What is supposed to happen here?
         try (InputStream is = super.getInputStream("module-info.class")) {
@@ -373,6 +394,41 @@ public class JarFile extends ZipFile {
     /// Does not look at nested classes.
     private void discoverClasses() {
         String classRoot = getClassRoot();
+        classNames = new HashSet<>();
+
+        iterator().forEachRemaining(entry -> {
+            if (entry.getName().length() >= classRoot.length()) {
+                String entryName = entry.getName().substring(classRoot.length());
+
+                // For a multirelease JAR, classes are in a subdirectory of META-INF
+                if ((classRoot.isEmpty() && !entryName.startsWith(META_INF)) ||
+                    entryName.startsWith(classRoot))
+                {
+                    if (entryName.endsWith(".class")) {
+                        if (entryName.endsWith("module-info.class")) {
+                            if (moduleName == null) {
+                                // We do this here because it's quicker to do it
+                                // directly after reading its JAR entry than to do
+                                // it ad-hoc.
+                                moduleName = getJpmsModuleName();
+                            }
+                        } else {
+                            String className = entryName
+                                .replace("/", ".")
+                                .replace("\\", ".")
+                                .substring(0, entryName.length() - 6); // Remove DOT_CLASS
+                            classNames.add(className);
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    /// Discovers top top-level classes of class files.
+    /// Does not look at nested classes.
+    private void old_discoverClasses() {
+        String classRoot = getClassRoot();
         List<ZipEntry> allFiles = getEntries(classRoot);
         classNames = new HashSet<>();
         for (ZipEntry entry : allFiles) {
@@ -396,6 +452,7 @@ public class JarFile extends ZipFile {
             }
         }
     }
+
 
     private void discoverPackages() {
         packageNames = new HashSet<>();
@@ -522,10 +579,8 @@ public class JarFile extends ZipFile {
             }
 
             // For all other entries, extract and verify
-            // if (jv.isTrustedManifestEntry(entryName)) {
-                byte[] content = super.extractFile(entryName);
-                jv.verifyEntrySignature(entryName, content);
-            // }
+            byte[] content = super.extractFile(entryName);
+            jv.verifyEntrySignature(entryName, content);
         }
     }
 

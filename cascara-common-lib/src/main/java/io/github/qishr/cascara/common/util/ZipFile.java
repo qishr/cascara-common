@@ -32,7 +32,6 @@
 // you do not wish to do so, delete this exception statement from your
 // version.
 
-
 package io.github.qishr.cascara.common.util;
 
 import java.io.ByteArrayInputStream;
@@ -53,8 +52,10 @@ import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
@@ -65,9 +66,15 @@ import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableIOException;
 
-public class ZipFile implements ArchiveFile<ZipEntry> {
+public class ZipFile implements ArchiveFile<ZipEntry> { //, Iterable<ZipEntry> {
     protected Path archivePath = null;
     private boolean create;
+    private Integer entryCount;
+
+    // TODO: Use threadlocal for these...
+    protected ZipInputStream zipInputStream;
+    private String currentEntryName;
+
 
     public static ZipFile open(Path archivePath) throws IOException {
         return new ZipFile(archivePath, false);
@@ -125,8 +132,12 @@ public class ZipFile implements ArchiveFile<ZipEntry> {
 
     @Override
     public InputStream getInputStream(ZipEntry entry) throws IOException {
-        byte[] byteArray = extractFileInternal(entry.getName());
-        return new ByteArrayInputStream(byteArray);
+        // TODO: Add synchronized and assert to all public methods like this one
+        synchronized (this) {
+            assertOpen();
+            byte[] byteArray = extractFileInternal(entry.getName());
+            return new ByteArrayInputStream(byteArray);
+        }
     }
 
     @Override
@@ -135,9 +146,10 @@ public class ZipFile implements ArchiveFile<ZipEntry> {
         return new ByteArrayInputStream(byteArray);
     }
 
+    /// Returns empty array if entry not found
     @Override
     public byte[] extractFile(String entryName) throws IOException {
-        return extractFile(archivePath, entryName);
+        return extractFileInternal(entryName);
     }
 
     @Override // TODO: Entry details
@@ -177,13 +189,17 @@ public class ZipFile implements ArchiveFile<ZipEntry> {
 
     @Override
     public int size() {
-        int count = 0;
-        try (ZipInputStream zipInputStream = new ZipInputStream(Files.newInputStream(archivePath))) {
-            while (zipInputStream.getNextEntry() != null) {
-                count++;
-            }
-        } catch (IOException e) {}
-        return count;
+        // TODO: Other places where entryCount needs to be updated
+        if (entryCount == null) {
+            int count = 0;
+            try (ZipInputStream zipInputStream = new ZipInputStream(Files.newInputStream(archivePath))) {
+                while (zipInputStream.getNextEntry() != null) {
+                    count++;
+                }
+            } catch (IOException e) {}
+            entryCount = count;
+        }
+        return entryCount;
     }
 
     @Override
@@ -202,7 +218,7 @@ public class ZipFile implements ArchiveFile<ZipEntry> {
     public ZipFile addDirectory(Path sourcePath, String entryName) throws IOException {
         // TODO: This pattern needs a less boilerplatey way of implementing
         List<IOException> exceptions = new ArrayList<>();
-        walk(sourcePath, entryName, exceptions, (source, entryPath) -> addFileInternalNoException(source, entryPath, exceptions));
+        walk(sourcePath, entryName, exceptions, (source, entryPath) -> addFileInternalNoThrow(source, entryPath, exceptions));
         if (!exceptions.isEmpty()) {
             throw exceptions.getFirst();
         }
@@ -279,6 +295,7 @@ public class ZipFile implements ArchiveFile<ZipEntry> {
         }
     }
 
+    // TODO: This is only used by VSIX. It's mostly the same as extractFileInternal
     protected static byte[] extractFile(Path archivePath, String entryName) throws IOException {
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         try (ZipInputStream zipInputStream = new ZipInputStream(Files.newInputStream(archivePath))) {
@@ -340,6 +357,65 @@ public class ZipFile implements ArchiveFile<ZipEntry> {
         return entryList;
     }
 
+    protected void assertOpen() {
+        // TODO: Do we need this? Implement it otherwise remove it.
+    }
+
+    /// Returns Iterator instance
+    public Iterator<ZipEntry> iterator() {
+        synchronized (this) {
+            assertOpen();
+            try {
+                return new ZipEntryIterator();
+            } catch (IOException e) {
+                // TODO Auto-generated catch block
+                e.printStackTrace();
+                return null; // TODO: Should not return null
+            }
+        }
+    }
+
+    // private class EntrySpliterator<T> extends Spliterators.AbstractSpliterator<T> {
+    //     private int index;
+    //     private final int fence;
+    //     private final IntFunction<T> gen;
+
+    //     EntrySpliterator(int index, int fence, IntFunction<T> gen) {
+    //         super((long)fence,
+    //               Spliterator.ORDERED | Spliterator.DISTINCT | Spliterator.IMMUTABLE |
+    //               Spliterator.NONNULL);
+    //         this.index = index;
+    //         this.fence = fence;
+    //         this.gen = gen;
+    //     }
+
+    //     @Override
+    //     public boolean tryAdvance(Consumer<? super T> action) {
+    //         if (action == null)
+    //             throw new NullPointerException();
+    //         if (index >= 0 && index < fence) {
+    //             synchronized (ZipFile.this) {
+    //                 assertOpen();
+    //                 action.accept(gen.apply(res.zsrc.getEntryPos(index++ * 3)));
+    //             }
+    //             return true;
+    //         }
+    //         return false;
+    //     }
+    // }
+
+    // public Stream<? extends ZipEntry> stream() {
+    //     synchronized (this) {
+    //         assertOpen();
+    //         return StreamSupport.stream(new EntrySpliterator<>(0, size(),
+    //             pos -> getZipEntry(null, pos)), false);
+    //    }
+    // }
+
+    // protected ZipEntry getZipEntry(String name, int pos) {
+
+    // }
+
     //
     //
     //
@@ -363,18 +439,43 @@ public class ZipFile implements ArchiveFile<ZipEntry> {
     }
 
     private byte[] extractFileInternal(String entryName) throws IOException {
-        return extractFile(archivePath, entryName);
+        if (zipInputStream != null && entryName.equals(currentEntryName)) {
+            currentEntryName = null; // Prevent it from being used again since the stream has been read
+            return readEntry(zipInputStream);
+        }
+
+        try (ZipInputStream zipInputStream = new ZipInputStream(Files.newInputStream(archivePath))) {
+            ZipEntry entry;
+            while ((entry = zipInputStream.getNextEntry()) != null) {
+                if (entry.getName().equals(entryName)) {
+                    return readEntry(zipInputStream);
+                }
+            }
+        } catch (IOException e) {
+            throw new LocalizableIOException(e, FileMessage.READ_ERROR, entryName);
+        }
+        return new byte[0];
+    }
+
+    private byte[] readEntry(ZipInputStream zipInputStream) throws IOException {
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+        byte[] buffer = new byte[1024];
+        int len;
+        while ((len = zipInputStream.read(buffer)) != -1) {
+            byteArrayOutputStream.write(buffer, 0, len);
+        }
+        return byteArrayOutputStream.toByteArray();
     }
 
     private void addFileInternal(Path sourcePath, Path entryName) throws IOException{
         List<IOException> exceptions = new ArrayList<>();
-        addFileInternalNoException(sourcePath, entryName, exceptions);
+        addFileInternalNoThrow(sourcePath, entryName, exceptions);
         if (!exceptions.isEmpty()) {
             throw exceptions.getFirst();
         }
     }
 
-    private void addFileInternalNoException(Path sourcePath, Path entryPath, List<IOException> exceptions) {
+    private void addFileInternalNoThrow(Path sourcePath, Path entryPath, List<IOException> exceptions) {
         try (InputStream in = Files.newInputStream(sourcePath)) {
             byte[] buf = new byte[1024];
             int len;
@@ -431,6 +532,49 @@ public class ZipFile implements ArchiveFile<ZipEntry> {
                 Files.createDirectories(entryPath.getParent());
             } catch (IOException e) {
                 throw new LocalizableIOException(e, GenericMessage.IO_ERROR, e.getMessage());
+            }
+        }
+    }
+
+    protected class ZipEntryIterator implements Iterator<ZipEntry> {
+        private final ZipInputStream zipInputStream;
+        private int i = 0;
+        private ZipEntry nextEntry;
+
+        public ZipEntryIterator() throws IOException {
+            zipInputStream = new ZipInputStream(Files.newInputStream(archivePath));
+            nextEntry = zipInputStream.getNextEntry();
+        }
+
+        @Override
+        public boolean hasNext() {
+            return nextEntry != null;
+        }
+
+        @Override
+        public ZipEntry next() {
+            synchronized (ZipFile.this) {
+                assertOpen();
+                if (!hasNext()) {
+                    throw new NoSuchElementException();
+                }
+                i++;
+                ZipEntry entry = nextEntry;
+                try {
+                    nextEntry = zipInputStream.getNextEntry();
+                } catch (IOException e) {
+                    nextEntry = null; // TODO
+                }
+
+                if (nextEntry == null) {
+                    entryCount = i;
+                }
+
+                currentEntryName = entry == null
+                    ? null
+                    : entry.getName();
+
+                return entry;
             }
         }
     }

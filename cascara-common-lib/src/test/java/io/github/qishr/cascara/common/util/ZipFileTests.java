@@ -41,6 +41,7 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.ZipEntry;
 
@@ -89,6 +90,30 @@ class ZipFileTests extends ZipTestBase {
         assertContainsEntry("source/parent/file0", files, zipFile.getPath());
         assertContainsEntry("source/parent/nested1/file1", files, zipFile.getPath());
         assertContainsEntry("source/parent/nested2/file2", files, zipFile.getPath());
+
+        // showEntries(files);
+        assertEquals(7, zipFile.size());
+    }
+
+    @Test
+    void test_addDirectory_default_iterator() throws Exception {
+        ZipFile zipFile = ZipFile.create(createTempFile());
+        zipFile.addDirectory(sourceDir);
+
+        List<ZipEntry> files = new ArrayList<>();
+        // for (ZipEntry entry : zipFile) {
+        //     files.add(entry);
+        // }
+        zipFile.iterator().forEachRemaining(e -> files.add(e));
+
+        // List<ZipEntry> files = zipFile.getEntries();
+        assertTrue(Files.exists(zipFile.getPath()));
+        assertContainsEntry("source/parent/file0", files, zipFile.getPath());
+        assertContainsEntry("source/parent/nested1/file1", files, zipFile.getPath());
+        assertContainsEntry("source/parent/nested2/file2", files, zipFile.getPath());
+
+        // showEntries(files);
+        assertEquals(7, zipFile.size());
     }
 
     @Test
@@ -99,6 +124,9 @@ class ZipFileTests extends ZipTestBase {
         assertContainsEntry("directory/parent/file0", files, zipFile.getPath());
         assertContainsEntry("directory/parent/nested1/file1", files, zipFile.getPath());
         assertContainsEntry("directory/parent/nested2/file2", files, zipFile.getPath());
+
+        // showEntries(files);
+        assertEquals(7, zipFile.size());
     }
 
     @Test

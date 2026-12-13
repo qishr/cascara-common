@@ -34,11 +34,11 @@ public class SerializerTypesMessageTests extends SerializerTestBase {
     @Test
     void test_LocalizableMessage() {
         Serializer<?> serializer = newSerializer();
-        LocalizableMessage original = LangMessage.AMBIGUOUS_POLYMORPHIC;
+        LocalizableMessage original = LangMessage.AMBIGUOUS_POLYMORPHIC_CLASS;
         AstNode ast = serializer.toAst(original);
         LocalizableMessage deserialized = serializer.fromAst(ast, LocalizableMessage.class);
         assertNotNull(deserialized);
-        assertEquals(LangMessage.AMBIGUOUS_POLYMORPHIC.getCode(), deserialized.getCode());
+        assertEquals(LangMessage.AMBIGUOUS_POLYMORPHIC_CLASS.getCode(), deserialized.getCode());
     }
 
     // This was only working because the serializer was treating GenericMessage as a regular Enum.

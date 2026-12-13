@@ -186,7 +186,11 @@ public class TypeResolver {
             }
 
             if (Modifier.isAbstract(targetClass.getModifiers())) {
-                throw new SerializerException(LangMessage.AMBIGUOUS_POLYMORPHIC, rawClass);
+                if (targetClass.isInterface()) {
+                    throw new SerializerException(LangMessage.AMBIGUOUS_POLYMORPHIC_INTERFACE, targetClass.getName());
+                } else {
+                    throw new SerializerException(LangMessage.AMBIGUOUS_POLYMORPHIC_CLASS, targetClass.getName());
+                }
             }
 
             return targetClass;
@@ -197,19 +201,19 @@ public class TypeResolver {
 
     @SuppressWarnings("unchecked")
     @Nullable
-    private <C> Class<? extends C> resolvePolymorphicTarget(MapAstNode<?,?,?> map, Class<C> baseClass, Set<Class<?>> candidates) {
+    private <C> Class<? extends C> resolvePolymorphicTarget(MapAstNode<?,?,?> map, Class<C> rawClass, Set<Class<?>> candidates) {
         if (map == null) {
             return null;
         }
 
         Set<String> keys = map.keyStringSet();
-        Class<? extends C> best = baseClass;
+        Class<? extends C> best = rawClass;
         int bestScore = -1;
         boolean hasTie = false;
 
         for (Class<?> candidate : candidates) {
             try {
-                if (baseClass.isAssignableFrom(candidate)) {
+                if (rawClass.isAssignableFrom(candidate)) {
                     Set<String> candidateFields = getSerializableFieldNames(candidate);
                     int score = intersectionSize(keys, candidateFields);
 
@@ -219,6 +223,11 @@ public class TypeResolver {
                         hasTie = false; // New leader found, reset tie flag
                     } else if (score == bestScore && score > 0) {
                         hasTie = true; // Duplicate highest score encountered
+
+                        // TODO: Remove this
+                        System.out.println("Class    : " + candidate.getName());
+                        System.out.println("Tied with: " + best.getName());
+
                     }
                 }
             } catch (Exception e) {
@@ -227,7 +236,11 @@ public class TypeResolver {
         }
 
         if (hasTie) {
-            throw new SerializerException(LangMessage.AMBIGUOUS_POLYMORPHIC, baseClass);
+            if (rawClass.isInterface()) {
+                throw new SerializerException(LangMessage.AMBIGUOUS_POLYMORPHIC_INTERFACE, rawClass.getName());
+            } else {
+                throw new SerializerException(LangMessage.AMBIGUOUS_POLYMORPHIC_CLASS, rawClass.getName());
+            }
         }
 
         return best;

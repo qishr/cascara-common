@@ -559,14 +559,14 @@ public abstract class AbstractSerializer<
                             node,
                             LangMessage.EXPECTED_SCALAR,
                             fieldName,
-                            cls.getSimpleName()
+                            node.getClass().getSimpleName()
                         );
                     } else {
                         throw new SerializerException(
                             node,
                             LangMessage.EXPECTED_SCALAR_NAMED,
                             fieldName,
-                            cls.getSimpleName()
+                            node.getClass().getSimpleName()
                         );
                     }
                 }

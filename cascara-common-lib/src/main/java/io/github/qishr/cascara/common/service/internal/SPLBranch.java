@@ -52,7 +52,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import java.util.jar.JarEntry;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 
@@ -73,11 +72,11 @@ import io.github.qishr.cascara.common.security.policy.SignatureStatus;
 import io.github.qishr.cascara.common.semver.SemVer;
 import io.github.qishr.cascara.common.service.ContentTypeProvider;
 import io.github.qishr.cascara.common.service.SPL;
-import io.github.qishr.cascara.common.service.SplConfig;
 import io.github.qishr.cascara.common.service.ServiceException;
 import io.github.qishr.cascara.common.service.ServiceMessage;
 import io.github.qishr.cascara.common.service.ServiceMetadata;
 import io.github.qishr.cascara.common.service.ServiceProvider;
+import io.github.qishr.cascara.common.service.SplConfig;
 import io.github.qishr.cascara.common.trackable.TrackableList;
 import io.github.qishr.cascara.common.util.Cascara;
 import io.github.qishr.cascara.common.util.ClassHierarchy;
@@ -86,9 +85,9 @@ import io.github.qishr.cascara.common.util.ContentType;
 import io.github.qishr.cascara.common.util.JarFile;
 import io.github.qishr.cascara.common.util.JarManifest;
 import io.github.qishr.cascara.common.util.ModulePath;
+import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
 import io.github.qishr.cascara.common.util.OperatingSystem;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
-import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
 
 public class SPLBranch implements SPL {
     protected static final Reporter REPORTER = Reporter.forClass(SPL.class);
@@ -578,31 +577,6 @@ public class SPLBranch implements SPL {
         }
     }
 
-    public class VfsJarClassLoader extends ClassLoader {
-        private final Path jarPath;
-        public VfsJarClassLoader(Path jarPath, ClassLoader parent) {
-            super(parent);
-            this.jarPath = jarPath;
-        }
-        @Override
-        protected Class<?> findClass(String name) throws ClassNotFoundException {
-            // Convert FQCN to JAR entry path: com.example.Foo -> com/example/Foo.class
-            String entryPath = name.replace('.', '/') + ".class";
-            try (JarFile jar = JarFile.open(jarPath)) {
-                JarEntry entry = jar.getJarEntry(entryPath);
-                if (entry != null) {
-                    try (InputStream in = jar.getInputStream(entry)) {
-                        byte[] classBytes = in.readAllBytes();
-                        return defineClass(name, classBytes, 0, classBytes.length);
-                    }
-                }
-            } catch (IOException e) {
-                throw new ClassNotFoundException("Failed to read class " + name + " from " + jarPath, e);
-            }
-            throw new ClassNotFoundException(name);
-        }
-    }
-
     protected static void verifySignature(Class<?> cls) {
         SignaturePolicy policy = SPLRoot.getSignaturePolicy();
 
@@ -1025,4 +999,29 @@ public class SPLBranch implements SPL {
     public void setParent(SPL parent) {
         throw new UnimplementedMethodException();
     }
+
+    // public class VfsJarClassLoader extends ClassLoader {
+    //     private final Path jarPath;
+    //     public VfsJarClassLoader(Path jarPath, ClassLoader parent) {
+    //         super(parent);
+    //         this.jarPath = jarPath;
+    //     }
+    //     @Override
+    //     protected Class<?> findClass(String name) throws ClassNotFoundException {
+    //         // Convert FQCN to JAR entry path: com.example.Foo -> com/example/Foo.class
+    //         String entryPath = name.replace('.', '/') + ".class";
+    //         try (JarFile jar = JarFile.open(jarPath)) {
+    //             JarEntry entry = jar.getJarEntry(entryPath);
+    //             if (entry != null) {
+    //                 try (InputStream in = jar.getInputStream(entry)) {
+    //                     byte[] classBytes = in.readAllBytes();
+    //                     return defineClass(name, classBytes, 0, classBytes.length);
+    //                 }
+    //             }
+    //         } catch (IOException e) {
+    //             throw new ClassNotFoundException("Failed to read class " + name + " from " + jarPath, e);
+    //         }
+    //         throw new ClassNotFoundException(name);
+    //     }
+    // }
 }

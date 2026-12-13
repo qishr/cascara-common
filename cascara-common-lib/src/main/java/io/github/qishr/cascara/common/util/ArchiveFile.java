@@ -46,7 +46,7 @@ public interface ArchiveFile<T> extends Closeable {
     List<T> getEntries();
     List<T> getEntries(String entryName);
     List<T> getEntries(String entryName, boolean subDirContents);
-    Stream<T> stream();
+    Stream<? extends T> stream();
     int size();
     String getComment();
     InputStream getInputStream(T entry) throws IOException;

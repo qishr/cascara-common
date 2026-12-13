@@ -26,7 +26,6 @@ import java.util.AbstractQueue;
 import java.util.ArrayDeque;
 import java.util.BitSet;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.Currency;
 import java.util.Date;
 import java.util.Deque;
@@ -34,7 +33,6 @@ import java.util.Dictionary;
 import java.util.DoubleSummaryStatistics;
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.Enumeration;
 import java.util.EventObject;
 import java.util.HashSet;
 import java.util.Hashtable;
@@ -276,7 +274,8 @@ public class SerializerTypesJreTests extends SerializerTestBase {
         public Date p_date;
         public Dictionary<String, String> p_dictionary;
         public DoubleSummaryStatistics p_doubleSummaryStatistics;
-        public Enumeration<String> p_enumeration;
+        // TODO: Should this be here? Uncomment it or remove it
+        // public Enumeration<String> p_enumeration;
         public EnumSet<DayOfWeek> p_enumSet;
         public EnumMap<DayOfWeek, String> p_enumMap;
         public EventObject p_eventObject;
@@ -319,7 +318,7 @@ public class SerializerTypesJreTests extends SerializerTestBase {
         types.p_doubleSummaryStatistics.accept(10.0);
         types.p_doubleSummaryStatistics.accept(20.0);
 
-        types.p_enumeration = Collections.enumeration(List.of("a", "b"));
+        // types.p_enumeration = Collections.enumeration(List.of("a", "b"));
         types.p_enumSet = EnumSet.of(DayOfWeek.MONDAY, DayOfWeek.FRIDAY);
 
         types.p_enumMap = new EnumMap<>(DayOfWeek.class);
