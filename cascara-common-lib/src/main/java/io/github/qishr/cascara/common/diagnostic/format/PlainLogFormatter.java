@@ -145,6 +145,8 @@ public class PlainLogFormatter implements LogFormatter {
                 sb.append("] ");
             }
 
+            appendThread(sb, diagnostic.getThread());
+
             appendSource(sb, diagnostic.getSource());
 
             if (config.includeProblemCodes() && diagnostic.getLevel().isProblem()) {
@@ -195,6 +197,14 @@ public class PlainLogFormatter implements LogFormatter {
             } else {
                 sb.append(source);
             }
+            sb.append("] ");
+        }
+    }
+
+    protected void appendThread(StringBuilder sb, String name) {
+        if (config.includeThread()) {
+            sb.append("[");
+            sb.append(name);
             sb.append("] ");
         }
     }

@@ -99,6 +99,7 @@ public class IsolatedSplPolicyTests extends ExecTestBase {
                 .setEnv(EV_CASCARA_HOME, cascara.getHomePath())
                 .setSystemProperty(SP_CASCARA_SPL_BOOT_ERRORS_TO_CONSOLE, "true")
                 .setSystemProperty(SP_CASCARA_SPL_VERIFY, "true")
+                .setSystemProperty(SP_CASCARA_SPL_VERIFY_BOOT, "true")
                 .setSystemProperty(SP_CASCARA_SPL_POLICY_CHECK_EXPIRY, "true")
                 .setSystemProperty(SP_CASCARA_REPORT_LEVEL_ + SplPolicyTestTask.class.getName(), "DEBUG")
                 .setTimeout(Duration.ofSeconds(120))

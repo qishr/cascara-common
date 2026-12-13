@@ -52,16 +52,22 @@ public final class SplConfig extends Config {
     private boolean discover = true;
 
     @ConfigSetting()
+    private boolean scanClasses = true;
+
+    @ConfigSetting()
     private boolean bootErrorsToConsole = false;
 
     @ConfigSetting()
     private boolean bootInfoToConsole = false;
 
     @ConfigSetting
-    private boolean allowApiOverride = true;
+    private boolean allowApiOverride = true; //TODO: should be false
 
     @ConfigSetting()
     private boolean verify = false;
+
+    @ConfigSetting()
+    private boolean verifyBoot = false;
 
     @ConfigSetting(name = "policy.check-expiry")
     private boolean policyCheckExpiry = false;
@@ -89,6 +95,10 @@ public final class SplConfig extends Config {
         return discover;
     }
 
+    public boolean isScanClassesEnabled() {
+        return scanClasses;
+    }
+
     public boolean bootErrorsToConsole() {
         return bootErrorsToConsole;
     }
@@ -103,6 +113,10 @@ public final class SplConfig extends Config {
 
     public boolean isVerifyEnabled() {
         return verify;
+    }
+
+    public boolean isVerifyBootEnabled() {
+        return verifyBoot;
     }
 
     public boolean policyCheckExpiry() {

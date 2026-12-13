@@ -52,8 +52,8 @@ module cascara.common {
     exports io.github.qishr.cascara.common.exec.ipc;
     exports io.github.qishr.cascara.common.i18n;
     exports io.github.qishr.cascara.common.i18n.exception;
-    exports io.github.qishr.cascara.common.lang.ast.generic;
     exports io.github.qishr.cascara.common.lang.ast;
+    exports io.github.qishr.cascara.common.lang.ast.generic;
     exports io.github.qishr.cascara.common.lang.streaming;
     exports io.github.qishr.cascara.common.lang.diagnostic;
     exports io.github.qishr.cascara.common.lang.processor;
@@ -96,7 +96,10 @@ module cascara.common {
     opens io.github.qishr.cascara.common.util to cascara.schema;
 
     provides io.github.qishr.cascara.common.service.ServiceProvider
-        with io.github.qishr.cascara.common.type.cascara.LocalizableMessageDescriptor,
+        with io.github.qishr.cascara.common.type.cascara.ColorPrimitiveDescriptor,
+             io.github.qishr.cascara.common.type.cascara.DetailedMessageSerializer,
+             io.github.qishr.cascara.common.type.cascara.LocalizableMessageDescriptor,
+             io.github.qishr.cascara.common.type.cascara.SignatureExceptionSerializer,
              io.github.qishr.cascara.common.type.lang.ByteArrayDescriptor,
              io.github.qishr.cascara.common.type.lang.ByteReferenceArrayDescriptor,
              io.github.qishr.cascara.common.type.lang.CharacterArrayDescriptor,

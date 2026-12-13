@@ -46,6 +46,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import io.github.qishr.cascara.common.service.SplConfig;
 import io.github.qishr.cascara.common.text.StringUtils;
 import io.github.qishr.cascara.common.type.TypeConfig;
 import io.github.qishr.cascara.common.util.ClassPath;
@@ -83,6 +84,8 @@ public class ModuleDiscoverer {
         classPathSet.removeAll(modulePathSet);
 
         if (!classPathSet.isEmpty()) {
+            // TODO: Use SplConfig.get().isScanClassesEnabled() to decide if
+            // we do a full class scan here or just look at the services files
             ClassPath classPath = new ClassPath(classPathSet, excludePrefixes);
             modules.addAll(classPath.getDiscoveredModules());
         }
@@ -94,14 +97,19 @@ public class ModuleDiscoverer {
         Set<String> classes = new LinkedHashSet<>();
 
         if (ref != null) {
-            try (ModuleReader reader = ref.open()) {
-                reader.list()
-                        .filter(entry -> entry.endsWith(".class") && !entry.equals("module-info.class"))
-                        .map(entry -> entry.substring(0, entry.length() - ".class".length()).replace('/', '.'))
-                        .filter(entry -> !isExcluded(entry))
-                        .forEach(classes::add);
-            } catch (IOException e) {
-                throw new IllegalStateException("Failed to read module entries for " + ref.descriptor().name(), e);
+
+            if (SplConfig.get().isScanClassesEnabled()) {
+                try (ModuleReader reader = ref.open()) {
+                    reader.list()
+                            .filter(entry -> entry.endsWith(".class") && !entry.equals("module-info.class"))
+                            .map(entry -> entry.substring(0, entry.length() - ".class".length()).replace('/', '.'))
+                            .filter(entry -> !isExcluded(entry))
+                            .forEach(classes::add);
+                } catch (IOException e) {
+                    throw new IllegalStateException("Failed to read module entries for " + ref.descriptor().name(), e);
+                }
+            } else {
+                ref.descriptor().provides().forEach(p -> classes.addAll(p.providers()));
             }
         }
 

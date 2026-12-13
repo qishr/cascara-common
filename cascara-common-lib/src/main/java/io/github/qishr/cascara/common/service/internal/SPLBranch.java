@@ -125,26 +125,62 @@ public class SPLBranch implements SPL {
     protected SPLBranch() { }
 
     //
-    // Layer metadata, hierarchy, creation and deletion
+    // Trackable Lists
+    //
+
+    @Override
+    public TrackableList<String> getModules() {
+        return modules;
+    }
+
+    @Override
+    public TrackableList<ServiceMetadata> getDeclaredProviders() {
+        return declaredProviders;
+    }
+
+    @Override
+    public TrackableList<ServiceMetadata> getVisibleProviders() {
+        return visibleProviders;
+    }
+
+    //
+    // Hierarchy and Metadata
     //
 
     @Override
     public String getName() { return name; }
 
-    public TrackableList<String> getModules() {
-        return modules;
-    }
+    @Override
+    public boolean isPublic() { return isPublic; }
 
-    public TrackableList<ServiceMetadata> getDeclaredProviders() {
-        return declaredProviders;
-    }
-
-    public TrackableList<ServiceMetadata> getVisibleProviders() {
-        return visibleProviders;
+    @Override
+    public SPLBranch create(String name) {
+        return createInternal(name, true);
     }
 
     @Override
-    public boolean isPublic() { return isPublic; }
+    public SPLBranch createPrivate(String name) {
+        return createInternal(name, false);
+    }
+
+    @Override
+    public void remove(String name) {
+        SPLBranch layerToRemove = namedChildren.get(name);
+        if (layerToRemove == null) {
+            return;
+        }
+        removeInternal(layerToRemove);
+        SPLUtils.recomputeAllVisibleProviders(rootLayer);
+        ClassHierarchy.invalidate();
+    }
+
+    @Override
+    public void remove() {
+        if (this.parent == null) {
+            throw new ServiceException(ServiceMessage.CANNOT_REMOVE_ROOT);
+        }
+        this.parent.remove(name);
+    }
 
     @Override
     public SPL getParent() { return parent; }
@@ -197,6 +233,7 @@ public class SPLBranch implements SPL {
     /// Returns a list of all known service types.
     @Override
     public Set<Class<ServiceProvider>> findServiceTypes() {
+        ensureBooted();
         Set<Class<ServiceProvider>> found = new HashSet<>();
         found.addAll(getServiceTypes());
         for (SPLBranch layer : namedChildren.values()) {
@@ -207,6 +244,7 @@ public class SPLBranch implements SPL {
 
     @Override
     public Set<ServiceMetadata> findServices() {
+        ensureBooted();
         Set<ServiceMetadata> found = new HashSet<>();
         found.addAll(getServices());
         for (SPLBranch layer : namedChildren.values()) {
@@ -218,6 +256,7 @@ public class SPLBranch implements SPL {
     /// Retrieves metadata of the nearest known provider of the specified service type.
     @Override
     public ServiceMetadata findProvider(Class<? extends ServiceProvider> serviceType) {
+        ensureBooted();
         List<ServiceMetadata> all = internalFindAllProviders(serviceType, null, null);
         ServiceMetadata highestPriorityProvider = getHighestPriority(all);
         reportResolved(serviceType, null, highestPriorityProvider);
@@ -227,6 +266,7 @@ public class SPLBranch implements SPL {
     /// Retrieves metadata of the nearest known provider whose capabilities satisfy the given predicate.
     @Override
     public ServiceMetadata findProvider(Class<? extends ServiceProvider> serviceType, Predicate<ServiceMetadata> capabilityPredicate) {
+        ensureBooted();
         List<ServiceMetadata> all = internalFindAllProviders(serviceType, capabilityPredicate, null);
         ServiceMetadata highestPriorityProvider = getHighestPriority(all);
         reportResolved(serviceType, capabilityPredicate, highestPriorityProvider);
@@ -236,12 +276,14 @@ public class SPLBranch implements SPL {
     /// Retrieves metadata of all known providers of the specified service type.
     @Override
     public List<ServiceMetadata> findAllProviders(Class<? extends ServiceProvider> serviceType) {
+        ensureBooted();
         return internalFindAllProviders(serviceType, null, null);
     }
 
     /// Retrieves metadata of all known providers whose capabilities satisfy the given predicate.
     @Override
     public List<ServiceMetadata> findAllProviders(Class<? extends ServiceProvider> serviceType, Predicate<ServiceMetadata> capabilityPredicate) {
+        ensureBooted();
         return internalFindAllProviders(serviceType, capabilityPredicate, null);
     }
 
@@ -250,24 +292,30 @@ public class SPLBranch implements SPL {
     //
 
     @Override
-    public boolean hasProvider(String name) { return providersByFqcn.containsKey(name); }
+    public boolean hasProvider(String name) {
+        ensureBooted();
+        return providersByFqcn.containsKey(name);
+    }
 
     /// Retrieves metadata of the specified provider if it exists in this layer, otherwise `null` is returne.
     @Nullable
     @Override
     public ServiceMetadata getProvider(String providerName) {
+        ensureBooted();
         return providersByFqcn.get(providerName);
     }
 
     /// Retrieves metadata of providers in this layer.
     @Override
     public List<ServiceMetadata> getProviders() {
+        ensureBooted();
         return providersByFqcn.values().stream().toList();
     }
 
     /// Retrieves metadata of providers of the specified service type in this layer.
     @Override
     public List<ServiceMetadata> getProviders(Class<? extends ServiceProvider> serviceType) {
+        ensureBooted();
         List<ServiceMetadata> found = new ArrayList<>();
         if (providersByServiceType.get(serviceType) != null) {
             for (ServiceMetadata provider : orderedProviders) {
@@ -283,6 +331,7 @@ public class SPLBranch implements SPL {
     /// Retrieves metadata of providers in this layer whose capabilities satisfy the given predicate.
     @Override
     public List<ServiceMetadata> getProviders(Class<? extends ServiceProvider> serviceType, Predicate<ServiceMetadata> capabilityPredicate) {
+        ensureBooted();
         List<ServiceMetadata> found = new ArrayList<>();
         if (providersByServiceType.get(serviceType) != null) {
             for (ServiceMetadata provider : orderedProviders) {
@@ -304,6 +353,7 @@ public class SPLBranch implements SPL {
     @SuppressWarnings({ "unchecked", "null" })
     @NonNull
     public <T> T getOrCreateSingleton(ServiceMetadata meta, Supplier<T> factory) {
+        ensureBooted();
         // Fast-path read (no locking)
         String singletonClassName = meta.getTypeName();
         Object existing = singletonCache.get(singletonClassName);
@@ -328,6 +378,7 @@ public class SPLBranch implements SPL {
 
     public static void initializeSingleton(Object instance) {
         if (instance == null) return;
+        ensureBooted();
         Class<?> clazz = instance.getClass();
         for (Method method : clazz.getDeclaredMethods()) {
             if (method.isAnnotationPresent(SingletonInitializer.class)) {
@@ -369,44 +420,12 @@ public class SPLBranch implements SPL {
     }
 
     //
-    // Hierarchy
-    //
-
-    @Override
-    public SPLBranch create(String name) {
-        return createInternal(name, true);
-    }
-
-    @Override
-    public SPLBranch createPrivate(String name) {
-        return createInternal(name, false);
-    }
-
-    @Override
-    public void remove(String name) {
-        SPLBranch layerToRemove = namedChildren.get(name);
-        if (layerToRemove == null) {
-            return;
-        }
-        removeInternal(layerToRemove);
-        SPLUtils.recomputeAllVisibleProviders(rootLayer);
-        ClassHierarchy.invalidate();
-    }
-
-    @Override
-    public void remove() {
-        if (this.parent == null) {
-            throw new ServiceException(ServiceMessage.CANNOT_REMOVE_ROOT);
-        }
-        this.parent.remove(name);
-    }
-
-    //
     // Provider Registration in Specific Layer
     //
 
     @Override
     public void registerClass(Class<?> type) {
+        ensureBooted();
         if (type == null) {
             throw new UnexpectedNullValueException("type");
         }
@@ -422,6 +441,7 @@ public class SPLBranch implements SPL {
 
     @Override
     public void registerJar(Path jarPath) {
+        ensureBooted();
         String moduleName;
         JarManifest manifest;
         Set<String> classes;
@@ -528,6 +548,16 @@ public class SPLBranch implements SPL {
     //
     // Discovery
     //
+
+    private static void ensureBooted() {
+        while (!SPLRoot.hasBooted.get()) {
+            // System.out.println("Debug: Waiting for boot to finish");
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException ignore) {
+            }
+        }
+    }
 
     protected void registerProviders(DiscoveredModule dm, boolean isAutoRegistration) {
         Module module = dm.getName() == null
@@ -691,7 +721,7 @@ public class SPLBranch implements SPL {
             ServiceProvider instance = (ServiceProvider) SPLUtils.instantiate(providerClass);
             Path jarPath = modulePath != null ? modulePath.getPathForModule(providerClass.getModule().getName()) : null;
             registerProvider(instance, jarPath, false);
-            if (SPLRoot.isBooting) {
+            if (SPLRoot.isBooting.get()) {
                 rootLayer.bootProviders.add(providerFqcn);
             }
         }

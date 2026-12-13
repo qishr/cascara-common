@@ -43,6 +43,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
@@ -69,8 +70,8 @@ public class SPLRoot extends SPLBranch {
 
     private static SignaturePolicy signaturePolicy;
 
-    static boolean hasBooted = false;
-    static boolean isBooting = false;
+    static AtomicBoolean hasBooted = new AtomicBoolean();
+    static AtomicBoolean isBooting = new AtomicBoolean();
 
     final Set<String> bootProviders = new HashSet<>();
 
@@ -80,7 +81,7 @@ public class SPLRoot extends SPLBranch {
     private Set<ContentType> contentTypes;
 
     private SPLRoot() {
-        isBooting = true;
+        isBooting.set(true);
         rootLayer = this;
         name = "root";
         contentTypes = new HashSet<>();
@@ -89,9 +90,10 @@ public class SPLRoot extends SPLBranch {
         displayBootInfo();
         if (config.isDiscoveryEnabled()) {
             autoDiscover();
+        } else {
+            isBooting.set(false);
+            hasBooted.set(true);
         }
-        isBooting = false;
-        hasBooted = true;
     }
 
     /// Retrieves the root Service Provider Layer.
@@ -106,11 +108,11 @@ public class SPLRoot extends SPLBranch {
     }
 
     public static boolean hasBooted() {
-        return hasBooted;
+        return hasBooted.get();
     }
 
     public static boolean isBooting() {
-        return isBooting;
+        return isBooting.get();
     }
 
     public static SignaturePolicy getSignaturePolicy() {
@@ -130,7 +132,7 @@ public class SPLRoot extends SPLBranch {
 
     public void storeContentType(ContentType contentType) {
         contentTypes.add(contentType);
-        if (!isBooting && contentTypeStore != null) {
+        if (!isBooting.get() && contentTypeStore != null) {
             contentTypeStore.add(contentType);
         }
     }
@@ -150,16 +152,23 @@ public class SPLRoot extends SPLBranch {
     //
 
     private void autoDiscover() {
-        discoverClasses();
+        Thread.ofVirtual().name("SPL-Disco").start(() -> {
+            try {
+                discoverClasses();
+                isBooting.set(false);
+                hasBooted.set(true);
 
-        try {
-            contentTypeStore = SPL.load(ContentTypeResolver.class);
-            if (contentTypeStore != null) {
-                contentTypeStore.addAll(contentTypes);
+                contentTypeStore = SPL.load(ContentTypeResolver.class);
+                if (contentTypeStore != null) {
+                    contentTypeStore.addAll(contentTypes);
+                }
+            } catch (ServiceException e) {
+                // Ignore
+            } finally {
+                isBooting.set(false);
+                hasBooted.set(true);
             }
-        } catch (ServiceException e) {
-            // Ignore
-        }
+        });
     }
 
     private void discoverClasses() {
@@ -189,7 +198,7 @@ public class SPLRoot extends SPLBranch {
         }
 
         REPORTER.debug("Registering providers");
-        boolean verify = config.isVerifyEnabled();
+        boolean verify = config.isVerifyBootEnabled();
         for (DiscoveredModule dm : discovered) {
             Path jarPath = dm.getJarPath();
             if (jarPath != null) {

@@ -1,3 +1,8 @@
+io.github.qishr.cascara.common.type.cascara.ColorPrimitiveDescriptor
+io.github.qishr.cascara.common.type.cascara.DetailedMessageSerializer
+io.github.qishr.cascara.common.type.cascara.LocalizableMessageDescriptor
+io.github.qishr.cascara.common.type.cascara.SignatureExceptionSerializer
+
 io.github.qishr.cascara.common.type.lang.ByteArrayDescriptor
 io.github.qishr.cascara.common.type.lang.ByteArrayDescriptor
 io.github.qishr.cascara.common.type.lang.ByteReferenceArrayDescriptor

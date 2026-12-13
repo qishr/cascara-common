@@ -124,12 +124,9 @@ public class ColoredLogFormatter extends PlainLogFormatter {
                 sb.append("] ");
             }
 
+            appendThread(sb, diagnostic.getThread());
+
             appendSource(sb, diagnostic.getSource());
-            // if (config.includeSource()) {
-            //     sb.append("[");
-            //     sb.append(formatSource(diagnostic));
-            //     sb.append("] ");
-            // }
 
             if (config.includeProblemCodes() && diagnostic.getLevel().isProblem()) {
                 String msgCode = diagnostic.getMessage().getCode();
