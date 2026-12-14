@@ -135,27 +135,13 @@ public final class Classes {
             // Class<?> clazz = classForName(className);
             Class<?> clazz = classCache.get(className);
 
-            if (clazz != null) {
-                System.out.println(clazz + " = " + clazz.getModule().getName());
-            }
-
             if (clazz == null || !clazz.getModule().isNamed()) {
-                System.out.println("No module for " + className);
-                if ("io.github.qishr.cascara.common.type.lang.RuntimeVersionDescriptor".equals(moduleName)) {
-                    Thread.dumpStack();
-                }
+                // System.out.println("No module for " + className);
                 return null;
             }
 
             moduleName = clazz.getModule().getName();
             classToModule.put(className, moduleName);
-            System.out.println("clazz.getModule " + className + " = " + moduleName);
-
-            System.out.println("No module for " + className);
-            if ("io.github.qishr.cascara.common.type.lang.RuntimeVersionDescriptor".equals(moduleName)) {
-                Thread.dumpStack();
-            }
-            return null;
 
         }
         DiscoveredModule dm = allModules.get(moduleName);
@@ -239,6 +225,30 @@ public final class Classes {
         }
         allModules.remove(moduleName);
     }
+
+    public static Set<String> getAll() {
+        ensureAllClasses();
+        Set<String> result = new HashSet<>();
+        for (DiscoveredModule dm : allModules.values()) {
+            Set<String> classes = dm.getClasses();
+            if (classes != null) {
+                result.addAll(classes);
+            }
+        }
+        return result;
+    }
+
+    public static Path getJarPath(String className) {
+        ensureInitialClasses();
+        DiscoveredModule module = moduleForClass(className);
+        return module == null
+            ? null
+            : module.getJarPath();
+    }
+
+    //
+    // Private methods
+    //
 
     private static void discoverSystemClasses() {
         if (startedDiscoveringSystemClasses.compareAndSet(false, true)) {
@@ -406,30 +416,6 @@ public final class Classes {
         }
         discoveredInitialProviders = true;
     }
-
-    public static Set<String> getAll() {
-        ensureAllClasses();
-        Set<String> result = new HashSet<>();
-        for (DiscoveredModule dm : allModules.values()) {
-            Set<String> classes = dm.getClasses();
-            if (classes != null) {
-                result.addAll(classes);
-            }
-        }
-        return result;
-    }
-
-    public static Path getJarPath(String className) {
-        ensureInitialClasses();
-        DiscoveredModule module = moduleForClass(className);
-        return module == null
-            ? null
-            : module.getJarPath();
-    }
-
-    //
-    // Private methods
-    //
 
     private static Set<String> findModuleClasses(ModuleReference ref) {
         Set<String> classes = new LinkedHashSet<>();

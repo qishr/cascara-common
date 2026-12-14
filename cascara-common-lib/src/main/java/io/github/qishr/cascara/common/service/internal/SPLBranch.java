@@ -576,19 +576,23 @@ public class SPLBranch implements SPL {
             : moduleLayer.findModule(dm.getName()).orElse(null);
 
         Path jarPath = dm.getJarPath();
+
+
+
+        // if (dm.getProviders() == null) {
+        //     System.out.println("Debug: no providers in " + dm.getName());
+        //     return;
+        // }
+
+        // TODO: Swapping these breaks tests, so getProviders must not being doing what it should
         for (String className : dm.getClasses()) {
         // for (String className : dm.getProviders()) {
+
+
+
             if (!isRegistered(className)) {
                 try {
-
-
-
-                    Class<?> clazz = module == null
-                        ? Class.forName(className, false, ClassLoader.getSystemClassLoader())
-                        : Class.forName(module, className);
-
-                    // Class<?> clazz = Classes.classForName(className);
-
+                    Class<?> clazz = Classes.classForName(className);
 
                     // MUST verify class is a concrete ServiceProvider implementation
                     if (clazz != null
@@ -599,16 +603,11 @@ public class SPLBranch implements SPL {
                         @SuppressWarnings("unchecked")
                         Class<? extends ServiceProvider> providerClass = (Class<? extends ServiceProvider>) clazz;
 
-
-
-
                         ServiceProvider providerInstance = SPLUtils.instantiate(providerClass);
                         registerProvider(providerInstance, jarPath, true);
                     }
 
-
-
-                } catch (ClassNotFoundException | NoClassDefFoundError e) {
+                } catch (NoClassDefFoundError e) {
                     if (isAutoRegistration) {
                         REPORTER.trace("Class not found: " + className);
                     } else {
