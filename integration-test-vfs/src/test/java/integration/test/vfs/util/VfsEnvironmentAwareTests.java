@@ -10,9 +10,9 @@ import io.github.qishr.cascara.common.semver.SemVer;
 import io.github.qishr.cascara.common.util.Cascara;
 import io.github.qishr.cascara.test.common.junit.base.VfsTestBase;
 
-public class EnvironmentAwareTests extends VfsTestBase {
+public class VfsEnvironmentAwareTests extends VfsTestBase {
     static boolean isModularEnvironment() {
-        return EnvironmentAwareTests.class.getModule().isNamed();
+        return VfsEnvironmentAwareTests.class.getModule().isNamed();
     }
 
     /// This test runs in these environments:

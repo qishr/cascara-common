@@ -253,6 +253,7 @@ public class JarFile extends ZipFile {
     }
 
     public Set<String> getClassNames() {
+        // TODO: Cache this
         if (classNames == null) {
             discoverClasses();
         }

@@ -56,7 +56,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.annotation.NonNull;
-import io.github.qishr.cascara.common.util.internal.Profiling;
+import io.github.qishr.cascara.common.util.internal.Performance;
 
 @Experimental
 public class ClassHierarchy {
@@ -92,13 +92,13 @@ public class ClassHierarchy {
     }
 
     private static Map<String, Set<String>> scanHierarchy() {
-        Profiling.reportBegin("ClassHierarchy.scanHierarchy");
+        Performance.reportBegin("ClassHierarchy.scanHierarchy");
         Map<String, Set<String>> newMap = new ConcurrentHashMap<>();
         scanSystemPackages(newMap);
         scanClassPath(newMap);
         scanModulePath(newMap);
         HIERARCHY_REF.set(newMap);
-        Profiling.reportEnd("ClassHierarchy.scanHierarchy");
+        Performance.reportEnd("ClassHierarchy.scanHierarchy");
         return newMap;
     }
 

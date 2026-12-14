@@ -75,11 +75,11 @@ public class TypeConfig extends Config {
     @NonNull
     @ConfigSetting(delimiter = ",", operation = Op.ADD)
     private Set<String> ignore = Objects.requireNonNull(Set.of(
-        "org.mockito.", "jdk.", "sun.", "com.sun.", "net.bytebuddy.",
-        "worker.org.gradle.", "org.objenesis.", "org.opentest4j.",
-        "org.jcp.xml.dsig.internal.", "org.junit",
+        "org.mockito", "jdk", "sun", "com.sun", "net.bytebuddy",
+        "worker.org.gradle", "org.objenesis", "org.opentest4j",
+        "org.jcp.xml.dsig.internal", "org.junit",
         "com.apple", "apple.laf", "apple.security",
-        "java.awt.", "javax.swing.", "jfx.", "javafx."
+        "java.awt", "javax.swing", "jfx", "javafx"
     ));
 
     @NonNull

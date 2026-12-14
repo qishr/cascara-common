@@ -130,16 +130,19 @@ public class SPLBranch implements SPL {
 
     @Override
     public TrackableList<String> getModules() {
+        ensureBooted();
         return modules;
     }
 
     @Override
     public TrackableList<ServiceMetadata> getDeclaredProviders() {
+        ensureBooted();
         return declaredProviders;
     }
 
     @Override
     public TrackableList<ServiceMetadata> getVisibleProviders() {
+        ensureBooted();
         return visibleProviders;
     }
 
@@ -453,12 +456,11 @@ public class SPLBranch implements SPL {
             if (moduleName == null || moduleName.isEmpty()) {
                 throw new ServiceException(ServiceMessage.NON_MODULAR_JAR, jarPath);
             }
-            manifest = jar.getManifest();
-            classes = jar.getClassNames();
-
             if (verify) {
                 verifySignature(jar);
             }
+
+            manifest = jar.getManifest();
 
             SemVer moduleBuildCascaraVersion = new SemVer(manifest.getString("Cascara-Version", "0.0.0"));
             SemVer moduleMinCascaraVersion = new SemVer(manifest.getString("Min-Cascara-Version", moduleBuildCascaraVersion.toString()));
@@ -468,6 +470,7 @@ public class SPLBranch implements SPL {
 
             jarPaths.add(jarPath);
 
+            // TODO: Is this needed?
             modulePath = new ModulePath(jarPaths);
 
             // 1. Create a finder for modules in this layer
@@ -486,14 +489,18 @@ public class SPLBranch implements SPL {
             ClassLoader loader = ClassLoader.getSystemClassLoader();
             moduleLayer = parent.defineModulesWithManyLoaders(cf, loader);
 
-            DiscoveredModule dm = new DiscoveredModule(moduleName, classes, jarPath);
+            DiscoveredModule dm = Classes.register(moduleLayer, jar);
+
+            if (dm == null) {
+                return;
+            }
+
             registerProviders(dm, verify);
 
             addModuleToMap(moduleName);
             SPLUtils.recomputeAllVisibleProviders(rootLayer);
 
-            // TODO: These should use the same source
-            Classes.invalidate();
+            // TODO: This should be part of `Classes`
             ClassHierarchy.invalidate();
 
         } catch(IOException | SecurityException e) {
@@ -509,6 +516,7 @@ public class SPLBranch implements SPL {
         if (name == null) {
             throw new UnexpectedNullValueException("name");
         }
+        ensureBooted();
         // TODO: Ensure name is unique, thread safety
         SPLBranch layer = new SPLBranch();
         layer.parent = this;
@@ -533,6 +541,10 @@ public class SPLBranch implements SPL {
         List<String> modulesCopy = new ArrayList<>(modules);
         for (String moduleName : modulesCopy) {
             removeModuleFromMap(moduleName);
+
+            // TODO: Only do this when it's the last instance of a module
+            // in all service provider layers
+            Classes.unregisterModule(moduleName);
         }
     }
 
@@ -551,7 +563,6 @@ public class SPLBranch implements SPL {
 
     private static void ensureBooted() {
         while (!SPLRoot.hasBooted.get()) {
-            // System.out.println("Debug: Waiting for boot to finish");
             try {
                 Thread.sleep(100);
             } catch (InterruptedException ignore) {
@@ -566,11 +577,18 @@ public class SPLBranch implements SPL {
 
         Path jarPath = dm.getJarPath();
         for (String className : dm.getClasses()) {
+        // for (String className : dm.getProviders()) {
             if (!isRegistered(className)) {
                 try {
+
+
+
                     Class<?> clazz = module == null
                         ? Class.forName(className, false, ClassLoader.getSystemClassLoader())
                         : Class.forName(module, className);
+
+                    // Class<?> clazz = Classes.classForName(className);
+
 
                     // MUST verify class is a concrete ServiceProvider implementation
                     if (clazz != null
@@ -581,9 +599,15 @@ public class SPLBranch implements SPL {
                         @SuppressWarnings("unchecked")
                         Class<? extends ServiceProvider> providerClass = (Class<? extends ServiceProvider>) clazz;
 
+
+
+
                         ServiceProvider providerInstance = SPLUtils.instantiate(providerClass);
                         registerProvider(providerInstance, jarPath, true);
                     }
+
+
+
                 } catch (ClassNotFoundException | NoClassDefFoundError e) {
                     if (isAutoRegistration) {
                         REPORTER.trace("Class not found: " + className);

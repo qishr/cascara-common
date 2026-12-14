@@ -55,9 +55,11 @@ import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.exec.ipc.IpcClient;
 import io.github.qishr.cascara.common.exec.ipc.IpcConfig;
 import io.github.qishr.cascara.common.exec.ipc.IpcException;
-import io.github.qishr.cascara.common.lang.processor.Serializer;
+import io.github.qishr.cascara.common.lang.processor.AbstractSerializer;
+import io.github.qishr.cascara.common.type.cascara.DetailedMessageSerializer;
 import io.github.qishr.cascara.common.type.cascara.LocalizableMessageDescriptor;
 import io.github.qishr.cascara.common.type.lang.StackTraceElementSerializer;
+import io.github.qishr.cascara.common.type.lang.ThrowableSerializer;
 import io.github.qishr.cascara.common.type.time.InstantDescriptor;
 import io.github.qishr.cascara.common.type.time.ZonedDateTimeDescriptor;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
@@ -294,24 +296,29 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
         return null;
     }
 
-    private static void configureSerializer() {
+    private void configureSerializer() {
         try {
-            Serializer<?> serializer = IpcConfig.createSerializer();
+            serializer = IpcConfig.createSerializer();
             // Prevent the serializer from using SPL to find TypeDescriptor and
             // TypeSerializer providers to avoid infinite recursion:
             //     SPL -> GlobalReporter -> Serializer -> SPL
             serializer.setProviderFactoryEnabled(false);
+            serializer.setHeuristicMatchEnabled(false);
+
+            // TODO: if we do this, serializer access should be synchronized
+            if (serializer instanceof AbstractSerializer as) {
+                as.setAllowConcurrentUse(true);
+            }
 
             // Instead of letting the Serializer use SPL, give it the type
             // descriptors and type serializers it needs for Diagnostic serialization.
+            serializer.registerTypeDescriptor(new DetailedMessageSerializer());
             serializer.registerTypeDescriptor(new InstantDescriptor());
-            serializer.registerTypeDescriptor(new ZonedDateTimeDescriptor());
             serializer.registerTypeDescriptor(new LocalizableMessageDescriptor());
             serializer.registerTypeDescriptor(new StackTraceElementSerializer());
-
-            if (get().serializer == null) {
-                globalInstance.serializer = serializer;
-            }
+            // TODO: Re-enable this:
+            // serializer.registerTypeDescriptor(new ThrowableSerializer());
+            serializer.registerTypeDescriptor(new ZonedDateTimeDescriptor());
         } catch (IpcException ignored) {
             // Reporter will still function without a serializer, so ignore this exception.
             ipcUnavailable.set(true);

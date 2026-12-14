@@ -6,23 +6,17 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.qishr.cascara.common.service.internal.ModuleDiscoverer;
 import io.github.qishr.cascara.common.type.net.UriDescriptor;
+import io.github.qishr.cascara.common.util.Classes;
 import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
 
 public class DiscovererTests {
     @Test
     void test_discovererDiscoversUriDescriptor() {
-        Set<DiscoveredModule> discovered = ModuleDiscoverer.discoverModulesAndClasses();
+        Set<String> discovered = Classes.getInitialProviders();
         boolean found = false;
-        for (DiscoveredModule dm : discovered) {
-            // System.out.println(dm);
-            // if (dm.getName().contains("cascara") || dm.getName().isEmpty()) {
-            //     for (String c : dm.getClasses()) {
-            //         System.out.println("  " + c);
-            //     }
-            // }
-
+        for (String className : discovered) {
+            DiscoveredModule dm = Classes.moduleForClass(className);
             Set<String> classes = dm.getClasses();
             found |= classes.contains(UriDescriptor.class.getName());
         }

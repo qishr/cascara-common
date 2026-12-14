@@ -191,7 +191,10 @@ public abstract class AbstractClassFinder {
         if (moduleName == null) {
             DiscoveredModule mod = discoveredModules.get(DiscoveredModule.UNNAMED);
             if (mod == null) {
-                mod = new DiscoveredModule(DiscoveredModule.UNNAMED, discovered, jarPath);
+
+                mod = new DiscoveredModule(DiscoveredModule.UNNAMED, null, jarPath);
+                mod.getClasses().addAll(discovered);
+
                 discoveredModules.put(DiscoveredModule.UNNAMED, mod);
             } else {
                 mod.getClasses().addAll(discovered);
@@ -202,7 +205,10 @@ public abstract class AbstractClassFinder {
                 }
             }
         } else {
-            DiscoveredModule mod = new DiscoveredModule(moduleName, discovered, jarPath);
+
+            DiscoveredModule mod = new DiscoveredModule(moduleName, null, jarPath);
+            mod.getClasses().addAll(discovered);
+
             discoveredModules.put(moduleName, mod);
             for (String className : discovered) {
                 if (!isExcluded(className)) {

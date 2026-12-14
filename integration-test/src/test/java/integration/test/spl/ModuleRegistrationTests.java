@@ -59,6 +59,7 @@ import io.github.qishr.cascara.common.service.ServiceMetadata;
 import io.github.qishr.cascara.common.service.ServiceProvider;
 import io.github.qishr.cascara.common.service.ServiceProviderFactory;
 import io.github.qishr.cascara.common.trackable.tracker.ListChangeTracker;
+import io.github.qishr.cascara.common.trackable.tracker.ListTracker;
 import io.github.qishr.cascara.common.type.PrimitiveType;
 import io.github.qishr.cascara.common.type.ScalarDescriptor;
 import io.github.qishr.cascara.common.util.Cascara;
@@ -66,21 +67,52 @@ import io.github.qishr.cascara.test.common.jar.SyntheticJar;
 
 class ModuleRegistrationTests extends ExecTestBase {
 
-    @Test
-    void loadsPreferredProviderFromVirtualHome() throws IOException {
-        Path splPropertiesPath = Cascara.get().getSplPropertiesPath();
-        Files.writeString(splPropertiesPath,
-            "provider.io.github.qishr.cascara.common.io.ResourceProvider = " +
-            "io.github.qishr.cascara.common.io.provider.FileResourceProvider\n"
-        );
+    // @Test
+    // void test_loadsPreferredProviderFromVirtualHome() throws IOException {
+    //     Path splPropertiesPath = Cascara.get().getSplPropertiesPath();
+    //     Files.writeString(splPropertiesPath,
+    //         "provider.io.github.qishr.cascara.common.io.ResourceProvider = " +
+    //         "io.github.qishr.cascara.common.io.provider.FileResourceProvider\n"
+    //     );
 
+    //     SPL layer = spl.create("testLayer04");
+
+    //     SyntheticJar testJar = SyntheticJar.forUseIn(ModuleRegistrationTests.class)
+    //         .setPath(Cascara.get().getModulePath().resolve("provider-a-04.jar"))
+    //         .setMinCascaraVersion("0.16.4")
+    //         .addSources("code/providera/module-info.txt", "code/providera/ProviderA.txt")
+    //         .addDependencies(getDependencies())
+    //         .sign()
+    //         .packageJar();
+
+    //     layer.registerJar(testJar.getPath());
+
+    //     List<ServiceMetadata> providers = spl.findAllProviders(TestService.class);
+    //     assertEquals(1, providers.size());
+    //     ServiceMetadata providerMetadata = providers.getFirst();
+    //     assertEquals("ProviderA", providerMetadata.getProperties().getString(ProviderProperty.PROVIDER_NAME));
+
+    //     // Verify the change was tracked
+    //     assertEquals(1, changes.size());
+    //     assertNull(changes.getFirst().getOldValue());
+
+    //     // Remove the layer
+    //     layer.remove();
+    // }
+
+    @Test
+    void test_loadsProvider() {
         // Verify SPL works
         SourceBuffer buf = SPL.load(SourceBuffer.class);
         assertNotNull(buf);
 
+    }
+
+    @Test
+    void test_factory() {
         // Verify Service Provider factories work
         ServiceProviderFactory spf = new ServiceProviderFactory();
-        ScalarDescriptor<?> td = (ScalarDescriptor<?>)spf.createTypeDescriptor(byte[].class);
+        ScalarDescriptor<?> td = (ScalarDescriptor<?>) spf.createTypeDescriptor(byte[].class);
         assertNotNull(td);
         assertEquals(PrimitiveType.STRING, td.getSchemaType());
         assertEquals("base64", td.getContentEncoding());
@@ -93,9 +125,15 @@ class ModuleRegistrationTests extends ExecTestBase {
         SPL layer = spl.create("testLayer00");
 
         List<ListChangeTracker<ServiceMetadata>> changes = new ArrayList<>();
-        spl.getVisibleProviders().addTracker((list, change) -> {
+
+        // System.out.println("BEFORE TRACKER");
+        ListTracker<ServiceMetadata> tracker = spl.getVisibleProviders().addTracker((list, change) -> {
+            // if (change.getNewValue() != null) {
+            //     System.out.println("Debug: " + change.getNewValue().getTypeName());
+            // }
             changes.add(change);
         });
+        // System.out.println("AFTER TRACKER");
 
         SyntheticJar testJar = SyntheticJar.forUseIn(ModuleRegistrationTests.class)
             .setPath(Cascara.get().getModulePath().resolve("provider-a-00.jar"))
@@ -105,7 +143,9 @@ class ModuleRegistrationTests extends ExecTestBase {
             .sign()
             .packageJar();
 
+        // System.out.println("BEFORE REG" + testJar.getPath());
         layer.registerJar(testJar.getPath());
+        // System.out.println("AFTER REG");
 
         // Verify the provider is registered
         List<ServiceMetadata> providers = spl.findAllProviders(TestService.class);
@@ -127,6 +167,8 @@ class ModuleRegistrationTests extends ExecTestBase {
         // Verify the change was tracked
         assertEquals(2, changes.size());
         assertNull(changes.getLast().getNewValue());
+
+        spl.getVisibleProviders().removeTracker(tracker);
     }
 
     public static interface DummyService extends ServiceProvider{

@@ -58,6 +58,7 @@ import io.github.qishr.cascara.common.service.SPL;
 import io.github.qishr.cascara.common.service.ServiceException;
 import io.github.qishr.cascara.common.service.ServiceMessage;
 import io.github.qishr.cascara.common.util.Cascara;
+import io.github.qishr.cascara.common.util.Classes;
 import io.github.qishr.cascara.common.util.Config.Setting;
 import io.github.qishr.cascara.common.util.ContentType;
 import io.github.qishr.cascara.common.util.ContentTypeResolver;
@@ -152,7 +153,8 @@ public class SPLRoot extends SPLBranch {
     //
 
     private void autoDiscover() {
-        Thread.ofVirtual().name("SPL-Disco").start(() -> {
+        Thread worker = new Thread(() -> {
+        // Thread.ofVirtual().name("SPL-Disco").start(() -> {
             try {
                 discoverClasses();
                 isBooting.set(false);
@@ -169,6 +171,9 @@ public class SPLRoot extends SPLBranch {
                 hasBooted.set(true);
             }
         });
+        worker.setName("SPL-Disco");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     private void discoverClasses() {
@@ -176,21 +181,27 @@ public class SPLRoot extends SPLBranch {
 
         long start = System.currentTimeMillis();
 
-        Set<DiscoveredModule> discovered = ModuleDiscoverer.discoverModulesAndClasses();
+        Set<String> discoveredClasses = Classes.getInitialProviders();
+        Set<String> discoveredModules = new HashSet<>();
 
-        Set<String> modules = new HashSet<>();
-        for (DiscoveredModule dm : discovered) {
-            if (dm.getName() != null) {
-                modules.add(dm.getName());
+        Set<DiscoveredModule> discovered = new HashSet<>();
+
+        int classCount = 0;
+        for (String className : discoveredClasses) {
+            DiscoveredModule dm = Classes.moduleForClass(className);
+            if (dm == null) {
+                System.out.println("Debug: no module for class " + className);
+                continue;
             }
+            if (dm.getName() != null) {
+                discovered.add(dm);
+                discoveredModules.add(dm.getName());
+            }
+            classCount++;
         }
 
         long finish = System.currentTimeMillis();
         long timeElapsed = finish - start;
-        int classCount = 0;
-        for (DiscoveredModule dm : discovered) {
-            classCount += dm.getClasses().size();
-        }
         REPORTER.debug("Discovered %d classes in %d ms", classCount, (int)timeElapsed);
 
         if (classCount == 0) {
@@ -224,7 +235,10 @@ public class SPLRoot extends SPLBranch {
             registerProviders(dm, true);
         }
 
-        this.modules.addAll(modules);
+        this.modules.addAll(discoveredModules);
+
+        SPLUtils.recomputeAllVisibleProviders(this);
+
     }
 
     private void collectLayers(SPLBranch layer, Set<SPLBranch> collected) {

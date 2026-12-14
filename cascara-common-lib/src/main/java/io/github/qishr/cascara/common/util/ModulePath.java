@@ -48,6 +48,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -55,7 +56,7 @@ import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.text.StringUtils;
 import io.github.qishr.cascara.common.util.internal.AbstractClassFinder;
-import io.github.qishr.cascara.common.util.internal.Profiling;
+import io.github.qishr.cascara.common.util.internal.Performance;
 
 public final class ModulePath extends AbstractClassFinder {
     private static final String PATHS = System.getProperty("jdk.module.path");
@@ -225,7 +226,7 @@ public final class ModulePath extends AbstractClassFinder {
     }
 
     private void loadModulePath(Set<Path> modulePaths) {
-        Profiling.reportBegin("ModulePath.loadModulePath");
+        Performance.reportBegin("ModulePath.loadModulePath");
 
         classToModule = new HashMap<>();
 
@@ -253,29 +254,74 @@ public final class ModulePath extends AbstractClassFinder {
                 }
             }
         }
-        Profiling.reportEnd("ModulePath.loadModulePath");
+        Performance.reportEnd("ModulePath.loadModulePath");
     }
 
     public static class DiscoveredModule {
         public static final String UNNAMED = "UNNAMED";
 
+        private final Module module;
         private final String name;
-        private final Set<String> classes;
+        private final Set<String> classes = new ConcurrentSkipListSet<>();
+        private Set<String> providers;
         private final Path jarPath;
 
-        public DiscoveredModule(String name, Set<String> classes, Path jarPath) {
+        private boolean isFromClasspath;
+        private boolean presentAtBoot;
+
+        // public DiscoveredModule(String name, Set<String> classes, Set<String> providers, Path jarPath) {
+        public DiscoveredModule(String name, Module module, Path jarPath) {
             this.name = name;
-            this.classes = classes;
+            this.module = module;
+            // this.classes = classes;
+            // this.providers = providers;
             this.jarPath = jarPath;
+        }
+
+        public Module getModule() {
+            return module;
         }
 
         public String getName() {
             return name;
+            // return module == null
+            //     ? null
+            //     : module.getName();
         }
 
         public Set<String> getClasses() {
             return classes;
         }
+
+
+
+
+        public Set<String> getProviders() {
+            return providers;
+        }
+
+        public void setProviders() {
+            providers = new ConcurrentSkipListSet<>();
+        }
+
+        public boolean isFromClasspath() {
+            return isFromClasspath;
+        }
+
+        public void setFromClasspath(boolean v) {
+            isFromClasspath = v;
+        }
+
+        public boolean presentAtBoot() {
+            return presentAtBoot;
+        }
+
+        public void setPresentAtBoot(boolean v) {
+            presentAtBoot = v;
+        }
+
+
+
 
         public Path getJarPath() {
             return jarPath;
@@ -285,13 +331,13 @@ public final class ModulePath extends AbstractClassFinder {
         public int hashCode() {
             return Objects.hash(name);
         }
-
+        // TODO: use module version too
         @Override
         public boolean equals(Object obj) {
             if (!(obj instanceof DiscoveredModule other)) {
                 return false;
             }
-            return name.equals(other.name);
+            return module.getName().equals(other.name);
         }
 
         @Override

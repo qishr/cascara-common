@@ -37,7 +37,7 @@ package io.github.qishr.cascara.common.trackable;
 import io.github.qishr.cascara.common.trackable.tracker.ValueTracker;
 
 public interface TrackableValue<T> extends Trackable {
-    void addTracker(ValueTracker<T> listener);
+    ValueTracker<T> addTracker(ValueTracker<T> listener);
     void removeTracker(ValueTracker<T> listener);
     T getValue();
 }

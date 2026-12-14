@@ -167,9 +167,11 @@ public class TrackableProperty<T> extends Property<T> implements TrackableValue<
     }
 
     @Override
-    public void addTracker(ValueTracker<T> tracker) {
-        if (trackers.contains(tracker)) return;
-        trackers.add(tracker);
+    public ValueTracker<T> addTracker(ValueTracker<T> tracker) {
+        if (!trackers.contains(tracker)) {
+            trackers.add(tracker);
+        }
+        return tracker;
     }
 
     @Override

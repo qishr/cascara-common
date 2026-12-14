@@ -49,7 +49,7 @@ import java.util.stream.Stream;
 import io.github.qishr.cascara.common.text.StringUtils;
 import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
 import io.github.qishr.cascara.common.util.internal.AbstractClassFinder;
-import io.github.qishr.cascara.common.util.internal.Profiling;
+import io.github.qishr.cascara.common.util.internal.Performance;
 
 public final class ClassPath extends AbstractClassFinder {
     private static final String PATHS = System.getProperty("java.class.path");
@@ -133,7 +133,7 @@ public final class ClassPath extends AbstractClassFinder {
     //
 
     private void loadClassPath(Set<Path> classPaths) {
-        Profiling.reportBegin("ClassPath.loadClassPath");
+        Performance.reportBegin("ClassPath.loadClassPath");
 
         classToModule = new HashMap<>();
 
@@ -156,7 +156,7 @@ public final class ClassPath extends AbstractClassFinder {
             }
         }
 
-        Profiling.reportEnd("ClassPath.loadClassPath");
+        Performance.reportEnd("ClassPath.loadClassPath");
     }
 
     protected String scanDirectoryUrl(Path directory, URL[] urls, String moduleName) {

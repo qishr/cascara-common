@@ -14,10 +14,10 @@ import io.github.qishr.cascara.common.util.ModulePath;
 import io.github.qishr.cascara.test.common.jar.SyntheticJar;
 import io.github.qishr.cascara.test.common.junit.base.VfsTestBase;
 
-public class ModulePathTests extends VfsTestBase {
+public class VfsModulePathTests extends VfsTestBase {
 
     private static boolean isJpmsEnvironment() {
-        String moduleName = ModulePathTests.class.getModule().getName();
+        String moduleName = VfsModulePathTests.class.getModule().getName();
         return moduleName != null && !moduleName.isEmpty();
     }
 

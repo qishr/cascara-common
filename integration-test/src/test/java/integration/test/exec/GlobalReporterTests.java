@@ -15,6 +15,7 @@ import io.github.qishr.cascara.common.diagnostic.report.GlobalReporter;
 import io.github.qishr.cascara.common.exec.IsolatedExecutor;
 import io.github.qishr.cascara.common.exec.IsolatedExecutor.Response;
 import io.github.qishr.cascara.common.exec.JvmConfig;
+import io.github.qishr.cascara.common.service.SPL;
 import io.github.qishr.cascara.test.common.junit.extension.AssertReportedExtension;
 
 // ./gradlew :spl-test:build -x javadoc :integration-test:test --tests "*GlobalReporterTests*"
@@ -35,6 +36,7 @@ public class GlobalReporterTests extends ExecTestBase {
             .setModuleName(GlobalReporterTestTask.class.getModule().getName())
             .setModulePath(getJvmModulePath())
             .setTimeout(Duration.ofSeconds(60))
+            .setSystemProperty(SP_CASCARA_REPORT_LEVEL_ + SPL.class.getName(), "debug")
             .setDebug(PROCESS_DEBUG_ENABLED);
 
         IsolatedExecutor exec = IsolatedExecutor.forTask(GlobalReporterTestTask.class, ReporterTestOutput.class);

@@ -1237,9 +1237,6 @@ public abstract class AbstractSerializer<
             }
         }
 
-        // TODO: Remove this
-        Thread.dumpStack();
-
         // 3. PRIORITIZE EXACT MATCH: Use service provider layer for the exact class first
         TypeDescriptor<?> descriptor = providerFactory.createExactTypeDescriptor(jvmType);
         if (descriptor != null) {
