@@ -93,6 +93,7 @@ import io.github.qishr.cascara.common.type.TypeConfig;
 import io.github.qishr.cascara.common.type.TypeDescriptor;
 import io.github.qishr.cascara.common.type.TypeReference;
 import io.github.qishr.cascara.common.type.TypeSerializer;
+import io.github.qishr.cascara.common.util.Classes;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 
 public abstract class AbstractSerializer<
@@ -885,7 +886,7 @@ public abstract class AbstractSerializer<
         String typeName = text.substring(0, hash);
         String valueString = text.substring(hash + 1);
         try {
-            Class<?> rawClass = Class.forName(typeName);
+            Class<?> rawClass = Classes.classForName(typeName);
             if (rawClass.isEnum()) {
                 Class<Enum> enumClass = (Class<Enum>) rawClass;
                 try {

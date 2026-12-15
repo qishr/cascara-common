@@ -56,6 +56,7 @@ import io.github.qishr.cascara.common.lang.diagnostic.LangMessage;
 import io.github.qishr.cascara.common.lang.diagnostic.SerializerException;
 import io.github.qishr.cascara.common.type.TypeConfig;
 import io.github.qishr.cascara.common.util.ClassHierarchy;
+import io.github.qishr.cascara.common.util.Classes;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 
 public class TypeResolver {
@@ -137,7 +138,7 @@ public class TypeResolver {
                     // TODO: loadClassSafely in ClassHierarchy could be adapted to work better here
                     Class<?> concreteClass = null;
                     try {
-                        concreteClass = Class.forName(concreteName);
+                        concreteClass = Classes.classForName(concreteName);
                     } catch (ClassNotFoundException ignored) {
                     }
 
@@ -274,7 +275,7 @@ public class TypeResolver {
                 for (String fqcn : subclassNames) {
                     Class<?> candidate;
                     try {
-                        candidate = Class.forName(fqcn);
+                        candidate = Classes.classForName(fqcn);
                         subclasses.add(candidate);
                     } catch (ClassNotFoundException ignored) {}
                 }

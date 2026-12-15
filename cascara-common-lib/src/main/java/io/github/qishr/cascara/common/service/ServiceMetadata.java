@@ -40,6 +40,7 @@ import java.util.Objects;
 import io.github.qishr.cascara.common.property.Properties;
 import io.github.qishr.cascara.common.property.Properties.PropertyName;
 import io.github.qishr.cascara.common.service.SPL.ProviderProperty;
+import io.github.qishr.cascara.common.util.Classes;
 import io.github.qishr.cascara.common.util.ContentType;
 
 public class ServiceMetadata {
@@ -60,7 +61,7 @@ public class ServiceMetadata {
         this.priority = priority;
         String capTypeString = properties.getString(ProviderProperty.JVM_TYPE);
         try {
-            capabilityType = capTypeString == null ? null : Class.forName(capTypeString);
+            capabilityType = capTypeString == null ? null : Classes.classForName(capTypeString);
         } catch (Exception e) {
         }
     }

@@ -69,6 +69,7 @@ import io.github.qishr.cascara.common.exec.ExecutionMessage;
 import io.github.qishr.cascara.common.lang.diagnostic.SerializerException;
 import io.github.qishr.cascara.common.lang.processor.Serializer;
 import io.github.qishr.cascara.common.util.Cascara;
+import io.github.qishr.cascara.common.util.Classes;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 
 public class IpcServer implements AutoCloseable {
@@ -150,7 +151,7 @@ public class IpcServer implements AutoCloseable {
         return classCache.computeIfAbsent(fqcn, name -> {
             Class<?> resolved;
             try {
-                resolved = Class.forName(name);
+                resolved = Classes.classForName(name);
                 return resolved;
             } catch (ClassNotFoundException ignored) {
                 return null;

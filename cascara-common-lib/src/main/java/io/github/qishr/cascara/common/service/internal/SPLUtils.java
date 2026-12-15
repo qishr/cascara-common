@@ -45,6 +45,7 @@ import io.github.qishr.cascara.common.service.ServiceException;
 import io.github.qishr.cascara.common.service.ServiceMetadata;
 import io.github.qishr.cascara.common.service.ServiceProvider;
 import io.github.qishr.cascara.common.trackable.TrackableList;
+import io.github.qishr.cascara.common.util.Classes;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 
 public class SPLUtils {
@@ -78,7 +79,7 @@ public class SPLUtils {
                 throw new ServiceException(ServiceMessage.NO_PROVIDER_REGISTERED, serviceType.getSimpleName());
             }
             try {
-                providerClass = (Class<T>) Class.forName(defaultProviderFqcn);
+                providerClass = (Class<T>) Classes.classForName(defaultProviderFqcn);
             } catch (Exception e) {
                 throw new ServiceException(e, ServiceMessage.NOT_A_SERVICE_PROVIDER, defaultProviderFqcn);
             }

@@ -59,9 +59,9 @@ import io.github.qishr.cascara.common.lang.processor.AbstractSerializer;
 import io.github.qishr.cascara.common.type.cascara.DetailedMessageSerializer;
 import io.github.qishr.cascara.common.type.cascara.LocalizableMessageDescriptor;
 import io.github.qishr.cascara.common.type.lang.StackTraceElementSerializer;
-import io.github.qishr.cascara.common.type.lang.ThrowableSerializer;
 import io.github.qishr.cascara.common.type.time.InstantDescriptor;
 import io.github.qishr.cascara.common.type.time.ZonedDateTimeDescriptor;
+import io.github.qishr.cascara.common.util.Classes;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 
 public class GlobalReporter extends ClassReporter implements DiagnosticReporter {
@@ -285,7 +285,7 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
     private Logger loadLogger(String fqcn) {
         try {
             @SuppressWarnings("unchecked")
-            Class<Logger> loggerClass = (Class<Logger>) Class.forName(fqcn);
+            Class<Logger> loggerClass = (Class<Logger>) Classes.classForName(fqcn);
             Logger logger = ReflectionUtils.createInstance(loggerClass);
             return logger;
         } catch (ClassNotFoundException e) {

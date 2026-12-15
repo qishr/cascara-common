@@ -57,9 +57,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.annotation.NonNull;
-import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
-import io.github.qishr.cascara.common.diagnostic.format.PlainLogFormatter;
 import io.github.qishr.cascara.common.exception.UnexpectedNullValueException;
+import io.github.qishr.cascara.common.i18n.exception.LocalizableClassNotFoundException;
 import io.github.qishr.cascara.common.service.ServiceProvider;
 import io.github.qishr.cascara.common.service.SplConfig;
 import io.github.qishr.cascara.common.type.TypeConfig;
@@ -68,22 +67,22 @@ import io.github.qishr.cascara.common.util.internal.Performance;
 
 @Experimental
 public final class Classes {
-    private static final int THREAD_SLEEP = 200;
+    private static final int THREAD_SLEEP = 100;
     private static final Set<String> EXCLUDED = TypeConfig.get().getIgnore();
-    private static ClassPath classPath;
-    private static Instant timestamp = Instant.now();
+
+    private static final Map<String,DiscoveredModule> allModules = new ConcurrentHashMap<>();
+    private static final Map<String,Class<?>> classCache = new ConcurrentHashMap<>();
+    private static final Map<String,String> classToModule = new ConcurrentHashMap<>();
+
+    private static final AtomicBoolean startedDiscoveringSystemClasses = new AtomicBoolean();
+    private static final AtomicBoolean finishedDiscoveringSystemClasses = new AtomicBoolean();
 
     private static boolean discoveredInitialModuleClasses;
     private static boolean discoveredInitialClasspathClasses;
     private static boolean discoveredInitialProviders;
 
-    private static Map<String,DiscoveredModule> allModules;
-    private static Map<String,Class<?>> classCache = new ConcurrentHashMap<>();
-    private static Map<String,String> classToModule = new ConcurrentHashMap<>();
-
-    private static AtomicBoolean startedDiscoveringSystemClasses = new AtomicBoolean();
-    private static AtomicBoolean finishedDiscoveringSystemClasses = new AtomicBoolean();
-
+    private static ClassPath classPath;
+    private static Instant timestamp = Instant.now();
 
     private Classes (){}
 
@@ -93,27 +92,19 @@ public final class Classes {
         return timestamp;
     }
 
-    //
-    //
-    //
-
     public static DiscoveredModule moduleForClass(String className) {
         ensureAllClasses();
 
         String moduleName = classToModule.get(className);
         if (moduleName == null) {
-            // TODO
-            // Class<?> clazz = classForName(className);
             Class<?> clazz = classCache.get(className);
 
             if (clazz == null || !clazz.getModule().isNamed()) {
-                // System.out.println("No module for " + className);
                 return null;
             }
 
             moduleName = clazz.getModule().getName();
             classToModule.put(className, moduleName);
-
         }
         DiscoveredModule dm = allModules.get(moduleName);
         if (dm == null) {
@@ -123,8 +114,8 @@ public final class Classes {
         return dm;
     }
 
-    // TODO: Replace all Class.forName calls with this
-    public static Class<?> classForName(String className) {
+    @NonNull
+    public static Class<?> classForName(String className) throws ClassNotFoundException {
         ensureAllClasses();
         Class<?> clazz = classCache.get(className);
         if (clazz == null) {
@@ -141,14 +132,22 @@ public final class Classes {
                 }
             }
         }
+        if (clazz == null) {
+            throw new LocalizableClassNotFoundException(null, className);
+        }
         return clazz;
     }
 
     public static Set<String> getInitialProviders() {
+
+
+        // TODO: Thread safety
         if (!discoveredInitialProviders) {
             ensureInitialClasses();
             discoverProviders(allModules.values());
         }
+
+
         Set<String> result = new HashSet<>();
         for (DiscoveredModule dm : allModules.values()) {
             if (dm.presentAtBoot()) {
@@ -167,19 +166,13 @@ public final class Classes {
         Path[] jarPathsArray = new Path[]{ jar.getPath() };
         ModuleFinder finder = ModuleFinder.of(jarPathsArray);
 
-        // System.out.println("Debug: Jar path = " + jar.getPath());
-        // System.out.println("Debug: Jar absolute path = " + jar.getPath().toAbsolutePath());
-
         ModuleReference mr = finder.findAll().stream().findFirst().orElse(null);
         if (mr == null) {
-            // System.out.println("Debug: no ref ");
             return null;
         }
 
         String moduleName = mr.descriptor().name();
         Set<String> classes = findModuleClasses(mr);
-        // System.out.println("Debug: moduleNam = " + moduleName);
-        // System.out.println("Debug: classes = " + classes.size());
 
         Module module = moduleLayer.findModule(moduleName).orElse(null);
 
@@ -241,10 +234,6 @@ public final class Classes {
     }
 
     private static void ensureInitialClasses() {
-        if (allModules == null) {
-            allModules = new ConcurrentHashMap<>();
-        }
-
         if (!discoveredInitialModuleClasses) {
             discoverInitialModuleClasses();
         }
@@ -310,18 +299,12 @@ public final class Classes {
 
     private static void discoverInitialClasspathClasses() {
         // TODO: This could be more efficient
-        // We will need to have the module name and preferable the full DiscoveredModule
-        // and set dm.setFromClasspath
 
         classPath = new ClassPath();
 
         Set<String> cpClasses = classPath.getClasses();
         for (String className : cpClasses) {
             String moduleName = classPath.getModuleForClass(className);
-
-
-            // System.out.println("  m: " + moduleName + " c: " + className);
-
             if (moduleName != null) {
                 DiscoveredModule dm = allModules.get(moduleName);
                 if (dm == null) {
@@ -329,12 +312,9 @@ public final class Classes {
                     Set<String> classes = new HashSet<>();
                     classes.add(className);
                     dm = new DiscoveredModule(moduleName, null, jarPath);
-                    // dm.getClasses().addAll(cpClasses);
                     dm.setFromClasspath(true);
                     dm.setPresentAtBoot(true);
                     allModules.put(moduleName, dm);
-                // } else {
-                //     dm.getClasses().add(className);
                 }
                 dm.getClasses().add(className);
                 if (moduleName != null) {
@@ -377,65 +357,8 @@ public final class Classes {
         discoveredInitialModuleClasses = true;
     }
 
-    private static Class<?> loadClass(Module module, String className) {
-        try {
-            Class<?> clazz = module == null
-                ? Class.forName(className, false, ClassLoader.getSystemClassLoader())
-                : Class.forName(module, className);
-            return clazz;
-        // } catch (ClassNotFoundException | NoClassDefFoundError e) {
-        //     loadFailed(e, "  Class not found", module, className);
-        //     return null;
-        } catch (ClassNotFoundException e) {
-            loadFailed(e, "  Class not found", module, className);
-            return null;
-        } catch (NoClassDefFoundError e) {
-            loadFailed(e, "  No class def found", module, className);
-            return null;
-        } catch (Exception e) {
-            loadFailed(e, "  Error", module, className);
-            return null;
-        }
-    }
-
-    private static void loadFailed(Throwable cause, String message, Module module, String className) {
-        // TODO
-        StringBuilder sb = new StringBuilder()
-            .append(message)
-            .append(": loadClass failed for \"")
-            .append(className)
-            .append("\"");
-
-        if (module != null) {
-            sb.append(" in module ");
-            sb.append(module.getName());
-        }
-
-        sb.append(": ");
-        sb.append(cause.getClass().getName());
-
-        // if (true) {
-        //     sb.append(": \n");
-        //     sb.append(cause.getClass().getName());
-        //     sb.append(": ");
-        //     sb.append(cause.getMessage());
-        //     sb.append("\n");
-
-        //     sb.append(new PlainLogFormatter().formatStackTrace(
-        //         Level.ERROR, cause.getStackTrace(), null
-        //     ));
-        // }
-
-        sb.append("\n");
-
-        System.err.println(sb);
-    }
-
-    private static void discoverProviders(Collection<DiscoveredModule> modules) { //, boolean initialProvidersOnly) {
+    private static void discoverProviders(Collection<DiscoveredModule> modules) {
         for (DiscoveredModule dm : modules) {
-
-            // System.out.println("Discovering providers in " + dm.getName());
-
             if (SplConfig.get().isScanClassesEnabled()) {
                 for (String className : dm.getClasses()) {
                     if (isJrePackage(className) || isExcluded(className)) {
@@ -461,8 +384,6 @@ public final class Classes {
                             dm.getProviders().add(className);
 
                             classCache.put(className, clazz);
-
-                            // System.out.println("  Provider " + className);
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
@@ -478,6 +399,21 @@ public final class Classes {
         discoveredInitialProviders = true;
     }
 
+    private static Class<?> loadClass(Module module, String className) {
+        try {
+            Class<?> clazz = module == null
+                ? Class.forName(className, false, ClassLoader.getSystemClassLoader())
+                : Class.forName(module, className);
+            return clazz;
+        } catch (ClassNotFoundException e) {
+            return null;
+        } catch (NoClassDefFoundError e) {
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     private static Set<String> findModuleClasses(ModuleReference ref) {
         Set<String> classes = new LinkedHashSet<>();
 
@@ -490,34 +426,16 @@ public final class Classes {
                         .filter(entry -> !isExcluded(entry))
                         .forEach(classes::add);
             } catch (IOException e) {
-                // throw new IllegalStateException("Failed to read module entries for " + moduleName, e);
-                // System.out.println("Failed to read module entries for " + moduleName);
-                // System.out.println("Debug ref location = " + ref.location().orElse(null));
-                // System.out.println("Debug ref NameAndVersion = " + ref.descriptor().toNameAndVersion());
-
                 ref.location().ifPresent(uri -> {
                     try {
                         Path path = Path.of(uri);
                         if (Files.isRegularFile(path) && path.toString().endsWith(".jar")) {
-
-                            System.out.println("Using JAR: " + path);
-
                             try (JarFile jar = JarFile.open(path)) {
                                 jar.getClassNames().stream().
                                         filter(className -> !isExcluded(className))
                                         .forEach(classes::add);
-
-                                // jar.stream()
-                                //         .map(JarEntry::getName)
-                                //         .filter(name -> name.endsWith(".class") && !name.equals("module-info.class"))
-                                //         .map(name -> name.substring(0, name.length() - ".class".length()).replace('/', '.'))
-                                //         .filter(className -> !isExcluded(className))
-                                //         .forEach(classes::add);
                             }
                         } else if (Files.isDirectory(path)) {
-
-                            System.out.println("Scanning files: " + path);
-
                             try (var stream = Files.walk(path)) {
                                 stream.filter(Files::isRegularFile)
                                         .map(p -> path.relativize(p).toString().replace(File.separatorChar, '/'))
@@ -528,7 +446,7 @@ public final class Classes {
                             }
                         }
                     } catch (IOException ignored) {
-                        // If location isn't readable either, leave classes as-is or handle separately
+                        // If location isn't readable either, leave classes as-is
                     }
                 });
             }
@@ -666,10 +584,6 @@ public final class Classes {
                                 candidate = Classes.classForName(className);
                             } catch (Throwable t) {
                                 error(t, className);
-                                continue;
-                            }
-
-                            if (candidate == null) {
                                 continue;
                             }
 

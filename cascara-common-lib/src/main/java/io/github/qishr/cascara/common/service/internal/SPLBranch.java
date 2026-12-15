@@ -445,14 +445,11 @@ public class SPLBranch implements SPL {
     @Override
     public void registerJar(Path jarPath) {
         ensureBooted();
-        String moduleName;
-        JarManifest manifest;
-        Set<String> classes;
 
         boolean verify = config.isVerifyEnabled();
 
         try (JarFile jar = JarFile.open(jarPath, verify)) {
-            moduleName = jar.getModuleName();
+            String moduleName = jar.getModuleName();
             if (moduleName == null || moduleName.isEmpty()) {
                 throw new ServiceException(ServiceMessage.NON_MODULAR_JAR, jarPath);
             }
@@ -460,7 +457,7 @@ public class SPLBranch implements SPL {
                 verifySignature(jar);
             }
 
-            manifest = jar.getManifest();
+            JarManifest manifest = jar.getManifest();
 
             SemVer moduleBuildCascaraVersion = new SemVer(manifest.getString("Cascara-Version", "0.0.0"));
             SemVer moduleMinCascaraVersion = new SemVer(manifest.getString("Min-Cascara-Version", moduleBuildCascaraVersion.toString()));

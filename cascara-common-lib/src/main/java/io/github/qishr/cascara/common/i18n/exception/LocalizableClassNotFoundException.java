@@ -45,7 +45,7 @@ public class LocalizableClassNotFoundException extends ClassNotFoundException im
     private final Object[] details;
 
     public LocalizableClassNotFoundException(Throwable cause, String className) {
-        super(cause.getMessage());
+        super(cause == null ? className : cause.getMessage());
         localizableMessage = GenericMessage.CLASS_NOT_FOUND;
         this.details = new Object[]{ className };
     }

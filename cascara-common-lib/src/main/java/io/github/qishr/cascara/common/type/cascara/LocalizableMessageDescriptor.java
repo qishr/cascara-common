@@ -42,6 +42,7 @@ import io.github.qishr.cascara.common.exception.UnimplementedMethodException;
 import io.github.qishr.cascara.common.i18n.LocalizableMessage;
 import io.github.qishr.cascara.common.type.AbstractScalarDescriptor;
 import io.github.qishr.cascara.common.type.PrimitiveType;
+import io.github.qishr.cascara.common.util.Classes;
 
 public class LocalizableMessageDescriptor extends AbstractScalarDescriptor<LocalizableMessage> {
 
@@ -63,7 +64,7 @@ public class LocalizableMessageDescriptor extends AbstractScalarDescriptor<Local
 
         Class<?> msgClass;
         try {
-            msgClass = Class.forName(className);
+            msgClass = Classes.classForName(className);
         } catch (ClassNotFoundException e) {
             return null;
         }
