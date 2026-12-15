@@ -134,7 +134,7 @@ public final class GenericAstSequence extends GenericAstNode implements Sequence
     //
 
     @Override
-    public List<AstNode> getElements() {
+    public List<AstNode> asList() {
         return elements;
     }
 

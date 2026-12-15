@@ -48,7 +48,7 @@ public interface SequenceAstNode<T extends AstNode> extends AstNode, Iterable<T>
     T get(int index);
     T getFirst();
     T getLast();
-    List<T> getElements();
+    List<T> asList();
     Iterator<T> iterator();
 
     //

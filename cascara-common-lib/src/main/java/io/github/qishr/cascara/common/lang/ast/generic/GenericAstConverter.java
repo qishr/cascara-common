@@ -69,7 +69,7 @@ public class GenericAstConverter implements AstConverter<GenericAstNode> {
             return yamlMap;
         } else if (ast instanceof SequenceAstNode astSeq) {
             GenericAstSequence yamlSeq = new GenericAstSequence();
-            for (Object element : astSeq.getElements()) {
+            for (Object element : astSeq.asList()) {
                 if (element instanceof AstNode astElement) {
                     yamlSeq.add(fromAst(astElement));
                 }
