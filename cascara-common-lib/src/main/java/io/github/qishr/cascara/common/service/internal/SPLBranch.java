@@ -571,41 +571,22 @@ public class SPLBranch implements SPL {
     }
 
     protected void registerProviders(DiscoveredModule dm, boolean isAutoRegistration) {
-        Module module = dm.getName() == null
-            ? null
-            : moduleLayer.findModule(dm.getName()).orElse(null);
-
+        if (dm.getProviders() == null) {
+            return;
+        }
         Path jarPath = dm.getJarPath();
 
-
-
-        // if (dm.getProviders() == null) {
-        //     System.out.println("Debug: no providers in " + dm.getName());
-        //     return;
-        // }
-
-        // TODO: Swapping these breaks tests, so getProviders must not being doing what it should
-        for (String className : dm.getClasses()) {
-        // for (String className : dm.getProviders()) {
-
-
+        for (String className : dm.getProviders()) {
 
             if (!isRegistered(className)) {
                 try {
                     Class<?> clazz = Classes.classForName(className);
 
-                    // MUST verify class is a concrete ServiceProvider implementation
-                    if (clazz != null
-                            && ServiceProvider.class.isAssignableFrom(clazz)
-                            && !clazz.isInterface()
-                            && !java.lang.reflect.Modifier.isAbstract(clazz.getModifiers())) {
+                    @SuppressWarnings("unchecked")
+                    Class<? extends ServiceProvider> providerClass = (Class<? extends ServiceProvider>) clazz;
 
-                        @SuppressWarnings("unchecked")
-                        Class<? extends ServiceProvider> providerClass = (Class<? extends ServiceProvider>) clazz;
-
-                        ServiceProvider providerInstance = SPLUtils.instantiate(providerClass);
-                        registerProvider(providerInstance, jarPath, true);
-                    }
+                    ServiceProvider providerInstance = SPLUtils.instantiate(providerClass);
+                    registerProvider(providerInstance, jarPath, true);
 
                 } catch (NoClassDefFoundError e) {
                     if (isAutoRegistration) {

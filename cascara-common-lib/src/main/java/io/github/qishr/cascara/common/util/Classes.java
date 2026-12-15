@@ -57,6 +57,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.annotation.NonNull;
+import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
+import io.github.qishr.cascara.common.diagnostic.format.PlainLogFormatter;
 import io.github.qishr.cascara.common.exception.UnexpectedNullValueException;
 import io.github.qishr.cascara.common.service.ServiceProvider;
 import io.github.qishr.cascara.common.service.SplConfig;
@@ -84,37 +86,6 @@ public final class Classes {
 
 
     private Classes (){}
-
-    private static void ensureAllClasses() {
-        ensureInitialClasses();
-        if (!finishedDiscoveringSystemClasses.get()) {
-            discoverSystemClasses();
-            while (!finishedDiscoveringSystemClasses.get()) {
-                try {
-                    Thread.sleep(THREAD_SLEEP);
-                } catch (InterruptedException ignore) {
-                }
-            }
-        }
-    }
-
-    private static void ensureInitialClasses() {
-        if (allModules == null) {
-            allModules = new ConcurrentHashMap<>();
-        }
-
-        if (!discoveredInitialModuleClasses) {
-            discoverInitialModuleClasses();
-        }
-        if (!discoveredInitialClasspathClasses) {
-            discoverInitialClasspathClasses();
-        }
-
-        // TODO:
-        //     - Class hierarchy
-
-        Annotated.discover();
-    }
 
     @SuppressWarnings("null")
     @NonNull
@@ -196,13 +167,19 @@ public final class Classes {
         Path[] jarPathsArray = new Path[]{ jar.getPath() };
         ModuleFinder finder = ModuleFinder.of(jarPathsArray);
 
+        // System.out.println("Debug: Jar path = " + jar.getPath());
+        // System.out.println("Debug: Jar absolute path = " + jar.getPath().toAbsolutePath());
+
         ModuleReference mr = finder.findAll().stream().findFirst().orElse(null);
         if (mr == null) {
+            // System.out.println("Debug: no ref ");
             return null;
         }
 
         String moduleName = mr.descriptor().name();
         Set<String> classes = findModuleClasses(mr);
+        // System.out.println("Debug: moduleNam = " + moduleName);
+        // System.out.println("Debug: classes = " + classes.size());
 
         Module module = moduleLayer.findModule(moduleName).orElse(null);
 
@@ -249,6 +226,37 @@ public final class Classes {
     //
     // Private methods
     //
+
+    private static void ensureAllClasses() {
+        ensureInitialClasses();
+        if (!finishedDiscoveringSystemClasses.get()) {
+            discoverSystemClasses();
+            while (!finishedDiscoveringSystemClasses.get()) {
+                try {
+                    Thread.sleep(THREAD_SLEEP);
+                } catch (InterruptedException ignore) {
+                }
+            }
+        }
+    }
+
+    private static void ensureInitialClasses() {
+        if (allModules == null) {
+            allModules = new ConcurrentHashMap<>();
+        }
+
+        if (!discoveredInitialModuleClasses) {
+            discoverInitialModuleClasses();
+        }
+        if (!discoveredInitialClasspathClasses) {
+            discoverInitialClasspathClasses();
+        }
+
+        // TODO:
+        //     - Class hierarchy
+
+        Annotated.discover();
+    }
 
     private static void discoverSystemClasses() {
         if (startedDiscoveringSystemClasses.compareAndSet(false, true)) {
@@ -310,22 +318,27 @@ public final class Classes {
         Set<String> cpClasses = classPath.getClasses();
         for (String className : cpClasses) {
             String moduleName = classPath.getModuleForClass(className);
+
+
+            // System.out.println("  m: " + moduleName + " c: " + className);
+
             if (moduleName != null) {
-                Path jarPath = classPath.getPathForModule(moduleName);
                 DiscoveredModule dm = allModules.get(moduleName);
                 if (dm == null) {
+                    Path jarPath = classPath.getPathForModule(moduleName);
                     Set<String> classes = new HashSet<>();
                     classes.add(className);
                     dm = new DiscoveredModule(moduleName, null, jarPath);
-                    dm.getClasses().addAll(cpClasses);
+                    // dm.getClasses().addAll(cpClasses);
                     dm.setFromClasspath(true);
                     dm.setPresentAtBoot(true);
                     allModules.put(moduleName, dm);
-                } else {
-                    dm.getClasses().add(className);
+                // } else {
+                //     dm.getClasses().add(className);
                 }
+                dm.getClasses().add(className);
                 if (moduleName != null) {
-                classToModule.put(className, moduleName);
+                    classToModule.put(className, moduleName);
                 }
             }
         }
@@ -370,24 +383,69 @@ public final class Classes {
                 ? Class.forName(className, false, ClassLoader.getSystemClassLoader())
                 : Class.forName(module, className);
             return clazz;
-        } catch (ClassNotFoundException | NoClassDefFoundError e) {
+        // } catch (ClassNotFoundException | NoClassDefFoundError e) {
+        //     loadFailed(e, "  Class not found", module, className);
+        //     return null;
+        } catch (ClassNotFoundException e) {
+            loadFailed(e, "  Class not found", module, className);
+            return null;
+        } catch (NoClassDefFoundError e) {
+            loadFailed(e, "  No class def found", module, className);
             return null;
         } catch (Exception e) {
+            loadFailed(e, "  Error", module, className);
             return null;
         }
     }
 
+    private static void loadFailed(Throwable cause, String message, Module module, String className) {
+        // TODO
+        StringBuilder sb = new StringBuilder()
+            .append(message)
+            .append(": loadClass failed for \"")
+            .append(className)
+            .append("\"");
+
+        if (module != null) {
+            sb.append(" in module ");
+            sb.append(module.getName());
+        }
+
+        sb.append(": ");
+        sb.append(cause.getClass().getName());
+
+        // if (true) {
+        //     sb.append(": \n");
+        //     sb.append(cause.getClass().getName());
+        //     sb.append(": ");
+        //     sb.append(cause.getMessage());
+        //     sb.append("\n");
+
+        //     sb.append(new PlainLogFormatter().formatStackTrace(
+        //         Level.ERROR, cause.getStackTrace(), null
+        //     ));
+        // }
+
+        sb.append("\n");
+
+        System.err.println(sb);
+    }
+
     private static void discoverProviders(Collection<DiscoveredModule> modules) { //, boolean initialProvidersOnly) {
         for (DiscoveredModule dm : modules) {
-            // TODO: Does dm not contain this already?
-            Module module = dm.getName() == null
-                ? null
-                : ModuleLayer.boot().findModule(dm.getName()).orElse(null);
 
-            // TODO
+            // System.out.println("Discovering providers in " + dm.getName());
+
             if (SplConfig.get().isScanClassesEnabled()) {
                 for (String className : dm.getClasses()) {
+                    if (isJrePackage(className) || isExcluded(className)) {
+                        continue;
+                    }
+                    if (dm.getProviders() != null && dm.getProviders().contains(className)) {
+                        continue;
+                    }
                     try {
+                        Module module = dm.getModule();
                         Class<?> clazz = loadClass(module, className);
 
                         // MUST verify class is a concrete ServiceProvider implementation
@@ -403,8 +461,11 @@ public final class Classes {
                             dm.getProviders().add(className);
 
                             classCache.put(className, clazz);
+
+                            // System.out.println("  Provider " + className);
                         }
                     } catch (Exception e) {
+                        e.printStackTrace();
                         // TODO
                     }
                 }
