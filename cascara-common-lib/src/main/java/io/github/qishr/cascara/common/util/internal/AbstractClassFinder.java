@@ -54,7 +54,8 @@ import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
 import io.github.qishr.cascara.common.diagnostic.report.NoOpReporter;
 import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.util.JarFile;
-import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
+import io.github.qishr.cascara.common.util.internal.ClassLibrary.ModuleInfoImpl;
+import io.github.qishr.cascara.common.util.Classes.ModuleInfo;
 
 public abstract class AbstractClassFinder {
     protected static final String DOT_CLASS = ".class";
@@ -67,7 +68,7 @@ public abstract class AbstractClassFinder {
 
     protected Set<String> classNames = new HashSet<>();
     protected Set<String> excluded;
-    protected Map<String, DiscoveredModule> discoveredModules = new HashMap<>();
+    protected Map<String, ModuleInfo> discoveredModules = new HashMap<>();
     protected Map<String, String> classToModule = new HashMap<>();
     protected Map<String, ModuleDescriptor> descriptors = new HashMap<>();
 
@@ -80,8 +81,8 @@ public abstract class AbstractClassFinder {
         return classNames.contains(className);
     }
 
-    public Set<DiscoveredModule> getDiscoveredModules() {
-        return new HashSet<DiscoveredModule>(discoveredModules.values());
+    public Set<ModuleInfo> getDiscoveredModules() {
+        return new HashSet<ModuleInfo>(discoveredModules.values());
     }
 
     @Nullable
@@ -189,13 +190,13 @@ public abstract class AbstractClassFinder {
 
     protected void register(Set<String> discovered, String moduleName, Path jarPath) {
         if (moduleName == null) {
-            DiscoveredModule mod = discoveredModules.get(DiscoveredModule.UNNAMED);
+            ModuleInfo mod = discoveredModules.get(ModuleInfo.UNNAMED);
             if (mod == null) {
 
-                mod = new DiscoveredModule(DiscoveredModule.UNNAMED, null, jarPath);
+                mod = new ModuleInfoImpl(ModuleInfo.UNNAMED, null, jarPath);
                 mod.getClasses().addAll(discovered);
 
-                discoveredModules.put(DiscoveredModule.UNNAMED, mod);
+                discoveredModules.put(ModuleInfo.UNNAMED, mod);
             } else {
                 mod.getClasses().addAll(discovered);
             }
@@ -206,7 +207,7 @@ public abstract class AbstractClassFinder {
             }
         } else {
 
-            DiscoveredModule mod = new DiscoveredModule(moduleName, null, jarPath);
+            ModuleInfo mod = new ModuleInfoImpl(moduleName, null, jarPath);
             mod.getClasses().addAll(discovered);
 
             discoveredModules.put(moduleName, mod);

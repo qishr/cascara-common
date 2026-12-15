@@ -8,15 +8,16 @@ import org.junit.jupiter.api.Test;
 
 import io.github.qishr.cascara.common.type.net.UriDescriptor;
 import io.github.qishr.cascara.common.util.Classes;
-import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
+import io.github.qishr.cascara.common.util.Classes.ModuleInfo;
+import io.github.qishr.cascara.common.util.internal.ClassLibrary;
 
 public class DiscovererTests {
     @Test
     void test_discovererDiscoversUriDescriptor() {
-        Set<String> discovered = Classes.getInitialProviders();
+        Set<String> discovered = ClassLibrary.getInitialProviders();
         boolean found = false;
         for (String className : discovered) {
-            DiscoveredModule dm = Classes.moduleForClass(className);
+            ModuleInfo dm = Classes.moduleForClass(className);
             Set<String> classes = dm.getClasses();
             found |= classes.contains(UriDescriptor.class.getName());
         }

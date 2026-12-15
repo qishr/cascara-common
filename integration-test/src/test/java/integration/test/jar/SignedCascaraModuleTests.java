@@ -18,6 +18,7 @@ import io.github.qishr.cascara.common.security.policy.SplSignaturePolicy;
 import io.github.qishr.cascara.common.security.policy.SignatureStatus;
 import io.github.qishr.cascara.common.util.Cascara;
 import io.github.qishr.cascara.common.util.Classes;
+import io.github.qishr.cascara.common.util.Classes.ModuleInfo;
 import io.github.qishr.cascara.common.util.JarFile;
 
 public class SignedCascaraModuleTests {
@@ -39,7 +40,9 @@ public class SignedCascaraModuleTests {
                 "Skipping test: Keystore file does not exist at " + keystorePath.toAbsolutePath());
 
         // 2. Resolve the packaged cascara-common JAR on the runtime classpath
-        Path jarPath = Classes.getJarPath(Cascara.class.getName());
+        ModuleInfo info = Classes.moduleForClass(Cascara.class.getName());
+        Path jarPath = info.getJarPath();
+
         assertNotNull(jarPath, "cascara-common JAR path must be resolvable");
         assertTrue(jarPath.toString().endsWith(".jar"), "Resolved path must point to a packaged JAR file");
 

@@ -12,7 +12,7 @@ import io.github.qishr.cascara.common.security.policy.SplSignaturePolicy;
 public class AnnotatedClassesTest extends ClassHierarchyTestBase {
     @Test
     void test_anno() {
-        Set<String> schemaClasses = Classes.Annotated.with(SchemaDefinition.class);
+        Set<String> schemaClasses = Classes.annotatedWith(SchemaDefinition.class);
         assertTrue(schemaClasses.contains(SplSignaturePolicy.class.getName()));
     }
 }

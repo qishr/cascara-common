@@ -112,7 +112,13 @@ tasks.named('test', Test) {
             '--add-opens', 'java.base/java.util=ALL-UNNAMED',
             '--add-opens', "java.base/java.util=${mainModuleName}",
 
-            '--add-opens', "java.base/java.time=${mainModuleName}"
+            '--add-opens', "java.base/java.time=${mainModuleName}",
+            '--add-opens', "java.base/javax.net.ssl=${mainModuleName}",
+            '--add-opens', "java.desktop/javax.print.event=${mainModuleName}",
+            '--add-opens', "java.management/javax.management=${mainModuleName}",
+            '--add-opens', "java.management/javax.management.relation=${mainModuleName}",
+            '--add-opens', "java.management/javax.management.timer=${mainModuleName}"
+
         ])
     }
 }
@@ -161,7 +167,14 @@ tasks.withType(Test).configureEach {
         showStandardStreams = true
     }
     jvmArgs '--add-opens', 'java.base/java.lang=ALL-UNNAMED',
-            '--add-opens', 'java.base/java.util=ALL-UNNAMED'
+            '--add-opens', 'java.base/java.util=ALL-UNNAMED',
+
+            '--add-opens', "java.base/java.time=ALL-UNNAMED",
+            '--add-opens', 'java.base/javax.net.ssl=ALL-UNNAMED',
+            '--add-opens', 'java.desktop/javax.print.event=ALL-UNNAMED',
+            '--add-opens', 'java.management/javax.management=ALL-UNNAMED',
+            '--add-opens', 'java.management/javax.management.relation=ALL-UNNAMED',
+            '--add-opens', 'java.management/javax.management.timer=ALL-UNNAMED'
 }
 
 

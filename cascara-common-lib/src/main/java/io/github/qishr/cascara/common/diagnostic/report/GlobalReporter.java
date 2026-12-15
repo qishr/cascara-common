@@ -45,6 +45,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 import io.github.qishr.cascara.common.annotation.Experimental;
+import io.github.qishr.cascara.common.annotation.Nullable;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.diagnostic.internal.DiagnosticBuilder;
@@ -61,7 +62,6 @@ import io.github.qishr.cascara.common.type.cascara.LocalizableMessageDescriptor;
 import io.github.qishr.cascara.common.type.lang.StackTraceElementSerializer;
 import io.github.qishr.cascara.common.type.time.InstantDescriptor;
 import io.github.qishr.cascara.common.type.time.ZonedDateTimeDescriptor;
-import io.github.qishr.cascara.common.util.Classes;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 
 public class GlobalReporter extends ClassReporter implements DiagnosticReporter {
@@ -282,10 +282,15 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
         }
     }
 
+    @Nullable
+    @SuppressWarnings("unchecked")
     private Logger loadLogger(String fqcn) {
         try {
-            @SuppressWarnings("unchecked")
-            Class<Logger> loggerClass = (Class<Logger>) Classes.classForName(fqcn);
+            // Since static reporter declarations call this, we
+            // avoid using Classes.classForName() because it
+            // could potentially take longer if ClassLibrary
+            // hasn't finished initializing.
+            Class<Logger> loggerClass = (Class<Logger>) Class.forName(fqcn);
             Logger logger = ReflectionUtils.createInstance(loggerClass);
             return logger;
         } catch (ClassNotFoundException e) {

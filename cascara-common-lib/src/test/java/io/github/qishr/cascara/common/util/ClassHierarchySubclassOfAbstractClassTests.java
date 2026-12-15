@@ -19,7 +19,7 @@ public class ClassHierarchySubclassOfAbstractClassTests extends ClassHierarchyTe
 
     @Test
     void test_subclassDeserialization() {
-        List<String> subclasses = ClassHierarchy.getSubclasses(TestBase.class.getName());
+        List<String> subclasses = Classes.getSubclasses(TestBase.class.getName());
         assertNotNull(subclasses);
         assertEquals(1, subclasses.size());
     }

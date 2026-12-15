@@ -641,7 +641,7 @@ public abstract class AbstractSerializer<
             C jvmInstance = newTypeInstance(mapNode, targetType);
 
             trace(depth, "10 - instantiated");
-            return deserializeObject(mapNode, jvmInstance);
+            return deserializeObject(mapNode, jvmInstance, targetType);
         } finally {
             depth--;
             trace(depth, "< deserialize");
@@ -650,7 +650,7 @@ public abstract class AbstractSerializer<
 
     @SuppressWarnings("unchecked")
     @NonNull
-    private <C> C deserializeObject(AstNode node, C jvmInstance) {
+    private <C> C deserializeObject(AstNode node, C jvmInstance, Type targetType) {
         trace(depth, "> deserializeObject jvmInstance=" + jvmInstance.getClass());
         depth++;
         try {
@@ -668,7 +668,7 @@ public abstract class AbstractSerializer<
                 try {
                     field.setAccessible(true);
                 } catch (InaccessibleObjectException e) {
-                    warnInaccessible(jvmType, field, e);
+                    warnInaccessible(targetType, jvmType, field, e);
                     continue;
                 }
 
@@ -1356,18 +1356,31 @@ public abstract class AbstractSerializer<
         reporter.warn(message, details);
     }
 
-    protected void warnInaccessible(Class<?> jvmType, Method method, Throwable t) {
-        warnInaccessible(jvmType.getName() + "." + method.getName(), t);
+    protected void warnInaccessible(Class<?> resolvedType, Method method, Throwable t) {
+        warnInaccessible(t, null, resolvedType, resolvedType.getName() + "." + method.getName());
     }
 
-    protected void warnInaccessible(Class<?> jvmType, Field field, Throwable t) {
-        warnInaccessible(jvmType.getName() + "." + field.getName(), t);
+    protected void warnInaccessible(Class<?> resolvedType, Field field, Throwable t) {
+        warnInaccessible(t, null, resolvedType, resolvedType.getName() + "." + field.getName());
     }
 
-    private void warnInaccessible(String fullName, Throwable t) {
-        if (previousWarnings.contains(fullName)) return;
-        previousWarnings.add(fullName);
-        warn(LangMessage.FIELD_NOT_ACCESSIBLE_REASON, fullName, t.getMessage());
+    protected void warnInaccessible(Type declaredType, Class<?> resolvedType, Field field, Throwable t) {
+        warnInaccessible(t, declaredType, resolvedType, resolvedType.getName() + "." + field.getName());
+    }
+
+    private void warnInaccessible(Throwable t, Type declaredType, Class<?> resolvedType, String fullMemberName) {
+        if (previousWarnings.contains(fullMemberName)) return;
+        previousWarnings.add(fullMemberName);
+
+        Class<?> declaredClass = declaredType == null
+            ? null
+            : ReflectionUtils.getRawClass(declaredType);
+
+        if (declaredClass == null || declaredClass == resolvedType) {
+            warn(LangMessage.FIELD_NOT_ACCESSIBLE_REASON, fullMemberName, t.getMessage());
+        } else {
+            warn(LangMessage.FIELD_RESOLVED_NOT_ACCESSIBLE_REASON, fullMemberName, declaredClass.getName(), t.getMessage());
+        }
     }
 
     protected void debug(String message, Object... details) {

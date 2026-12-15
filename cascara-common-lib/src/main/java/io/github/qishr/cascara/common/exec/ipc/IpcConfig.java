@@ -67,6 +67,10 @@ public class IpcConfig {
     public static Serializer<?> createSerializer() throws IpcException {
         try {
             if (serializerClass == null) {
+                // Since static reporter declarations call this, we
+                // avoid using Classes.classForName() because it
+                // could potentially take longer if ClassLibrary
+                // hasn't finished initializing.
                 serializerClass = Class.forName(IpcConfig.SERIALIZER_CLASS);
             }
             if (serializerClass != null) {

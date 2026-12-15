@@ -47,7 +47,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import io.github.qishr.cascara.common.text.StringUtils;
-import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
+import io.github.qishr.cascara.common.util.Classes.ModuleInfo;
 import io.github.qishr.cascara.common.util.internal.AbstractClassFinder;
 import io.github.qishr.cascara.common.util.internal.Performance;
 
@@ -91,10 +91,9 @@ public final class ClassPath extends AbstractClassFinder {
         return super.containsClass(className);
     }
 
-    public Set<DiscoveredModule> getDiscoveredModules() {
+    public Set<ModuleInfo> getDiscoveredModules() {
         return super.getDiscoveredModules();
     }
-
 
     public Set<String> getModuleNames() {
         return discoveredModules.keySet()
@@ -108,9 +107,9 @@ public final class ClassPath extends AbstractClassFinder {
     }
 
     public Path getPathForModule(String moduleName) {
-        DiscoveredModule mod;
+        ModuleInfo mod;
         if (moduleName == null) {
-            mod = discoveredModules.get(DiscoveredModule.UNNAMED);
+            mod = discoveredModules.get(ModuleInfo.UNNAMED);
         } else {
             mod = discoveredModules.get(moduleName);
         }

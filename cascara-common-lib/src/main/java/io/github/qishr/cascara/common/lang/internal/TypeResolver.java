@@ -55,7 +55,6 @@ import io.github.qishr.cascara.common.lang.ast.MapAstNode;
 import io.github.qishr.cascara.common.lang.diagnostic.LangMessage;
 import io.github.qishr.cascara.common.lang.diagnostic.SerializerException;
 import io.github.qishr.cascara.common.type.TypeConfig;
-import io.github.qishr.cascara.common.util.ClassHierarchy;
 import io.github.qishr.cascara.common.util.Classes;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 
@@ -222,13 +221,8 @@ public class TypeResolver {
                         bestScore = score;
                         best = (Class<C>) candidate;
                         hasTie = false; // New leader found, reset tie flag
-                    } else if (score == bestScore && score > 0) {
+                    } else if (score == bestScore) {
                         hasTie = true; // Duplicate highest score encountered
-
-                        // TODO: Remove this
-                        System.out.println("Class    : " + candidate.getName());
-                        System.out.println("Tied with: " + best.getName());
-
                     }
                 }
             } catch (Exception e) {
@@ -239,8 +233,15 @@ public class TypeResolver {
         if (hasTie) {
             if (rawClass.isInterface()) {
                 throw new SerializerException(LangMessage.AMBIGUOUS_POLYMORPHIC_INTERFACE, rawClass.getName());
+            } else if (ReflectionUtils.isAbstract(rawClass)) {
+                throw new SerializerException(LangMessage.AMBIGUOUS_POLYMORPHIC_ABSTRACT_CLASS, rawClass.getName());
             } else {
-                throw new SerializerException(LangMessage.AMBIGUOUS_POLYMORPHIC_CLASS, rawClass.getName());
+                if (bestScore == 0) {
+                    // It's a concrete class and no interface was a better match
+                    best = rawClass;
+                } else {
+                    throw new SerializerException(LangMessage.AMBIGUOUS_POLYMORPHIC_CLASS, rawClass.getName());
+                }
             }
         }
 
@@ -267,9 +268,9 @@ public class TypeResolver {
             return allSubclassesCache.computeIfAbsent(baseClass, c -> {
 
                 // This is slow, so these trace reports will let us see how slow it is
-                REPORTER.trace("ClassHierarchy.getSubclasses for " + baseClass.getName());
-                List<String> subclassNames = ClassHierarchy.getSubclasses(baseClass.getName());
-                REPORTER.trace("ClassHierarchy.getSubclasses found " + subclassNames.size());
+                REPORTER.trace("Classes.getSubclasses for " + baseClass.getName());
+                List<String> subclassNames = Classes.getSubclasses(baseClass.getName());
+                REPORTER.trace("Classes.getSubclasses found " + subclassNames.size());
 
                 Set<Class<?>> subclasses = new HashSet<>();
                 for (String fqcn : subclassNames) {
@@ -315,12 +316,6 @@ public class TypeResolver {
         }
         return names;
     }
-
-    // /// Retrieves all declared fields for a class and all its superclasses (excluding Object).
-    // @NonNull
-    // private static List<Field> getAllSerializableFields(Class<?> jvmType) {
-    //     return ReflectionUtils.getFields(jvmType, f -> !f.isAnnotationPresent(DataIgnore.class));
-    // }
 
     private static int intersectionSize(Set<String> a, Set<String> b) {
         int count = 0;

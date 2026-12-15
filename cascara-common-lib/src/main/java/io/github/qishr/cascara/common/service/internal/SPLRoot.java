@@ -64,7 +64,9 @@ import io.github.qishr.cascara.common.util.ContentType;
 import io.github.qishr.cascara.common.util.ContentTypeResolver;
 import io.github.qishr.cascara.common.util.JarFile;
 import io.github.qishr.cascara.common.util.JreUtils;
-import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
+import io.github.qishr.cascara.common.util.Classes.ModuleInfo;
+import io.github.qishr.cascara.common.util.internal.ClassLibrary;
+import io.github.qishr.cascara.common.util.internal.Performance;
 
 public class SPLRoot extends SPLBranch {
     private static final String NL = "\n";
@@ -154,7 +156,7 @@ public class SPLRoot extends SPLBranch {
 
     private void autoDiscover() {
         Thread worker = new Thread(() -> {
-        // Thread.ofVirtual().name("SPL-Disco").start(() -> {
+            Performance.reportBegin("SPLRoot.autoDiscover");
             try {
                 discoverClasses();
                 isBooting.set(false);
@@ -169,6 +171,7 @@ public class SPLRoot extends SPLBranch {
             } finally {
                 isBooting.set(false);
                 hasBooted.set(true);
+                Performance.reportEnd("SPLRoot.autoDiscover");
             }
         });
         worker.setName("SPL-Disco");
@@ -181,14 +184,14 @@ public class SPLRoot extends SPLBranch {
 
         long start = System.currentTimeMillis();
 
-        Set<String> discoveredClasses = Classes.getInitialProviders();
+        Set<String> discoveredClasses = ClassLibrary.getInitialProviders();
         Set<String> discoveredModules = new HashSet<>();
 
-        Set<DiscoveredModule> discovered = new HashSet<>();
+        Set<ModuleInfo> discovered = new HashSet<>();
 
         int classCount = 0;
         for (String className : discoveredClasses) {
-            DiscoveredModule dm = Classes.moduleForClass(className);
+            ModuleInfo dm = Classes.moduleForClass(className);
             if (dm == null) {
                 System.out.println("Debug: no module for class " + className);
                 continue;
@@ -210,7 +213,7 @@ public class SPLRoot extends SPLBranch {
 
         REPORTER.debug("Registering providers");
         boolean verify = config.isVerifyBootEnabled();
-        for (DiscoveredModule dm : discovered) {
+        for (ModuleInfo dm : discovered) {
             Path jarPath = dm.getJarPath();
             if (jarPath != null) {
                 try (JarFile jar = JarFile.open(jarPath, verify)) {

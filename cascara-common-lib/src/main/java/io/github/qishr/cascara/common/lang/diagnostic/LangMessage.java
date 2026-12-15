@@ -61,9 +61,9 @@ public enum LangMessage implements LocalizableMessage {
     EXPECTED_SEQUENCE("LANG-314", "Expected a sequence for field: {0}"),
     EXPECTED_SCALAR("LANG-315", "Expected a scalar but found '{0}'"),
     EXPECTED_SCALAR_NAMED("LANG-316", "Expected a scalar for field '{0}' but found '{1}'"),
-    FIELD_NOT_ACCESSIBLE_REASON("LANG-317", "Field {0} is not accessible: {1}"),
-    AMBIGUOUS_POLYMORPHIC_CLASS("LANG-318", "Ambiguous polymorphic type resolution for base class {0}"),
-    AMBIGUOUS_POLYMORPHIC_INTERFACE("LANG-319", "Ambiguous polymorphic type resolution for interface {0}"),
+    AMBIGUOUS_POLYMORPHIC_CLASS("LANG-317", "Ambiguous polymorphic type resolution for base class {0}"),
+    AMBIGUOUS_POLYMORPHIC_INTERFACE("LANG-318", "Ambiguous polymorphic type resolution for interface {0}"),
+    AMBIGUOUS_POLYMORPHIC_ABSTRACT_CLASS("LANG-319", "Ambiguous polymorphic type resolution for abstract class {0}"),
     AMBIGUOUS_TARGET_TYPE("LANG-320", "Ambiguous target type {0}"),
     NON_SCALAR_KEY("LANG-321", "Non-scalar key not supported: {0}"),
     NON_STRING_KEY("LANG-322", "Non-string key not supported: {0}"),
@@ -73,9 +73,11 @@ public enum LangMessage implements LocalizableMessage {
     AST_FACTORY_FAIL_KEY("LANG-326", "AST factory failed to create key"),
     CONCURRENT_USE("LANG-327", "Serializer created on {0} and used on {1}"),
     FIELD_NOT_ACCESSIBLE("LANG-328", "Field {0} is not accessible"),
-    NO_PRESENTATION_CLASS("LANG-329", "No presentation class in type descriptor {0}"),
-    NOT_ENUM_CONSTANT("LANG-330", "{0} is not an enum constant of {1}"),
-    NOT_ENUM("LANG-331", "{0} is not an enum"),
+    FIELD_NOT_ACCESSIBLE_REASON("LANG-329", "Field {0} is not accessible: {1}"),
+    FIELD_RESOLVED_NOT_ACCESSIBLE_REASON("LANG-330", "Field {0} (resolved from {1}) is not accessible: {2}"),
+    NO_PRESENTATION_CLASS("LANG-339", "No presentation class in type descriptor {0}"),
+    NOT_ENUM_CONSTANT("LANG-340", "{0} is not an enum constant of {1}"),
+    NOT_ENUM("LANG-341", "{0} is not an enum"),
 
     UNKNOWN_GENERIC_TYPE("LANG-501", "Could not resolve generic type argument for {0}");
 

@@ -79,13 +79,12 @@ import io.github.qishr.cascara.common.service.ServiceProvider;
 import io.github.qishr.cascara.common.service.SplConfig;
 import io.github.qishr.cascara.common.trackable.TrackableList;
 import io.github.qishr.cascara.common.util.Cascara;
-import io.github.qishr.cascara.common.util.ClassHierarchy;
 import io.github.qishr.cascara.common.util.Classes;
 import io.github.qishr.cascara.common.util.ContentType;
 import io.github.qishr.cascara.common.util.JarFile;
 import io.github.qishr.cascara.common.util.JarManifest;
-import io.github.qishr.cascara.common.util.ModulePath;
-import io.github.qishr.cascara.common.util.ModulePath.DiscoveredModule;
+import io.github.qishr.cascara.common.util.Classes.ModuleInfo;
+import io.github.qishr.cascara.common.util.internal.ClassLibrary;
 import io.github.qishr.cascara.common.util.OperatingSystem;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 
@@ -101,7 +100,7 @@ public class SPLBranch implements SPL {
 
     protected String name;
     protected boolean isPublic;
-    protected ModulePath modulePath;
+    // protected ModulePath modulePath;
     protected ModuleLayer moduleLayer;
     protected SPLBranch parent;
 
@@ -174,7 +173,6 @@ public class SPLBranch implements SPL {
         }
         removeInternal(layerToRemove);
         SPLUtils.recomputeAllVisibleProviders(rootLayer);
-        ClassHierarchy.invalidate();
     }
 
     @Override
@@ -468,7 +466,7 @@ public class SPLBranch implements SPL {
             jarPaths.add(jarPath);
 
             // TODO: Is this needed?
-            modulePath = new ModulePath(jarPaths);
+            // modulePath = new ModulePath(jarPaths);
 
             // 1. Create a finder for modules in this layer
             Path[] jarPathsArray = jarPaths.toArray(new Path[]{});
@@ -486,7 +484,7 @@ public class SPLBranch implements SPL {
             ClassLoader loader = ClassLoader.getSystemClassLoader();
             moduleLayer = parent.defineModulesWithManyLoaders(cf, loader);
 
-            DiscoveredModule dm = Classes.register(moduleLayer, jar);
+            ModuleInfo dm = ClassLibrary.register(moduleLayer, jar);
 
             if (dm == null) {
                 return;
@@ -496,9 +494,6 @@ public class SPLBranch implements SPL {
 
             addModuleToMap(moduleName);
             SPLUtils.recomputeAllVisibleProviders(rootLayer);
-
-            // TODO: This should be part of `Classes`
-            ClassHierarchy.invalidate();
 
         } catch(IOException | SecurityException e) {
             throw new ServiceException(e, ServiceMessage.FAILED_TO_READ_JAR, jarPath, e.getMessage());
@@ -541,7 +536,7 @@ public class SPLBranch implements SPL {
 
             // TODO: Only do this when it's the last instance of a module
             // in all service provider layers
-            Classes.unregisterModule(moduleName);
+            ClassLibrary.unregister(moduleName);
         }
     }
 
@@ -567,7 +562,7 @@ public class SPLBranch implements SPL {
         }
     }
 
-    protected void registerProviders(DiscoveredModule dm, boolean isAutoRegistration) {
+    protected void registerProviders(ModuleInfo dm, boolean isAutoRegistration) {
         if (dm.getProviders() == null) {
             return;
         }
@@ -720,8 +715,8 @@ public class SPLBranch implements SPL {
         String providerFqcn = providerClass.getName();
         if (!isRegistered(providerFqcn)) {
             ServiceProvider instance = (ServiceProvider) SPLUtils.instantiate(providerClass);
-            Path jarPath = modulePath != null ? modulePath.getPathForModule(providerClass.getModule().getName()) : null;
-            registerProvider(instance, jarPath, false);
+            // Path jarPath = modulePath != null ? modulePath.getPathForModule(providerClass.getModule().getName()) : null;
+            registerProvider(instance, null, false);
             if (SPLRoot.isBooting.get()) {
                 rootLayer.bootProviders.add(providerFqcn);
             }
