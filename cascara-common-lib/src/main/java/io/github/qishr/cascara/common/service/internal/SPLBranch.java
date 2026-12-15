@@ -451,6 +451,9 @@ public class SPLBranch implements SPL {
             if (moduleName == null || moduleName.isEmpty()) {
                 throw new ServiceException(ServiceMessage.NON_MODULAR_JAR, jarPath);
             }
+
+            // TODO: Reject if it's already reigstered in this layer
+
             if (verify) {
                 verifySignature(jar);
             }
@@ -534,9 +537,10 @@ public class SPLBranch implements SPL {
         for (String moduleName : modulesCopy) {
             removeModuleFromMap(moduleName);
 
-            // TODO: Only do this when it's the last instance of a module
-            // in all service provider layers
-            ClassLibrary.unregister(moduleName);
+            // When it's the last instance of a module, unregister the classes
+            if (!rootLayer.moduleToLayers.containsKey(moduleName)) {
+                ClassLibrary.unregister(moduleName);
+            }
         }
     }
 
