@@ -68,9 +68,11 @@ public class IpcConfig {
         try {
             if (serializerClass == null) {
                 // Since static reporter declarations call this, we
-                // avoid using Classes.classForName() because it
+                // avoid using ClassLibrary.classForName() because it
                 // could potentially take longer if ClassLibrary
                 // hasn't finished initializing.
+                // Also, if ClassLibrary uses Reporter, we cant't
+                // use ClassLibrary here anyway.
                 serializerClass = Class.forName(IpcConfig.SERIALIZER_CLASS);
             }
             if (serializerClass != null) {

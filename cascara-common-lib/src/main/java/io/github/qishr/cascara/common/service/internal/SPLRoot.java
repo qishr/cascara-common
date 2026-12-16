@@ -191,14 +191,14 @@ public class SPLRoot extends SPLBranch {
 
         int classCount = 0;
         for (String className : discoveredClasses) {
-            ModuleInfo dm = Classes.moduleForClass(className);
-            if (dm == null) {
+            ModuleInfo moduleInfo = Classes.moduleForClass(className);
+            if (moduleInfo == null) {
                 System.out.println("Debug: no module for class " + className);
                 continue;
             }
-            if (dm.getName() != null) {
-                discovered.add(dm);
-                discoveredModules.add(dm.getName());
+            if (moduleInfo.getName() != null) {
+                discovered.add(moduleInfo);
+                discoveredModules.add(moduleInfo.getName());
             }
             classCount++;
         }
@@ -213,8 +213,8 @@ public class SPLRoot extends SPLBranch {
 
         REPORTER.debug("Registering providers");
         boolean verify = config.isVerifyBootEnabled();
-        for (ModuleInfo dm : discovered) {
-            Path jarPath = dm.getJarPath();
+        for (ModuleInfo moduleInfo : discovered) {
+            Path jarPath = moduleInfo.getJarPath();
             if (jarPath != null) {
                 try (JarFile jar = JarFile.open(jarPath, verify)) {
                     jar.getManifest();
@@ -235,7 +235,7 @@ public class SPLRoot extends SPLBranch {
                     continue;
                 }
             }
-            registerProviders(dm, true);
+            registerProviders(moduleInfo, true);
         }
 
         this.modules.addAll(discoveredModules);

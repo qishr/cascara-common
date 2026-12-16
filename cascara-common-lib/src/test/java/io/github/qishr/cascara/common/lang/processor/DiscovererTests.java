@@ -17,8 +17,8 @@ public class DiscovererTests {
         Set<String> discovered = ClassLibrary.getInitialProviders();
         boolean found = false;
         for (String className : discovered) {
-            ModuleInfo dm = Classes.moduleForClass(className);
-            Set<String> classes = dm.getClasses();
+            ModuleInfo moduleInfo = Classes.moduleForClass(className);
+            Set<String> classes = moduleInfo.getClasses();
             found |= classes.contains(UriDescriptor.class.getName());
         }
         assertTrue(found, "UriDescriptor not found in classes");

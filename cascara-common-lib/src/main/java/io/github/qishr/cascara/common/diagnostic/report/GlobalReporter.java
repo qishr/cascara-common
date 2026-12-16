@@ -287,9 +287,11 @@ public class GlobalReporter extends ClassReporter implements DiagnosticReporter 
     private Logger loadLogger(String fqcn) {
         try {
             // Since static reporter declarations call this, we
-            // avoid using Classes.classForName() because it
+            // avoid using ClassLibrary.classForName() because it
             // could potentially take longer if ClassLibrary
             // hasn't finished initializing.
+            // Also, if ClassLibrary uses Reporter, we cant't
+            // use ClassLibrary here anyway.
             Class<Logger> loggerClass = (Class<Logger>) Class.forName(fqcn);
             Logger logger = ReflectionUtils.createInstance(loggerClass);
             return logger;

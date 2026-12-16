@@ -484,13 +484,13 @@ public class SPLBranch implements SPL {
             ClassLoader loader = ClassLoader.getSystemClassLoader();
             moduleLayer = parent.defineModulesWithManyLoaders(cf, loader);
 
-            ModuleInfo dm = ClassLibrary.register(moduleLayer, jar);
+            ModuleInfo moduleInfo = ClassLibrary.register(moduleLayer, jar);
 
-            if (dm == null) {
+            if (moduleInfo == null) {
                 return;
             }
 
-            registerProviders(dm, verify);
+            registerProviders(moduleInfo, verify);
 
             addModuleToMap(moduleName);
             SPLUtils.recomputeAllVisibleProviders(rootLayer);
@@ -563,13 +563,13 @@ public class SPLBranch implements SPL {
         }
     }
 
-    protected void registerProviders(ModuleInfo dm, boolean isAutoRegistration) {
-        if (dm.getProviders() == null) {
+    protected void registerProviders(ModuleInfo moduleInfo, boolean isAutoRegistration) {
+        if (moduleInfo.getProviders() == null) {
             return;
         }
-        Path jarPath = dm.getJarPath();
+        Path jarPath = moduleInfo.getJarPath();
 
-        for (String className : dm.getProviders()) {
+        for (String className : moduleInfo.getProviders()) {
 
             if (!isRegistered(className)) {
                 try {

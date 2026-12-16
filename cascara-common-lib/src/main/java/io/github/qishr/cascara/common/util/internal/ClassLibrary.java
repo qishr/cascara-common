@@ -45,7 +45,6 @@ import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -60,7 +59,11 @@ import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.github.qishr.cascara.common.annotation.NonNull;
+import io.github.qishr.cascara.common.annotation.Nullable;
+import io.github.qishr.cascara.common.diagnostic.message.GenericMessage;
+import io.github.qishr.cascara.common.diagnostic.report.Reporter;
 import io.github.qishr.cascara.common.exception.UnexpectedNullValueException;
+import io.github.qishr.cascara.common.i18n.LocalizableMessage;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableClassNotFoundException;
 import io.github.qishr.cascara.common.service.ServiceProvider;
 import io.github.qishr.cascara.common.service.SplConfig;
@@ -72,6 +75,7 @@ import io.github.qishr.cascara.common.util.JreUtils;
 import io.github.qishr.cascara.common.util.UriScheme;
 
 public final class ClassLibrary {
+    private static final Reporter REPORTER = Reporter.forClass(ClassLibrary.class);
     private static final int THREAD_SLEEP = 100;
     private static final Set<String> IGNORE = TypeConfig.get().getIgnore();
 
@@ -93,11 +97,12 @@ public final class ClassLibrary {
         // No public constructor
     }
 
+    @NonNull
     public static Set<String> getAll() {
         ensureAllClasses();
         Set<String> result = new HashSet<>();
-        for (ModuleInfo dm : allModules.values()) {
-            Set<String> classes = dm.getClasses();
+        for (ModuleInfo moduleInfo : allModules.values()) {
+            Set<String> classes = moduleInfo.getClasses();
             if (classes != null) {
                 result.addAll(classes);
             }
@@ -105,9 +110,9 @@ public final class ClassLibrary {
         return result;
     }
 
+    @Nullable
     public static ModuleInfo moduleForClass(String className) {
         ensureAllClasses();
-
         String moduleName = classToModule.get(className);
         if (moduleName == null) {
             Class<?> clazz = classCache.get(className);
@@ -119,12 +124,12 @@ public final class ClassLibrary {
             moduleName = clazz.getModule().getName();
             classToModule.put(className, moduleName);
         }
-        ModuleInfo dm = allModules.get(moduleName);
-        if (dm == null) {
-            System.out.println("No dm for " + className);
+        ModuleInfo moduleInfo = allModules.get(moduleName);
+        if (moduleInfo == null) {
+            REPORTER.debug("No moduleInfo for " + className);
             return null;
         }
-        return dm;
+        return moduleInfo;
     }
 
     @NonNull
@@ -132,9 +137,9 @@ public final class ClassLibrary {
         ensureAllClasses();
         Class<?> clazz = classCache.get(className);
         if (clazz == null) {
-            ModuleInfo dm = moduleForClass(className);
-            if (dm != null) {
-                clazz = loadClass(dm.getModule(), className);
+            ModuleInfo moduleInfo = moduleForClass(className);
+            if (moduleInfo != null) {
+                clazz = loadClass(moduleInfo.getModule(), className);
                 if (clazz != null) {
                     classCache.put(className, clazz);
                 }
@@ -151,45 +156,46 @@ public final class ClassLibrary {
         return clazz;
     }
 
-
+    @NonNull
     public static Set<String> classesAnnotatedWith(Class<? extends Annotation> annotation) {
         return classesAnnotatedWith(annotation.getName());
     }
 
-    @SuppressWarnings("null")
     @NonNull
     public static Set<String> classesAnnotatedWith(String annotation) {
         ensureAnnotations();
         Set<String> classes = annoToClasses.get(annotation);
         return classes == null
-            ? Set.of()
+            ? Objects.requireNonNull(Set.of())
             : classes;
     }
 
-    @SuppressWarnings("null")
     @NonNull
     public static List<String> getSubclasses(String className) {
         ensureHierarchy();
         Set<String> classes = classHierarchy.get(className);
-        return classes == null
+        return Objects.requireNonNull(classes == null
             ? List.of()
-            : classes.stream().sorted().toList();
+            : classes.stream().sorted().toList()
+        );
     }
 
+    @NonNull
     public static Set<String> getInitialProviders() {
         ensureInitialProviders();
         Set<String> result = new HashSet<>();
-        for (ModuleInfo dm : allModules.values()) {
-            if (dm.presentAtBoot()) {
-                Set<String> providers = dm.getProviders();
+        for (ModuleInfo moduleInfo : allModules.values()) {
+            if (moduleInfo.presentAtBoot()) {
+                Set<String> providers = moduleInfo.getProviders();
                 if (providers != null) {
-                    result.addAll(dm.getProviders());
+                    result.addAll(moduleInfo.getProviders());
                 }
             }
         }
         return result;
     }
 
+    @Nullable
     public static ModuleInfo register(ModuleLayer moduleLayer, JarFile jar) {
         Path[] jarPathsArray = new Path[]{ jar.getPath() };
         ModuleFinder finder = ModuleFinder.of(jarPathsArray);
@@ -204,20 +210,20 @@ public final class ClassLibrary {
 
         Module module = moduleLayer.findModule(moduleName).orElse(null);
 
-        ModuleInfoImpl dm = new ModuleInfoImpl(moduleName, module, jar.getPath());
-        dm.getClasses().addAll(classes);
+        ModuleInfoImpl moduleInfo = new ModuleInfoImpl(moduleName, module, jar.getPath());
+        moduleInfo.getClasses().addAll(classes);
 
-        discoverProviders(Set.of(dm));
+        discoverProviders(Set.of(moduleInfo));
 
-        allModules.put(moduleName, dm);
+        allModules.put(moduleName, moduleInfo);
 
-        return dm;
+        return moduleInfo;
     }
 
     // To be called by SPL when no layer has this module loaded any longer
     public static void unregister(String moduleName) {
-        ModuleInfo dm = allModules.get(moduleName);
-        for (String className : dm.getClasses()) {
+        ModuleInfo moduleInfo = allModules.get(moduleName);
+        for (String className : moduleInfo.getClasses()) {
             removeClass(className);
         }
         allModules.remove(moduleName);
@@ -249,7 +255,7 @@ public final class ClassLibrary {
             while (!discoverInitialProviders.finished.get()) {
                 try {
                     Thread.sleep(THREAD_SLEEP);
-                } catch (InterruptedException ignore) {
+                } catch (InterruptedException ignored) {
                 }
             }
         }
@@ -261,7 +267,7 @@ public final class ClassLibrary {
             while (!scanPathClasses.finished.get()) {
                 try {
                     Thread.sleep(THREAD_SLEEP);
-                } catch (InterruptedException ignore) {
+                } catch (InterruptedException ignored) {
                 }
             }
         }
@@ -274,7 +280,7 @@ public final class ClassLibrary {
             while (!scanSystemClasses.finished.get()) {
                 try {
                     Thread.sleep(THREAD_SLEEP);
-                } catch (InterruptedException ignore) {
+                } catch (InterruptedException ignored) {
                 }
             }
         }
@@ -287,7 +293,7 @@ public final class ClassLibrary {
             while (!scanAnnotations.finished.get()) {
                 try {
                     Thread.sleep(THREAD_SLEEP);
-                } catch (InterruptedException ignore) {
+                } catch (InterruptedException ignored) {
                 }
             }
         }
@@ -300,7 +306,7 @@ public final class ClassLibrary {
             while (!scanHierarchy.finished.get()) {
                 try {
                     Thread.sleep(THREAD_SLEEP);
-                } catch (InterruptedException ignore) {
+                } catch (InterruptedException ignored) {
                 }
             }
         }
@@ -318,9 +324,7 @@ public final class ClassLibrary {
                     scanAnnotations();
                     scanHierarchy();
 
-                } catch (Exception e) {
-                    // TODO Auto-generated catch block
-                    e.printStackTrace();
+                } catch (Exception ignored) {
                 } finally {
                     scanPathClasses.finished.set(true);
                     Performance.reportEnd("Classes.scanPathClasses");
@@ -349,8 +353,8 @@ public final class ClassLibrary {
                                     String clsFileName = p.getFileName().toString();
                                     if (!clsFileName.equals("module-info.class")) {
                                         String className = pkgName + "." + clsFileName.substring(0, clsFileName.length() - 6);
-                                        ModuleInfo dm = allModules.get(moduleName);
-                                        if (dm == null) {
+                                        ModuleInfo moduleInfo = allModules.get(moduleName);
+                                        if (moduleInfo == null) {
                                             Set<String> classes = new HashSet<>();
                                             classes.add(className);
                                             Module module = ModuleLayer.boot().findModule(moduleName).orElse(null);
@@ -361,16 +365,14 @@ public final class ClassLibrary {
                                             newInfo.setPresentAtBoot(true);
                                             allModules.put(moduleName, newInfo);
                                         } else {
-                                            dm.getClasses().add(className);
+                                            moduleInfo.getClasses().add(className);
                                         }
                                     }
                                 }
                             }
                         }
                     });
-                } catch (Exception e) {
-                    // TODO Auto-generated catch block
-                    e.printStackTrace();
+                } catch (Exception ignored) {
                 } finally {
                     scanSystemClasses.finished.set(true);
                     Performance.reportEnd("Classes.scanSystemClasses");
@@ -383,16 +385,13 @@ public final class ClassLibrary {
     }
 
     private static void scanInitialClasspathClasses() {
-        // TODO: This could be more efficient
-
         classPath = new ClassPath();
-
         Set<String> cpClasses = classPath.getClasses();
         for (String className : cpClasses) {
             String moduleName = classPath.getModuleForClass(className);
             if (moduleName != null) {
-                ModuleInfo dm = allModules.get(moduleName);
-                if (dm == null) {
+                ModuleInfo moduleInfo = allModules.get(moduleName);
+                if (moduleInfo == null) {
                     Path jarPath = classPath.getPathForModule(moduleName);
                     Set<String> classes = new HashSet<>();
                     classes.add(className);
@@ -400,9 +399,9 @@ public final class ClassLibrary {
                     newInfo.setFromClasspath(true);
                     newInfo.setPresentAtBoot(true);
                     allModules.put(moduleName, newInfo);
-                    dm = newInfo;
+                    moduleInfo = newInfo;
                 }
-                dm.getClasses().add(className);
+                moduleInfo.getClasses().add(className);
                 if (moduleName != null) {
                     classToModule.put(className, moduleName);
                 }
@@ -433,10 +432,10 @@ public final class ClassLibrary {
                     classToModule.put(className, module.getName());
                 }
 
-                ModuleInfoImpl dm = new ModuleInfoImpl(module.getName(), module, jarPath);
-                dm.getClasses().addAll(classes);
-                dm.setPresentAtBoot(true);
-                allModules.put(name, dm);
+                ModuleInfoImpl moduleInfo = new ModuleInfoImpl(module.getName(), module, jarPath);
+                moduleInfo.getClasses().addAll(classes);
+                moduleInfo.setPresentAtBoot(true);
+                allModules.put(name, moduleInfo);
             }
         }
     }
@@ -457,7 +456,7 @@ public final class ClassLibrary {
                         try {
                             candidate = ClassLibrary.classForName(className);
                         } catch (Throwable t) {
-                            error(t, className);
+                            error(t, GenericMessage.CLASS_LOAD_FAILED, className);
                             continue;
                         }
 
@@ -500,9 +499,7 @@ public final class ClassLibrary {
                             for (Class<?> superType : ancestry) {
                                 classHierarchy.computeIfAbsent(superType.getName(), key -> ConcurrentHashMap.newKeySet()).add(className);
                             }
-                        } catch (ClassNotFoundException e) {
-                            // TODO Auto-generated catch block
-                            // e.printStackTrace();
+                        } catch (ClassNotFoundException ignored) {
                         }
                     }
                 } finally {
@@ -517,17 +514,17 @@ public final class ClassLibrary {
     }
 
     private static void discoverProviders(Collection<ModuleInfo> modules) {
-        for (ModuleInfo dm : modules) {
+        for (ModuleInfo moduleInfo : modules) {
             if (SplConfig.get().isScanClassesEnabled()) {
-                for (String className : dm.getClasses()) {
+                for (String className : moduleInfo.getClasses()) {
                     if (isJrePackage(className) || isExcluded(className)) {
                         continue;
                     }
-                    if (dm.getProviders() != null && dm.getProviders().contains(className)) {
+                    if (moduleInfo.getProviders() != null && moduleInfo.getProviders().contains(className)) {
                         continue;
                     }
                     try {
-                        Module module = dm.getModule();
+                        Module module = moduleInfo.getModule();
                         Class<?> clazz = loadClass(module, className);
 
                         // MUST verify class is a concrete ServiceProvider implementation
@@ -536,22 +533,25 @@ public final class ClassLibrary {
                                 && !clazz.isInterface()
                                 && !java.lang.reflect.Modifier.isAbstract(clazz.getModifiers())) {
 
-                            if (dm.getProviders() == null) {
-                                ((ModuleInfoImpl)dm).providers = new ConcurrentSkipListSet<>();
+                            if (moduleInfo.getProviders() == null) {
+                                ((ModuleInfoImpl)moduleInfo).providers = new ConcurrentSkipListSet<>();
                             }
-                            dm.getProviders().add(className);
+                            moduleInfo.getProviders().add(className);
 
                             classCache.put(className, clazz);
                         }
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        // TODO
+                    } catch (Exception ignored) {
                     }
                 }
             } else {
-                // TODO: Read provides
-                // ref.descriptor().provides().forEach(p -> classes.addAll(p.providers()));
-                System.out.println("TODO: read provides");
+                if (ClassLibrary.class.getModule().isNamed()) {
+                    // TODO: Read provides
+                    // ref.descriptor().provides().forEach(p -> classes.addAll(p.providers()));
+                    REPORTER.error(GenericMessage.ERROR, "Reading module 'provides' not implemented yet");
+                } else {
+                    // TODO: Read services file
+                    REPORTER.error(GenericMessage.ERROR, "Reading module JAR services file not implemented yet");
+                }
             }
         }
     }
@@ -577,31 +577,29 @@ public final class ClassLibrary {
         }
     }
 
+    @Nullable
     private static Class<?> loadClass(Module module, String className) {
-        // ClassLoader cl = ClassLoader.getSystemClassLoader();
         ClassLoader cl = JreUtils.getEffectiveClassLoader();
         try {
             Class<?> clazz = module == null
                 ? Class.forName(className, false, cl)
                 : Class.forName(module, className);
             return clazz;
-        } catch (ClassNotFoundException | NoClassDefFoundError e) {
-            // return null;
-        } catch (Exception e) {
-            // TODO: Specific exceptions
-            // return null;
+        } catch (ClassNotFoundException | NoClassDefFoundError ignored) {
+        } catch (Exception ignored) {
         }
         try {
             // Fallback to caller classloader (covers test runner frameworks)
             return Class.forName(className, false, ClassLibrary.class.getClassLoader());
-        } catch (NoClassDefFoundError | ClassNotFoundException e2) {
-            return null;
+        } catch (NoClassDefFoundError | ClassNotFoundException ignored) {
+        } catch (Exception ignored) {
         }
+        return null;
     }
 
+    @NonNull
     private static Set<String> findModuleClasses(ModuleReference ref) {
         Set<String> classes = new LinkedHashSet<>();
-
         if (ref != null) {
             String moduleName = ref.descriptor().name();
             try (ModuleReader reader = ref.open()) {
@@ -640,10 +638,10 @@ public final class ClassLibrary {
                 classToModule.put(className, moduleName);
             }
         }
-
         return classes;
     }
 
+    @Nullable
     private static ModuleReference findModuleReference(Module module) {
         ModuleLayer layer = module.getLayer();
         if (layer != null) {
@@ -655,6 +653,7 @@ public final class ClassLibrary {
         return ModuleFinder.ofSystem().find(module.getName()).orElse(null);
     }
 
+    @Nullable
     private static Path resolvePath(ModuleReference ref) {
         return ref.location().map(uri -> {
             UriScheme scheme = UriScheme.of(uri);
@@ -706,11 +705,10 @@ public final class ClassLibrary {
         return false;
     }
 
-    private static void error(Throwable t, String className) {
-        // TODO: No system output
+    private static void error(Throwable t, LocalizableMessage message, Object... details) {
         Class<?> tc = t.getClass();
         if (tc != ClassNotFoundException.class && tc != NoClassDefFoundError.class) {
-            System.err.println(className + ": " + t.getClass().getSimpleName() + ": " + t.getMessage());
+            REPORTER.error(t, message, details);
         }
     }
 
@@ -730,7 +728,10 @@ public final class ClassLibrary {
     public static class ModuleInfoImpl implements ModuleInfo {
         private final Module module;
         private final String name;
+
+        @NonNull
         private final Set<String> classes = new ConcurrentSkipListSet<>();
+
         private Set<String> providers;
         private final Path jarPath;
 
@@ -743,18 +744,22 @@ public final class ClassLibrary {
             this.jarPath = jarPath;
         }
 
+        @Nullable
         public Module getModule() {
             return module;
         }
 
+        @Nullable
         public String getName() {
             return name;
         }
 
+        @NonNull
         public Set<String> getClasses() {
             return classes;
         }
 
+        @Nullable
         public Set<String> getProviders() {
             return providers;
         }
@@ -775,27 +780,31 @@ public final class ClassLibrary {
             presentAtBoot = v;
         }
 
+        @Nullable
         public Path getJarPath() {
             return jarPath;
         }
 
         @Override
         public int hashCode() {
-            // TODO: use module version too
+            // TODO: Do these methods need to care about module version?
+            // Only one version of a module can be loaded at a time.
             return Objects.hash(name);
         }
+
         @Override
         public boolean equals(Object obj) {
-            // TODO: use module version too
+            // TODO: use module version too?
             if (!(obj instanceof ModuleInfoImpl other)) {
                 return false;
             }
             return module.getName().equals(other.name);
         }
 
+        @NonNull
         @Override
         public String toString() {
-            // TODO: use module version too
+            // TODO: use module version too?
             return "Module " + name;
         }
     }
