@@ -468,9 +468,6 @@ public class SPLBranch implements SPL {
 
             jarPaths.add(jarPath);
 
-            // TODO: Is this needed?
-            // modulePath = new ModulePath(jarPaths);
-
             // 1. Create a finder for modules in this layer
             Path[] jarPathsArray = jarPaths.toArray(new Path[]{});
             ModuleFinder finder = ModuleFinder.of(jarPathsArray);
@@ -719,7 +716,6 @@ public class SPLBranch implements SPL {
         String providerFqcn = providerClass.getName();
         if (!isRegistered(providerFqcn)) {
             ServiceProvider instance = (ServiceProvider) SPLUtils.instantiate(providerClass);
-            // Path jarPath = modulePath != null ? modulePath.getPathForModule(providerClass.getModule().getName()) : null;
             registerProvider(instance, null, false);
             if (SPLRoot.isBooting.get()) {
                 rootLayer.bootProviders.add(providerFqcn);
