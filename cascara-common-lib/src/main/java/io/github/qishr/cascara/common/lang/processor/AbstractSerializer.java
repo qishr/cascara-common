@@ -34,6 +34,7 @@
 
 package io.github.qishr.cascara.common.lang.processor;
 
+import java.io.IOException;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
@@ -42,13 +43,19 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.lang.reflect.WildcardType;
+import java.net.URI;
+import java.nio.file.Path;
+import java.security.CodeSource;
+import java.security.ProtectionDomain;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -63,6 +70,7 @@ import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.annotation.FormatPresentation;
 import io.github.qishr.cascara.common.annotation.NonNull;
 import io.github.qishr.cascara.common.annotation.Nullable;
+import io.github.qishr.cascara.common.annotation.SchemaDefinition;
 import io.github.qishr.cascara.common.annotation.SchemaID;
 import io.github.qishr.cascara.common.diagnostic.Diagnostic.Level;
 import io.github.qishr.cascara.common.diagnostic.message.DiagnosticMessage;
@@ -93,7 +101,11 @@ import io.github.qishr.cascara.common.type.TypeConfig;
 import io.github.qishr.cascara.common.type.TypeDescriptor;
 import io.github.qishr.cascara.common.type.TypeReference;
 import io.github.qishr.cascara.common.type.TypeSerializer;
+import io.github.qishr.cascara.common.util.Cascara;
 import io.github.qishr.cascara.common.util.Classes;
+import io.github.qishr.cascara.common.util.JarFile;
+import io.github.qishr.cascara.common.util.JarManifest;
+import io.github.qishr.cascara.common.util.JreUtils;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 
 public abstract class AbstractSerializer<
@@ -303,7 +315,17 @@ public abstract class AbstractSerializer<
             throw new SerializerException(LangMessage.AST_FACTORY_FAIL_MAP);
         }
 
-        for (Field field : targetResolver.getAllSerializableFields(jvmType)) {
+        List<Field> fields = targetResolver.getAllSerializableFields(jvmType);
+
+        String schemaId = getSchemaId(jvmInstance, fields);
+
+        if (!schemaId.isEmpty()) {
+            K keyNode = astFactory.createKey("$schema");
+            N valueNode = createScalar(schemaId);
+            objectMap.put(keyNode, valueNode);
+        }
+
+        for (Field field : fields) {
             String fieldName = ReflectionUtils.getEffectiveName(field);
             Object value;
 
@@ -316,16 +338,6 @@ public abstract class AbstractSerializer<
             }
 
             if (field.isAnnotationPresent(SchemaID.class)) {
-                try {
-                    value = field.get(jvmInstance);
-                    if (value != null) {
-                        K keyNode = astFactory.createKey("$schema");
-                        N valueNode = createScalar(value.toString());
-                        objectMap.put(keyNode, valueNode);
-                    }
-                } catch (IllegalAccessException e) {
-                    throw new SerializerException(e, LangMessage.FIELD_NOT_ACCESSIBLE, field.getName());
-                }
                 continue;
             }
 
@@ -1141,7 +1153,98 @@ public abstract class AbstractSerializer<
         return !jvmInstance.getClass().isEnum() && PrimitiveType.of(jvmInstance).isScalar();
     }
 
+    @NonNull
+    private String getSchemaId(Object jvmInstance, List<Field> fields) {
+        // TODO: This must be slow, so cache the result and cache anything else useful
 
+        Class<?> jvmType = jvmInstance.getClass();
+        for (Field field : fields) {
+            // Try to make the field accessible. If this fails, continue to the next field.
+            try {
+                field.setAccessible(true);
+            } catch (InaccessibleObjectException e) {
+                warnInaccessible(jvmType, field, e);
+                continue;
+            }
+
+            if (field.isAnnotationPresent(SchemaID.class)) {
+                try {
+                    Object value = field.get(jvmInstance);
+                    if (value != null) {
+
+                        // TODO: Remove this
+                        // System.out.println("SCHEMA ID: " + value);
+
+                        return Objects.requireNonNull(value.toString());
+                    }
+                } catch (IllegalAccessException e) {
+                    throw new SerializerException(e, LangMessage.FIELD_NOT_ACCESSIBLE, field.getName());
+                }
+                continue;
+            }
+        }
+        if (jvmType.isAnnotationPresent(SchemaDefinition.class)) {
+            SchemaDefinition def = jvmType.getAnnotation(SchemaDefinition.class);
+
+            // TODO: This has a lot in common with JreUtils.getRawModuleVersion
+            // Unify them
+
+            String moduleName = jvmType.getModule().getName();
+            if (moduleName == null || moduleName.isEmpty()) {
+
+                System.out.println("Trying code source");
+
+                try {
+                    ProtectionDomain pd = jvmType.getProtectionDomain();
+                    CodeSource cs = pd.getCodeSource();
+                    URI uri = cs.getLocation().toURI();
+
+                    System.out.println("URI " + uri);
+
+                    try (JarFile jar = JarFile.open(Path.of(uri))) {
+                        moduleName = jar.getModuleName();
+                    }
+                } catch (Exception e) {
+                }
+            }
+
+            if (moduleName == null || moduleName.isEmpty()) {
+                try {
+                    JarManifest manifest = JarManifest.parse(JreUtils.getResourceAsString(jvmType, "/META-INF/MANIFEST.MF"));
+                    moduleName = manifest.getString("Module-Name");
+                    // return manifest.getString("Implementation-Version");
+                } catch (IOException e) {
+                }
+            }
+
+            if (moduleName == null || moduleName.isEmpty()) {
+                System.err.println("ERROR: Unable to get module name");
+            }
+
+            String schemaName = def.name();
+            String schemaVersion = def.version();
+
+            if (def.name().isEmpty()) {
+                return Cascara.SCHEMA_SERVICE_URI +
+                        "/" + moduleName +
+                        "/dynamic/" + jvmType.getName();
+            } else {
+                if (schemaVersion.isBlank()) {
+                    schemaVersion = JreUtils.getRawModuleVersion(jvmType);
+                    if (schemaVersion == null) {
+                        // TODO: Exception
+                        System.err.println("NO VERSION");
+                        return "";
+                    }
+                }
+                return Cascara.SCHEMA_SERVICE_URI +
+                        "/" + moduleName +
+                        "/draft/" + schemaName +
+                        "/" + schemaVersion;
+            }
+        }
+        return "";
+    }
 
     //
     // Type Descriptors and Presentation

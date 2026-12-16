@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import org.junit.jupiter.api.Test;
 
+import io.github.qishr.cascara.common.annotation.SchemaDefinition;
 import io.github.qishr.cascara.common.annotation.SchemaID;
 import io.github.qishr.cascara.common.lang.ast.AstNode;
 import io.github.qishr.cascara.common.lang.ast.MapAstNode;
+import io.github.qishr.cascara.common.util.JreUtils;
 
 // @Disabled()
 public class SerializerSchemaUriTest extends SerializerTestBase {
@@ -25,5 +27,23 @@ public class SerializerSchemaUriTest extends SerializerTestBase {
         MapAstNode<?,?,?> rootMap = (MapAstNode<?,?,?>) rootNode;
         String schemaUri = rootMap.getString("$schema");
         assertEquals(SchemaFieldTestClass.SCHEMA, schemaUri);
+    }
+
+    @SchemaDefinition(name = "schema-field-test")
+    public static class SchemaDefTestClass {
+        String s;
+    }
+
+    @Test
+    void test_schemaDefIdIsSerialized() {
+        String expectedVersion = JreUtils.getRawModuleVersion(getClass());
+        String expectedUri = "cascara://core/schema-service/cascara.common/draft/schema-field-test/" + expectedVersion;
+        Serializer<?> serializer = newSerializer();
+        SchemaDefTestClass sft = new SchemaDefTestClass();
+        AstNode rootNode = serializer.toAst(sft);
+        assertInstanceOf(MapAstNode.class, rootNode);
+        MapAstNode<?,?,?> rootMap = (MapAstNode<?,?,?>) rootNode;
+        String schemaUri = rootMap.getString("$schema");
+        assertEquals(expectedUri, schemaUri);
     }
 }

@@ -150,12 +150,10 @@ tasks.register('testWithoutJPMS', Test) {
 
 // Ensure running `gradle check` triggers all test modes
 tasks.named('check') {
-    // dependsOn tasks.named('test'), tasks.named('testJarJPMS'), tasks.named('testWithoutJPMS'), tasks.named('testJarWithoutJPMS')
     dependsOn tasks.named('test'), tasks.named('testWithoutJPMS')
 }
 
 tasks.named('test', addCascaraCommonTestOpens)
-// tasks.named('testJarJPMS', addCascaraCommonTestOpens)
 
 tasks.withType(Test).configureEach {
     testLogging {

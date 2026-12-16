@@ -43,6 +43,8 @@ import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.CodeSource;
+import java.security.ProtectionDomain;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -61,6 +63,8 @@ import io.github.qishr.cascara.common.semver.SemVerException;
 
 @ConfigNamespace("cascara")
 public class Cascara extends Config {
+    public static final String SCHEMA_SERVICE_URI = "cascara://core/schema-service";
+
     private static final AtomicBoolean initialized = new AtomicBoolean(false);
 
     @ConfigSetting(name = "home")
@@ -264,12 +268,32 @@ public class Cascara extends Config {
 
     public SemVer getCommonVersion() {
         if (commonVersion == null) {
-            try {
-                JarManifest manifest = JarManifest.parse(JreUtils.getResourceAsString(Cascara.class, "/META-INF/MANIFEST.MF"));
-                commonVersion = new SemVer(manifest.getString("Implementation-Version", "0.0.0"));
-            } catch (IOException e) {
-                commonVersion = new SemVer("0.0.0");
-            }
+            // try {
+
+                String versionString = JreUtils.getRawModuleVersion(Cascara.class);
+                if (versionString == null) {
+                    commonVersion = new SemVer("0.0.0");
+                } else {
+                    commonVersion = new SemVer(versionString);
+                }
+
+            //     // TODO: Remove this
+            //     ProtectionDomain pd = Cascara.class.getProtectionDomain();
+            //     CodeSource cs = pd.getCodeSource();
+            //     System.out.println("CS " + cs.getLocation());
+
+
+
+            //     JarManifest manifest = JarManifest.parse(JreUtils.getResourceAsString(Cascara.class, "/META-INF/MANIFEST.MF"));
+
+            //     // TODO: Remove this
+            //     System.out.println("Cascara.getCommonVersion: manifest version " + manifest.getVersion());
+            //     System.out.println("Cascara.getCommonVersion: Implementation-Version " + manifest.getString("Implementation-Version"));
+
+            //     commonVersion = new SemVer(manifest.getString("Implementation-Version", "0.0.0"));
+            // } catch (IOException e) {
+            //     commonVersion = new SemVer("0.0.0");
+            // }
         }
         return commonVersion;
     }

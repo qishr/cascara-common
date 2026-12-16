@@ -134,7 +134,6 @@ public class TypeResolver {
             if (rawClass.isInterface() || Modifier.isAbstract(rawClass.getModifiers())) {
                 String concreteName = typeConfig.getMapping(rawClass.getCanonicalName());
                 if (concreteName != null) {
-                    // TODO: loadClassSafely in ClassHierarchy could be adapted to work better here
                     Class<?> concreteClass = null;
                     try {
                         concreteClass = Classes.classForName(concreteName);

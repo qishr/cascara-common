@@ -38,7 +38,11 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.security.CodeSource;
+import java.security.ProtectionDomain;
 
 import io.github.qishr.cascara.common.annotation.Experimental;
 import io.github.qishr.cascara.common.annotation.Nullable;
@@ -168,6 +172,34 @@ public class JreUtils {
             }
         }
         return null;
+    }
+
+    @Nullable
+    public static String getRawModuleVersion(Class<?> clazz) {
+        if (isJpmsEnabled()) {
+            return clazz.getModule().getDescriptor().rawVersion().orElse(null);
+        }
+
+        try {
+            ProtectionDomain pd = clazz.getProtectionDomain();
+            CodeSource cs = pd.getCodeSource();
+            URI uri = cs.getLocation().toURI();
+            try (JarFile jar = JarFile.open(Path.of(uri))) {
+                // System.out.println("CS " + cs.getLocation());
+                JarManifest manifest = jar.getManifest();
+                // return manifest.getVersion().toString();
+                return manifest.getString("Implementation-Version");
+            }
+        } catch (Exception e) {
+
+        }
+
+        try {
+            JarManifest manifest = JarManifest.parse(JreUtils.getResourceAsString(clazz, "/META-INF/MANIFEST.MF"));
+            return manifest.getString("Implementation-Version");
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     public static ProcessHandle parentProcess() {
