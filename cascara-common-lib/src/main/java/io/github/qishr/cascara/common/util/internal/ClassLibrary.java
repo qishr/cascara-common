@@ -66,7 +66,6 @@ import io.github.qishr.cascara.common.exception.UnexpectedNullValueException;
 import io.github.qishr.cascara.common.i18n.LocalizableMessage;
 import io.github.qishr.cascara.common.i18n.exception.LocalizableClassNotFoundException;
 import io.github.qishr.cascara.common.service.ServiceProvider;
-import io.github.qishr.cascara.common.service.SplConfig;
 import io.github.qishr.cascara.common.type.TypeConfig;
 import io.github.qishr.cascara.common.util.ClassPath;
 import io.github.qishr.cascara.common.util.Classes.ModuleInfo;
@@ -140,14 +139,8 @@ public final class ClassLibrary {
             ModuleInfo moduleInfo = moduleForClass(className);
             if (moduleInfo != null) {
                 clazz = loadClass(moduleInfo.getModule(), className);
-                if (clazz != null) {
-                    classCache.put(className, clazz);
-                }
             } else {
                 clazz = loadClass(null, className);
-                if (clazz != null) {
-                    classCache.put(className, clazz);
-                }
             }
         }
         if (clazz == null) {
@@ -515,42 +508,30 @@ public final class ClassLibrary {
 
     private static void discoverProviders(Collection<ModuleInfo> modules) {
         for (ModuleInfo moduleInfo : modules) {
-            if (SplConfig.get().isScanClassesEnabled()) {
-                for (String className : moduleInfo.getClasses()) {
-                    if (isJrePackage(className) || isExcluded(className)) {
-                        continue;
-                    }
-                    if (moduleInfo.getProviders() != null && moduleInfo.getProviders().contains(className)) {
-                        continue;
-                    }
-                    try {
-                        Module module = moduleInfo.getModule();
-                        Class<?> clazz = loadClass(module, className);
-
-                        // MUST verify class is a concrete ServiceProvider implementation
-                        if (clazz != null
-                                && ServiceProvider.class.isAssignableFrom(clazz)
-                                && !clazz.isInterface()
-                                && !java.lang.reflect.Modifier.isAbstract(clazz.getModifiers())) {
-
-                            if (moduleInfo.getProviders() == null) {
-                                ((ModuleInfoImpl)moduleInfo).providers = new ConcurrentSkipListSet<>();
-                            }
-                            moduleInfo.getProviders().add(className);
-
-                            classCache.put(className, clazz);
-                        }
-                    } catch (Exception ignored) {
-                    }
+            for (String fqcn : moduleInfo.getClasses()) {
+                if (isJrePackage(fqcn) || isExcluded(fqcn)) {
+                    continue;
                 }
-            } else {
-                if (ClassLibrary.class.getModule().isNamed()) {
-                    // TODO: Read provides
-                    // ref.descriptor().provides().forEach(p -> classes.addAll(p.providers()));
-                    REPORTER.error(GenericMessage.ERROR, "Reading module 'provides' not implemented yet");
-                } else {
-                    // TODO: Read services file
-                    REPORTER.error(GenericMessage.ERROR, "Reading module JAR services file not implemented yet");
+                if (moduleInfo.getProviders() != null && moduleInfo.getProviders().contains(fqcn)) {
+                    continue;
+                }
+                try {
+                    Module module = moduleInfo.getModule();
+                    Class<?> clazz = loadClass(module, fqcn);
+
+                    // verify class is a concrete ServiceProvider implementation
+                    if (clazz != null
+                            && ServiceProvider.class.isAssignableFrom(clazz)
+                            && !clazz.isInterface()
+                            && !java.lang.reflect.Modifier.isAbstract(clazz.getModifiers())) {
+
+                        if (moduleInfo.getProviders() == null) {
+                            ((ModuleInfoImpl)moduleInfo).providers = new ConcurrentSkipListSet<>();
+                        }
+                        moduleInfo.getProviders().add(fqcn);
+                        classCache.put(fqcn, clazz);
+                    }
+                } catch (Exception ignored) {
                 }
             }
         }
@@ -584,13 +565,16 @@ public final class ClassLibrary {
             Class<?> clazz = module == null
                 ? Class.forName(className, false, cl)
                 : Class.forName(module, className);
+            classCache.put(className, clazz);
             return clazz;
         } catch (ClassNotFoundException | NoClassDefFoundError ignored) {
         } catch (Exception ignored) {
         }
         try {
             // Fallback to caller classloader (covers test runner frameworks)
-            return Class.forName(className, false, ClassLibrary.class.getClassLoader());
+            Class<?> clazz = Class.forName(className, false, ClassLibrary.class.getClassLoader());
+            classCache.put(className, clazz);
+            return clazz;
         } catch (NoClassDefFoundError | ClassNotFoundException ignored) {
         } catch (Exception ignored) {
         }

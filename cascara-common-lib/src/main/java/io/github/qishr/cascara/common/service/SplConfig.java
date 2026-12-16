@@ -52,9 +52,6 @@ public final class SplConfig extends Config {
     private boolean discover = true;
 
     @ConfigSetting()
-    private boolean scanClasses = true;
-
-    @ConfigSetting()
     private boolean bootErrorsToConsole = false;
 
     @ConfigSetting()
@@ -93,10 +90,6 @@ public final class SplConfig extends Config {
 
     public boolean isDiscoveryEnabled() {
         return discover;
-    }
-
-    public boolean isScanClassesEnabled() {
-        return scanClasses;
     }
 
     public boolean bootErrorsToConsole() {

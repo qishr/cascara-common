@@ -48,6 +48,7 @@ public enum GenericMessage implements LocalizableMessage {
     ERROR("ERROR-101", "{0}"),
     LOGGER_NOT_FOUND("ERROR-102", "Logger class not found: {0}"),
     LOGGER_INIT_FAIL("ERROR-103", "Logger initialization failed: {0}"),
+    UNIMPLEMENTED("ERROR-111", "Unimplemented: {0}"),
     UNIMPLEMENTED_METHOD("ERROR-112", "Unimplemented method: {0}.{1}"),
     UNEXPECTED_NULL_VALUE("ERROR-113","Unexpected null value \"{1}\" in {0}"),
     UNEXPECTED_NULL_RETURN("ERROR-114", "Unexpected null return value from {0}.{1}"),

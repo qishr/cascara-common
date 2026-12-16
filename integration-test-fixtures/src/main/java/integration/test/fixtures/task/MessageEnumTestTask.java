@@ -17,7 +17,7 @@ public class MessageEnumTestTask extends AbstractExecutionTask<MessageEnumTestIn
         // 1. Load the specified message enum
         Class<?> messageEnum = Class.forName(input.messageEnumFqcn);
 
-        // System.out.println("Message enum: " + messageEnum);
+        System.out.println("Message enum: " + messageEnum);
 
         // 2. Register translations
         if (!localizer.registerTranslations(messageEnum, input.translationPath)) {
