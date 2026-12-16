@@ -176,9 +176,9 @@ public class MessageLocalizer extends Localizer {
         }
     }
 
-    public boolean registerTranslations(LocalizedMessages translation) {
+    public boolean registerTranslations(LocalizedMessages source) {
         try {
-            String languageTag = translation.getLanguageTag();
+            String languageTag = source.getLanguageTag();
             if (languageTag == null) {
                 error("No `lang` key specified in translations file");
                 return false;
@@ -188,7 +188,7 @@ public class MessageLocalizer extends Localizer {
                 translations = new HashMap<>();
                 translationsByLanguage.put(languageTag, translations);
             }
-            mergeMaps(translations, translation.getTranslations());
+            mergeMaps(source.getTranslations(), translations);
             if (usingAutoLocale) {
                 setActiveLanguage(AUTOMATIC);
             }
@@ -250,6 +250,7 @@ public class MessageLocalizer extends Localizer {
         Object current = languageTree;
         for (String part : parts) {
             if (current instanceof Map<?, ?> map) {
+                // TODO: This should be case insensitive
                 current = map.get(part);
             } else {
                 return null;
@@ -262,16 +263,22 @@ public class MessageLocalizer extends Localizer {
     /// If a key already exists, the new value overwrites the old one.
     /// This allows modules to "patch" or add to the global dictionary.
     @SuppressWarnings("unchecked")
-    private void mergeMaps(Map<String, Object> target, Map<String, Object> source) {
+    private void mergeMaps(Map<String, Object> source, Map<String, Object> target) {
         for (Map.Entry<String, Object> entry : source.entrySet()) {
             String key = entry.getKey().toLowerCase();
             Object sourceValue = entry.getValue();
 
-            if (sourceValue instanceof Map && target.get(key) instanceof Map) {
+            if (sourceValue instanceof Map) {
+                Object targetValue = target.get(key);
+                if (targetValue == null) {
+                    // The target doesn't have this branch yet
+                    targetValue = new HashMap<String, Object>();
+                    target.put(key, targetValue);
+                }
                 // Both are maps, so we need to dive deeper and merge them
-                mergeMaps((Map<String, Object>) target.get(key), (Map<String, Object>) sourceValue);
+                mergeMaps((Map<String, Object>) sourceValue, (Map<String, Object>) targetValue);
             } else {
-                // It's a leaf node (String/List) or the target doesn't have this branch yet.
+                // It's a leaf node (String/List).
                 // Just put the source value in.
                 target.put(key, sourceValue);
             }
