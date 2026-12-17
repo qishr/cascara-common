@@ -426,35 +426,6 @@ public class JarFile extends ZipFile {
         });
     }
 
-    /// Discovers top top-level classes of class files.
-    /// Does not look at nested classes.
-    private void old_discoverClasses() {
-        String classRoot = getClassRoot();
-        List<ZipEntry> allFiles = getEntries(classRoot);
-        classNames = new HashSet<>();
-        for (ZipEntry entry : allFiles) {
-            // String entryName = entry.getName();
-            String entryName = entry.getName().substring(classRoot.length());
-
-            // TODO: multirelease JAR
-            if (entryName.startsWith(META_INF)) {
-                continue;
-            }
-
-            if (entryName.endsWith(".class")) {
-                if (entryName.endsWith("module-info.class")) {
-                    continue;
-                }
-                String className = entryName
-                    .replace("/", ".")
-                    .replace("\\", ".")
-                    .substring(0, entryName.length() - 6); // Remove DOT_CLASS
-                classNames.add(className);
-            }
-        }
-    }
-
-
     private void discoverPackages() {
         packageNames = new HashSet<>();
         List<ZipEntry> files = getEntries("");
