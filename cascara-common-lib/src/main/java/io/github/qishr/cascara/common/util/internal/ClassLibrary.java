@@ -114,18 +114,37 @@ public final class ClassLibrary {
         ensureAllClasses();
         String moduleName = classToModule.get(className);
         if (moduleName == null) {
-            Class<?> clazz = classCache.get(className);
 
-            if (clazz == null || !clazz.getModule().isNamed()) {
+            // We arrive here for things like the following, but loadClass handles them:
+            //
+            // [B
+            // [Ljava.lang.Byte;
+            // [C
+            // [Ljava.lang.Character;
+
+            REPORTER.debug("No classToModule for " + className);
+
+            Class<?> clazz = loadClass(null, className);
+            if (clazz == null) {
+                REPORTER.debug("Failed to load class " + className);
                 return null;
             }
 
             moduleName = clazz.getModule().getName();
+
+            if (moduleName == null || moduleName.isEmpty()) {
+                moduleName = JreUtils.getModuleName(clazz);
+                if (moduleName == null) {
+                    REPORTER.debug("Failed to get module for " + className);
+                    return null;
+                }
+            }
+
             classToModule.put(className, moduleName);
         }
         ModuleInfo moduleInfo = allModules.get(moduleName);
         if (moduleInfo == null) {
-            REPORTER.debug("No moduleInfo for " + className);
+            REPORTER.debug("No moduleInfo for " + moduleName + "/" + className);
             return null;
         }
         return moduleInfo;
@@ -156,6 +175,7 @@ public final class ClassLibrary {
 
     @NonNull
     public static Set<String> classesAnnotatedWith(String annotation) {
+        ensurePathClasses();
         ensureAnnotations();
         Set<String> classes = annoToClasses.get(annotation);
         return classes == null
@@ -165,6 +185,7 @@ public final class ClassLibrary {
 
     @NonNull
     public static List<String> getSubclasses(String className) {
+        ensureAllClasses();
         ensureHierarchy();
         Set<String> classes = classHierarchy.get(className);
         return Objects.requireNonNull(classes == null
@@ -276,12 +297,14 @@ public final class ClassLibrary {
                 } catch (InterruptedException ignored) {
                 }
             }
+
+            ensureAnnotations();
+            ensureHierarchy();
         }
     }
 
     private static void ensureAnnotations() {
         if (!scanAnnotations.finished.get()) {
-            ensurePathClasses();
             scanAnnotations();
             while (!scanAnnotations.finished.get()) {
                 try {
@@ -294,7 +317,6 @@ public final class ClassLibrary {
 
     private static void ensureHierarchy() {
         if (!scanHierarchy.finished.get()) {
-            ensureAllClasses();
             scanHierarchy();
             while (!scanHierarchy.finished.get()) {
                 try {
@@ -312,11 +334,6 @@ public final class ClassLibrary {
                 try {
                     scanInitialModuleClasses();
                     scanInitialClasspathClasses();
-
-                    // Scan annotations and hierarchy in the background.
-                    scanAnnotations();
-                    scanHierarchy();
-
                 } catch (Exception ignored) {
                 } finally {
                     scanPathClasses.finished.set(true);
@@ -351,7 +368,6 @@ public final class ClassLibrary {
                                             Set<String> classes = new HashSet<>();
                                             classes.add(className);
                                             Module module = ModuleLayer.boot().findModule(moduleName).orElse(null);
-                                            classToModule.put(className, moduleName);
                                             ModuleInfoImpl newInfo = new ModuleInfoImpl(moduleName, module, null);
                                             newInfo.getClasses().addAll(classes);
                                             newInfo.setFromClasspath(true);
@@ -360,6 +376,7 @@ public final class ClassLibrary {
                                         } else {
                                             moduleInfo.getClasses().add(className);
                                         }
+                                        classToModule.put(className, moduleName);
                                     }
                                 }
                             }
@@ -378,11 +395,25 @@ public final class ClassLibrary {
     }
 
     private static void scanInitialClasspathClasses() {
+        // TODO: If we avoid using ClassPath we can make this more efficient
         classPath = new ClassPath();
         Set<String> cpClasses = classPath.getClasses();
         for (String className : cpClasses) {
+            if (isExcluded(className)) {
+                continue;
+            }
             String moduleName = classPath.getModuleForClass(className);
-            if (moduleName != null) {
+
+            if (moduleName == null || moduleName.isEmpty()) {
+                //
+                // REPORTER.debug("No classpath module cache for " + className);
+                Class<?> clazz = loadClass(null, className);
+                if (clazz != null) {
+                    moduleName = JreUtils.getModuleName(clazz);
+                }
+            }
+
+            if (moduleName != null && !moduleName.isEmpty()) {
                 ModuleInfo moduleInfo = allModules.get(moduleName);
                 if (moduleInfo == null) {
                     Path jarPath = classPath.getPathForModule(moduleName);
@@ -395,9 +426,7 @@ public final class ClassLibrary {
                     moduleInfo = newInfo;
                 }
                 moduleInfo.getClasses().add(className);
-                if (moduleName != null) {
-                    classToModule.put(className, moduleName);
-                }
+                classToModule.put(className, moduleName);
             }
         }
     }
@@ -421,13 +450,17 @@ public final class ClassLibrary {
 
                 Set<String> classes = findModuleClasses(ref);
 
+                ModuleInfoImpl moduleInfo = new ModuleInfoImpl(module.getName(), module, jarPath);
+                moduleInfo.setPresentAtBoot(true);
+
                 for (String className : classes) {
+                    if (isExcluded(className)) {
+                        continue;
+                    }
                     classToModule.put(className, module.getName());
+                    moduleInfo.getClasses().add(className);
                 }
 
-                ModuleInfoImpl moduleInfo = new ModuleInfoImpl(module.getName(), module, jarPath);
-                moduleInfo.getClasses().addAll(classes);
-                moduleInfo.setPresentAtBoot(true);
                 allModules.put(name, moduleInfo);
             }
         }
@@ -560,9 +593,13 @@ public final class ClassLibrary {
 
     @Nullable
     private static Class<?> loadClass(Module module, String className) {
+        Class<?> clazz = classCache.get(className);
+        if (clazz != null) {
+            return clazz;
+        }
         ClassLoader cl = JreUtils.getEffectiveClassLoader();
         try {
-            Class<?> clazz = module == null
+            clazz = module == null
                 ? Class.forName(className, false, cl)
                 : Class.forName(module, className);
             classCache.put(className, clazz);
@@ -572,7 +609,7 @@ public final class ClassLibrary {
         }
         try {
             // Fallback to caller classloader (covers test runner frameworks)
-            Class<?> clazz = Class.forName(className, false, ClassLibrary.class.getClassLoader());
+            clazz = Class.forName(className, false, ClassLibrary.class.getClassLoader());
             classCache.put(className, clazz);
             return clazz;
         } catch (NoClassDefFoundError | ClassNotFoundException ignored) {

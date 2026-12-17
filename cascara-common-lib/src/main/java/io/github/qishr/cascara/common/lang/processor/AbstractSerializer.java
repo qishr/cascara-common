@@ -34,7 +34,6 @@
 
 package io.github.qishr.cascara.common.lang.processor;
 
-import java.io.IOException;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
@@ -43,10 +42,6 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Type;
 import java.lang.reflect.WildcardType;
-import java.net.URI;
-import java.nio.file.Path;
-import java.security.CodeSource;
-import java.security.ProtectionDomain;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -55,8 +50,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
@@ -91,8 +86,8 @@ import io.github.qishr.cascara.common.lang.internal.TypeResolver;
 import io.github.qishr.cascara.common.lang.util.LanguageConfig;
 import io.github.qishr.cascara.common.lang.util.QuoteStyle;
 import io.github.qishr.cascara.common.property.Properties;
-import io.github.qishr.cascara.common.service.ServiceProviderFactory;
 import io.github.qishr.cascara.common.service.SPL.ProviderProperty;
+import io.github.qishr.cascara.common.service.ServiceProviderFactory;
 import io.github.qishr.cascara.common.type.PresentationDescriptor;
 import io.github.qishr.cascara.common.type.PrimitiveType;
 import io.github.qishr.cascara.common.type.ScalarDescriptor;
@@ -103,8 +98,7 @@ import io.github.qishr.cascara.common.type.TypeReference;
 import io.github.qishr.cascara.common.type.TypeSerializer;
 import io.github.qishr.cascara.common.util.Cascara;
 import io.github.qishr.cascara.common.util.Classes;
-import io.github.qishr.cascara.common.util.JarFile;
-import io.github.qishr.cascara.common.util.JarManifest;
+import io.github.qishr.cascara.common.util.Classes.ModuleInfo;
 import io.github.qishr.cascara.common.util.JreUtils;
 import io.github.qishr.cascara.common.util.ReflectionUtils;
 
@@ -214,13 +208,13 @@ public abstract class AbstractSerializer<
     /// Creates the appropriate AstNode (Scalar, Sequence, or Map) based on the Java value type.
     @NonNull
     protected N serialize(Object jvmInstance) {
-        return serialize(jvmInstance, null, null);
+        return serialize(jvmInstance, null, null, true);
     }
 
     /// Creates the appropriate AstNode (Scalar, Sequence, or Map) based on the Java value type.
     @SuppressWarnings("unchecked")
     @NonNull
-    private N serialize(Object jvmInstance, Type jvmType, ScalarPresentation<?> presentation) {
+    private N serialize(Object jvmInstance, Type jvmType, ScalarPresentation<?> presentation, boolean addSchemaId) {
         if (jvmInstance == null) {
             return createScalar(null);
         }
@@ -301,14 +295,14 @@ public abstract class AbstractSerializer<
                 return (N) serializeMap(map, jvmType, presentation);
             }
 
-            return (N) serializeObject(jvmInstance);
+            return (N) serializeObject(jvmInstance, addSchemaId);
         } finally {
             depth--;
         }
     }
 
     @NonNull
-    private M serializeObject(Object jvmInstance) {
+    private M serializeObject(Object jvmInstance, boolean addSchemaId) {
         Class<?> jvmType = jvmInstance.getClass();
         M objectMap = astFactory.createMapNode();
         if (objectMap == null) {
@@ -317,12 +311,13 @@ public abstract class AbstractSerializer<
 
         List<Field> fields = targetResolver.getAllSerializableFields(jvmType);
 
-        String schemaId = getSchemaId(jvmInstance, fields);
-
-        if (!schemaId.isEmpty()) {
-            K keyNode = astFactory.createKey("$schema");
-            N valueNode = createScalar(schemaId);
-            objectMap.put(keyNode, valueNode);
+        if (addSchemaId) {
+            String schemaId = getSchemaId(jvmInstance, fields);
+            if (!schemaId.isEmpty()) {
+                K keyNode = astFactory.createKey("$schema");
+                N valueNode = createScalar(schemaId);
+                objectMap.put(keyNode, valueNode);
+            }
         }
 
         for (Field field : fields) {
@@ -368,7 +363,7 @@ public abstract class AbstractSerializer<
                 if (keyNode == null) {
                     throw new SerializerException(LangMessage.AST_FACTORY_FAIL_KEY);
                 }
-                N valueNode = serialize(value, field.getGenericType(), getPresentation(field));
+                N valueNode = serialize(value, field.getGenericType(), getPresentation(field), false);
                 objectMap.put(keyNode, valueNode);
             }
         }
@@ -431,7 +426,7 @@ public abstract class AbstractSerializer<
         int length = Array.getLength(jvmInstance);
         for (int i = 0; i < length; i++) {
             Object item = Array.get(jvmInstance, i);
-            N element = item == null ? null : serialize(item, declaredElementType, elementPresentation);
+            N element = item == null ? null : serialize(item, declaredElementType, elementPresentation, false);
             sequence.add(element);
         }
         return sequence;
@@ -448,7 +443,7 @@ public abstract class AbstractSerializer<
         Type declaredElementType = ReflectionUtils.getElementTypeOfCollectionType(collectionType);
 
         for (Object item : collection) {
-            N element = item == null ? null : serialize(item, declaredElementType, elementPresentation);
+            N element = item == null ? null : serialize(item, declaredElementType, elementPresentation, false);
             sequence.add(element);
         }
         return sequence;
@@ -473,7 +468,7 @@ public abstract class AbstractSerializer<
             }
             N valueNode = (entry.getValue() == null)
                 ? createScalar(null)
-                : serialize(entry.getValue(), declaredValueType, valuePresentation);
+                : serialize(entry.getValue(), declaredValueType, valuePresentation, false);
             mapNode.put(keyNode, valueNode);
         }
         return mapNode;
@@ -1171,14 +1166,11 @@ public abstract class AbstractSerializer<
                 try {
                     Object value = field.get(jvmInstance);
                     if (value != null) {
-
-                        // TODO: Remove this
-                        // System.out.println("SCHEMA ID: " + value);
-
                         return Objects.requireNonNull(value.toString());
                     }
                 } catch (IllegalAccessException e) {
-                    throw new SerializerException(e, LangMessage.FIELD_NOT_ACCESSIBLE, field.getName());
+                    // throw new SerializerException(e, LangMessage.FIELD_NOT_ACCESSIBLE, field.getName());
+                    reporter.debug("ERROR: Field \"" + field.getName() + "\" in type \"" + jvmType.getName() + "\" is not accessible");
                 }
                 continue;
             }
@@ -1186,39 +1178,16 @@ public abstract class AbstractSerializer<
         if (jvmType.isAnnotationPresent(SchemaDefinition.class)) {
             SchemaDefinition def = jvmType.getAnnotation(SchemaDefinition.class);
 
-            // TODO: This has a lot in common with JreUtils.getRawModuleVersion
-            // Unify them
-
-            String moduleName = jvmType.getModule().getName();
-            if (moduleName == null || moduleName.isEmpty()) {
-
-                System.out.println("Trying code source");
-
-                try {
-                    ProtectionDomain pd = jvmType.getProtectionDomain();
-                    CodeSource cs = pd.getCodeSource();
-                    URI uri = cs.getLocation().toURI();
-
-                    System.out.println("URI " + uri);
-
-                    try (JarFile jar = JarFile.open(Path.of(uri))) {
-                        moduleName = jar.getModuleName();
-                    }
-                } catch (Exception e) {
-                }
+            ModuleInfo moduleInfo = Classes.moduleForClass(jvmType.getName());
+            if (moduleInfo.getName() == null || moduleInfo.getName().isEmpty()) {
+                reporter.debug("ERROR: Unable to get module info for type: " + jvmType.getName());
+                return "";
             }
+            String moduleName = moduleInfo.getName();
 
             if (moduleName == null || moduleName.isEmpty()) {
-                try {
-                    JarManifest manifest = JarManifest.parse(JreUtils.getResourceAsString(jvmType, "/META-INF/MANIFEST.MF"));
-                    moduleName = manifest.getString("Module-Name");
-                    // return manifest.getString("Implementation-Version");
-                } catch (IOException e) {
-                }
-            }
-
-            if (moduleName == null || moduleName.isEmpty()) {
-                System.err.println("ERROR: Unable to get module name");
+                reporter.debug("ERROR: Unable to get module name for type: " + jvmType.getName());
+                return "";
             }
 
             String schemaName = def.name();
@@ -1232,8 +1201,7 @@ public abstract class AbstractSerializer<
                 if (schemaVersion.isBlank()) {
                     schemaVersion = JreUtils.getRawModuleVersion(jvmType);
                     if (schemaVersion == null) {
-                        // TODO: Exception
-                        System.err.println("NO VERSION");
+                        reporter.debug("No version for module " + moduleName);
                         return "";
                     }
                 }

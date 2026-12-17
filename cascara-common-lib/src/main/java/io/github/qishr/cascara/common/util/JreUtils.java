@@ -185,9 +185,7 @@ public class JreUtils {
             CodeSource cs = pd.getCodeSource();
             URI uri = cs.getLocation().toURI();
             try (JarFile jar = JarFile.open(Path.of(uri))) {
-                // System.out.println("CS " + cs.getLocation());
                 JarManifest manifest = jar.getManifest();
-                // return manifest.getVersion().toString();
                 return manifest.getString("Implementation-Version");
             }
         } catch (Exception e) {
@@ -200,6 +198,33 @@ public class JreUtils {
         } catch (IOException e) {
             return null;
         }
+    }
+
+    @Nullable
+    public static String getModuleName(Class<?> clazz) {
+        String moduleName = clazz.getModule().getName();
+
+        if (moduleName == null || moduleName.isEmpty()) {
+            try {
+                ProtectionDomain pd = clazz.getProtectionDomain();
+                CodeSource cs = pd.getCodeSource();
+                URI uri = cs.getLocation().toURI();
+                try (JarFile jar = JarFile.open(Path.of(uri))) {
+                    moduleName = jar.getModuleName();
+                }
+            } catch (Exception e) {
+            }
+        }
+
+        if (moduleName == null || moduleName.isEmpty()) {
+            try {
+                JarManifest manifest = JarManifest.parse(JreUtils.getResourceAsString(clazz, "/META-INF/MANIFEST.MF"));
+                moduleName = manifest.getString("Module-Name");
+            } catch (IOException e) {
+            }
+        }
+
+        return moduleName;
     }
 
     public static ProcessHandle parentProcess() {

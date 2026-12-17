@@ -31,11 +31,12 @@ public class SerializerSchemaUriTest extends SerializerTestBase {
 
     @SchemaDefinition(name = "schema-field-test")
     public static class SchemaDefTestClass {
-        String s;
     }
 
     @Test
     void test_schemaDefIdIsSerialized() {
+        // GlobalReporter.get().setLevel(ClassLibrary.class, Level.DEBUG);
+
         String expectedVersion = JreUtils.getRawModuleVersion(getClass());
         String expectedUri = "cascara://core/schema-service/cascara.common/draft/schema-field-test/" + expectedVersion;
         Serializer<?> serializer = newSerializer();

@@ -1,12 +1,17 @@
 package io.github.qishr.cascara.common.util;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Set;
 
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import io.github.qishr.cascara.common.util.Classes.ModuleInfo;
+import io.github.qishr.cascara.common.util.internal.ClassLibrary;
 
 public class ClassesTests {
     private static Set<String> allClasses;
@@ -41,4 +46,13 @@ public class ClassesTests {
         }
     }
 
+    @Test
+    void test_moduleForNestedClass() {
+        // GlobalReporter.get().setLevel(ClassLibrary.class, Level.DEBUG);
+
+        ModuleInfo moduleInfo = ClassLibrary.moduleForClass("io.github.qishr.cascara.common.lang.processor.SerializerSchemaUriTest$SchemaDefTestClass");
+
+        assertNotNull(moduleInfo);
+        assertEquals("cascara.common", moduleInfo.getName());
+    }
 }

@@ -268,32 +268,12 @@ public class Cascara extends Config {
 
     public SemVer getCommonVersion() {
         if (commonVersion == null) {
-            // try {
-
-                String versionString = JreUtils.getRawModuleVersion(Cascara.class);
-                if (versionString == null) {
-                    commonVersion = new SemVer("0.0.0");
-                } else {
-                    commonVersion = new SemVer(versionString);
-                }
-
-            //     // TODO: Remove this
-            //     ProtectionDomain pd = Cascara.class.getProtectionDomain();
-            //     CodeSource cs = pd.getCodeSource();
-            //     System.out.println("CS " + cs.getLocation());
-
-
-
-            //     JarManifest manifest = JarManifest.parse(JreUtils.getResourceAsString(Cascara.class, "/META-INF/MANIFEST.MF"));
-
-            //     // TODO: Remove this
-            //     System.out.println("Cascara.getCommonVersion: manifest version " + manifest.getVersion());
-            //     System.out.println("Cascara.getCommonVersion: Implementation-Version " + manifest.getString("Implementation-Version"));
-
-            //     commonVersion = new SemVer(manifest.getString("Implementation-Version", "0.0.0"));
-            // } catch (IOException e) {
-            //     commonVersion = new SemVer("0.0.0");
-            // }
+            String versionString = JreUtils.getRawModuleVersion(Cascara.class);
+            if (versionString == null) {
+                commonVersion = new SemVer("0.0.0");
+            } else {
+                commonVersion = new SemVer(versionString);
+            }
         }
         return commonVersion;
     }
