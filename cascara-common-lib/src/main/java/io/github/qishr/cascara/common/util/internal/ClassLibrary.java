@@ -482,7 +482,8 @@ public final class ClassLibrary {
                         try {
                             candidate = ClassLibrary.classForName(className);
                         } catch (Throwable t) {
-                            error(t, GenericMessage.CLASS_LOAD_FAILED, className);
+                            REPORTER.debug("Failed to load " + className);
+                            // error(t, GenericMessage.CLASS_LOAD_FAILED, className);
                             continue;
                         }
 
@@ -724,13 +725,6 @@ public final class ClassLibrary {
             }
         }
         return false;
-    }
-
-    private static void error(Throwable t, LocalizableMessage message, Object... details) {
-        Class<?> tc = t.getClass();
-        if (tc != ClassNotFoundException.class && tc != NoClassDefFoundError.class) {
-            REPORTER.error(t, message, details);
-        }
     }
 
     //
